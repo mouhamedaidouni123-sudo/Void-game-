@@ -3577,39 +3577,47 @@ presence();
 authInit();
 </script>
 
-<!-- ===== لعبة VOID ARENA 2v2 (قتال الطلقات المرتدة) ===== -->
+<!-- ===== لعبة VOID ARENA 2v2 (قتال الطلقات المرتدة + طور الأوفلاين والبطولة) ===== -->
 <div id="va2-modal" class="modal hide" style="padding:0;background:#07070c;z-index:95">
   <div style="width:100%;max-width:520px;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0%,#1a1033 0%,#09090d 65%);position:relative;overflow:hidden">
     
     <!-- الشريط العلوي -->
     <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #26242f;background:#0d0c14ee;z-index:5">
-      <button type="button" class="o" onclick="closeVoidArena2v2()" style="width:auto;margin:0;padding:6px 12px;font-size:13px;border-radius:10px">✕ خروج</button>
+      <button type="button" class="o" onclick="va2BackBtn()" style="width:auto;margin:0;padding:6px 12px;font-size:13px;border-radius:10px">✕ رجوع</button>
       <div style="text-align:center">
-        <b style="color:#a78bfa;font-size:15px;letter-spacing:1px">VOID ARENA · 2v2</b>
-        <div id="va2-score-hud" style="font-size:12px;color:#cbd5e1;font-weight:800">🟣 الفريق البنفسجي 0 - 0 الفريق السماوي 🔵</div>
+        <b id="va2-top-title" style="color:#a78bfa;font-size:15px;letter-spacing:1px">VOID ARENA · 2v2</b>
+        <div id="va2-score-hud" style="font-size:12px;color:#cbd5e1;font-weight:800">🟣 البنفسجي 0 - 0 السماوي 🔵</div>
       </div>
       <button type="button" class="o" onclick="resetVa2Match()" style="width:auto;margin:0;padding:6px 11px;font-size:12px;border-radius:10px">↻ إعادة</button>
     </div>
 
     <!-- شاشة اختيار النمط -->
-    <div id="va2-lobby" style="padding:18px;display:flex;flex-direction:column;gap:12px;justify-content:center;flex:1;overflow-y:auto">
-      <div class="card" style="text-align:center;border-color:#4c1d95">
-        <div style="font-size:38px;margin-bottom:6px">⚡⚔️⚡</div>
-        <h2 style="color:#f1eefa;margin-bottom:6px">ساحة VOID التكتيكية 2 ضد 2</h2>
-        <p style="color:#9a95ad;font-size:13.5px;line-height:1.6;margin:0">
+    <div id="va2-lobby" style="padding:16px;display:flex;flex-direction:column;gap:11px;justify-content:flex-start;flex:1;overflow-y:auto">
+      <div class="card" style="text-align:center;border-color:#4c1d95;margin-bottom:2px">
+        <div style="font-size:34px;margin-bottom:4px">⚡⚔️⚡</div>
+        <h2 style="color:#f1eefa;margin-bottom:4px;font-size:20px">ساحة VOID التكتيكية 2 ضد 2</h2>
+        <p style="color:#9a95ad;font-size:13px;line-height:1.5;margin:0">
           أطلق طلقات الطاقة التي <b>ترتد عبر الجدران</b> (حتى 4 ارتدادات) لإصابة الخصوم من زوايا ذكية!
         </p>
       </div>
 
-      <button type="button" onclick="startVa2Game('solo')" style="padding:15px;font-size:16px">
-        🤖 2 ضد 2 (أنت + حليف ذكي ضد خصمين)
+      <!-- طور الأوفلاين (المراحل) -->
+      <button type="button" onclick="openVa2Campaign()" style="padding:14px;font-size:15px;background:linear-gradient(135deg,#7c3aed,#c026d3);box-shadow:0 4px 18px #7c3aed55">
+        🗺️ طور الأوفلاين (مراحل التحدي · 12 مرحلة)
       </button>
 
-      <button type="button" class="o" onclick="startVa2Game('local2p')" style="text-align:center;padding:15px;font-size:15px;border-color:#7c3aed">
+      <!-- مباراة سريعة أوفلاين -->
+      <button type="button" onclick="startVa2Game('solo')" style="padding:14px;font-size:15px">
+        🤖 مباراة سريعة أوفلاين (أنت + حليف ذكي ضد خصمين)
+      </button>
+
+      <!-- لعب ثنائي محلي -->
+      <button type="button" class="o" onclick="startVa2Game('local2p')" style="text-align:center;padding:13px;font-size:14.5px;border-color:#7c3aed">
         📱 لعب ثنائي ضد صديقك على نفس الهاتف (1+AI ضد 1+AI)
       </button>
 
-      <div class="card" style="margin-top:4px">
+      <!-- غرفة أونلاين -->
+      <div class="card" style="margin-top:2px">
         <div style="font-size:13px;color:#a78bfa;font-weight:700;margin-bottom:8px">🌐 غرفة أونلاين للأصدقاء (كود مشترك)</div>
         <div style="display:flex;gap:8px">
           <input id="va2-room-in" placeholder="اكتب كود الغرفة مثلاً: VOID99" maxlength="10" style="margin:0;text-transform:uppercase;text-align:center;font-weight:800">
@@ -3617,6 +3625,15 @@ authInit();
         </div>
         <small id="va2-net-msg" style="display:block;color:#9a95ad;margin-top:6px;font-size:11.5px">ادخل نفس الكود مع أصدقائك للعب في نفس الساحة.</small>
       </div>
+    </div>
+
+    <!-- شاشة مراحل طور الأوفلاين -->
+    <div id="va2-campaign" class="hide" style="padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;overflow-y:auto">
+      <div class="card" style="text-align:center;border-color:#6d28d9">
+        <h3 style="color:#fbbf24;margin-bottom:4px">🗺️ حملة VOID ARENA (أوفلاين)</h3>
+        <p style="color:#9a95ad;font-size:12.5px;margin:0">تغلّب على فرق الذكاء الاصطناعي المتدرجة في القوة واكسب عملات VOID!</p>
+      </div>
+      <div id="va2-stages-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
     </div>
 
     <!-- ساحة اللعب Canvas -->
@@ -3631,7 +3648,7 @@ authInit();
         </div>
         <button id="va2-fire1" type="button" style="position:absolute;bottom:34px;left:24px;width:78px;height:78px;border-radius:50%;margin:0;padding:0;background:radial-gradient(circle,#c026d3,#6d28d9);border:2px solid #f0abfc;box-shadow:0 0 22px #c026d388;font-size:24px;pointer-events:auto;touch-action:none">⚡</button>
 
-        <!-- أزرار اللاعب 2 في النمط المحلي (أعلى الشاشة مقلوبة) -->
+        <!-- أزرار اللاعب 2 في النمط المحلي -->
         <div id="va2-p2-ui" class="hide">
           <div id="va2-joy2" style="position:absolute;top:18px;left:22px;width:96px;height:96px;border-radius:50%;background:rgba(85,214,232,0.12);border:2px solid rgba(85,214,232,0.45);pointer-events:auto;touch-action:none">
             <div id="va2-knob2" style="position:absolute;left:30px;top:30px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle,#a5f3fc,#0284c7);box-shadow:0 0 14px #38bdf8"></div>
@@ -3640,11 +3657,12 @@ authInit();
         </div>
       </div>
 
-      <!-- إشعار نهاية الجولة -->
-      <div id="va2-banner" class="hide" style="position:absolute;inset:0;background:rgba(7,7,12,0.82);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:10">
-        <h2 id="va2-win-txt" style="font-size:28px;color:#fbbf24;margin-bottom:8px">فاز الفريق البنفسجي!</h2>
-        <p style="color:#cbd5e1;margin-bottom:16px">استعد للجولة التالية في ساحة VOID</p>
-        <button type="button" onclick="nextVa2Round()" style="max-width:240px">جولة جديدة ⚡</button>
+      <!-- إشعار نهاية الجولة / المرحلة -->
+      <div id="va2-banner" class="hide" style="position:absolute;inset:0;background:rgba(7,7,12,0.86);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:10">
+        <h2 id="va2-win-txt" style="font-size:26px;color:#fbbf24;margin-bottom:6px">فاز الفريق البنفسجي!</h2>
+        <p id="va2-sub-txt" style="color:#cbd5e1;margin-bottom:16px;font-size:14px">استعد للجولة التالية في ساحة VOID</p>
+        <button id="va2-next-btn" type="button" onclick="nextVa2Round()" style="max-width:250px">جولة جديدة ⚡</button>
+        <button id="va2-camp-back" type="button" class="o hide" onclick="openVa2Campaign()" style="max-width:250px;margin-top:8px;text-align:center">العودة للمراحل 🗺️</button>
       </div>
     </div>
   </div>
@@ -3654,11 +3672,57 @@ authInit();
 (function(){
   let animId=null, mode='solo', score=[0,0], players=[], bullets=[], particles=[], walls=[];
   let W=360, H=560, joy1={dx:0,dy:0}, joy2={dx:0,dy:0}, keys={}, onlineRoom=null, mySlot=0;
+  let currentStage=1, targetRounds=2, stageReward=30;
+
+  const VA2_STAGES=[
+    {id:1, name:'بداية الساحة',   enemyHp:80,  botRate:0.025, botSp:1.6, rounds:1, reward:25, layout:0},
+    {id:2, name:'الممر الضيق',   enemyHp:90,  botRate:0.030, botSp:1.8, rounds:1, reward:30, layout:1},
+    {id:3, name:'زوايا الظل',    enemyHp:100, botRate:0.035, botSp:1.9, rounds:2, reward:40, layout:0},
+    {id:4, name:'الحصن المزدوج', enemyHp:105, botRate:0.038, botSp:2.0, rounds:2, reward:45, layout:2},
+    {id:5, name:'ارتداد الليزر', enemyHp:115, botRate:0.042, botSp:2.1, rounds:2, reward:50, layout:1},
+    {id:6, name:'حراس البوابة',  enemyHp:125, botRate:0.046, botSp:2.2, rounds:2, reward:60, layout:2},
+    {id:7, name:'عاصفة الطاقة',  enemyHp:130, botRate:0.050, botSp:2.3, rounds:2, reward:70, layout:0},
+    {id:8, name:'متاهة VOID',    enemyHp:140, botRate:0.054, botSp:2.4, rounds:2, reward:80, layout:2},
+    {id:9, name:'نخبة السماء',   enemyHp:150, botRate:0.058, botSp:2.5, rounds:3, reward:95, layout:1},
+    {id:10,name:'تكتيك الظلال',  enemyHp:160, botRate:0.062, botSp:2.6, rounds:3, reward:110,layout:2},
+    {id:11,name:'الحرس الملكي',  enemyHp:175, botRate:0.068, botSp:2.7, rounds:3, reward:130,layout:1},
+    {id:12,name:'زعيم الأرينا',  enemyHp:200, botRate:0.075, botSp:2.9, rounds:3, reward:200,layout:2}
+  ];
+
+  function getVa2Progress(){
+    try{ return JSON.parse(localStorage.getItem('va2_prog')||'{"unlocked":1,"stars":{}}'); }
+    catch(e){ return {unlocked:1,stars:{}}; }
+  }
+  function saveVa2Progress(pr){
+    try{ localStorage.setItem('va2_prog', JSON.stringify(pr)); }catch(e){}
+  }
+
+  function showVa2Screen(scr){
+    document.getElementById('va2-lobby').classList.toggle('hide', scr!=='lobby');
+    document.getElementById('va2-campaign').classList.toggle('hide', scr!=='campaign');
+    document.getElementById('va2-stage').classList.toggle('hide', scr!=='stage');
+  }
 
   window.openVoidArena2v2 = function(){
     document.getElementById('va2-modal').classList.remove('hide');
-    document.getElementById('va2-lobby').classList.remove('hide');
-    document.getElementById('va2-stage').classList.add('hide');
+    document.getElementById('va2-top-title').textContent='VOID ARENA · 2v2';
+    showVa2Screen('lobby');
+  };
+
+  window.va2BackBtn = function(){
+    const inStage = !document.getElementById('va2-stage').classList.contains('hide');
+    const inCamp  = !document.getElementById('va2-campaign').classList.contains('hide');
+    if(inStage){
+      if(animId) cancelAnimationFrame(animId);
+      if(onlineRoom && onlineRoom.close) onlineRoom.close();
+      onlineRoom=null;
+      if(mode==='campaign') openVa2Campaign();
+      else showVa2Screen('lobby');
+    } else if(inCamp){
+      showVa2Screen('lobby');
+    } else {
+      closeVoidArena2v2();
+    }
   };
 
   window.closeVoidArena2v2 = function(){
@@ -3666,6 +3730,42 @@ authInit();
     if(animId) cancelAnimationFrame(animId);
     if(onlineRoom && onlineRoom.close) onlineRoom.close();
     onlineRoom=null;
+  };
+
+  window.openVa2Campaign = function(){
+    if(animId) cancelAnimationFrame(animId);
+    document.getElementById('va2-top-title').textContent='طور الأوفلاين · المراحل';
+    const pr = getVa2Progress();
+    const grid = document.getElementById('va2-stages-grid');
+    grid.innerHTML = VA2_STAGES.map(st=>{
+      const unlocked = st.id <= (pr.unlocked||1);
+      const done = !!pr.stars[st.id];
+      return `<button type="button" ${unlocked?`onclick="startVa2Stage(${st.id})"`:'disabled'}
+        style="margin:0;padding:12px 6px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;
+        background:${done?'linear-gradient(145deg,#2e1065,#4c1d95)':unlocked?'#1b1924':'#121118'};
+        border:1px solid ${done?'#a855f7':unlocked?'#4c1d95':'#252330'};opacity:${unlocked?1:0.55}">
+        <span style="font-size:18px">${unlocked?(done?'🏆':'⚔️'):'🔒'}</span>
+        <b style="font-size:13px;color:#f1eefa">مرحلة ${st.id}</b>
+        <span style="font-size:10.5px;color:#cbd5e1">${st.name}</span>
+        <small style="font-size:10px;color:#fbbf24">🪙 +${st.reward}</small>
+      </button>`;
+    }).join('');
+    showVa2Screen('campaign');
+  };
+
+  window.startVa2Stage = function(stageId){
+    const st = VA2_STAGES.find(s=>s.id===stageId) || VA2_STAGES[0];
+    currentStage = st.id;
+    targetRounds = st.rounds;
+    stageReward  = st.reward;
+    mode = 'campaign';
+    score = [0,0];
+    document.getElementById('va2-top-title').textContent=`مرحلة ${st.id}: ${st.name}`;
+    updateHud();
+    showVa2Screen('stage');
+    initRound();
+    if(animId) cancelAnimationFrame(animId);
+    loop();
   };
 
   window.resetVa2Match = function(){
@@ -3676,24 +3776,55 @@ authInit();
 
   window.nextVa2Round = function(){
     document.getElementById('va2-banner').classList.add('hide');
+    if(mode==='campaign' && (score[0]>=targetRounds || score[1]>=targetRounds)){
+      if(score[0]>=targetRounds && currentStage < VA2_STAGES.length){
+        startVa2Stage(currentStage+1);
+      } else {
+        startVa2Stage(currentStage);
+      }
+      return;
+    }
     initRound();
   };
 
   function updateHud(){
     const el=document.getElementById('va2-score-hud');
-    if(el) el.textContent=`🟣 الفريق البنفسجي ${score[0]} - ${score[1]} الفريق السماوي 🔵`;
+    if(!el) return;
+    if(mode==='campaign'){
+      el.textContent=`🟣 أنت ${score[0]} - ${score[1]} الخصم 🔵 (الفوز من ${targetRounds})`;
+    } else {
+      el.textContent=`🟣 البنفسجي ${score[0]} - ${score[1]} السماوي 🔵`;
+    }
   }
 
-  function buildWalls(){
-    walls=[
-      {x:W*0.22, y:H*0.26, w:W*0.22, h:14},
-      {x:W*0.56, y:H*0.26, w:W*0.22, h:14},
-      {x:W*0.22, y:H*0.74-14, w:W*0.22, h:14},
-      {x:W*0.56, y:H*0.74-14, w:W*0.22, h:14},
-      {x:W*0.44, y:H*0.43, w:W*0.12, h:H*0.14},
-      {x:W*0.12, y:H*0.46, w:14, h:H*0.08},
-      {x:W*0.88-14, y:H*0.46, w:14, h:H*0.08}
-    ];
+  function buildWalls(layoutType=0){
+    if(layoutType===1){
+      walls=[
+        {x:W*0.15, y:H*0.30, w:W*0.30, h:14},
+        {x:W*0.55, y:H*0.30, w:W*0.30, h:14},
+        {x:W*0.15, y:H*0.70-14, w:W*0.30, h:14},
+        {x:W*0.55, y:H*0.70-14, w:W*0.30, h:14},
+        {x:W*0.34, y:H*0.49, w:W*0.32, h:14}
+      ];
+    } else if(layoutType===2){
+      walls=[
+        {x:W*0.25, y:H*0.22, w:14, h:H*0.16},
+        {x:W*0.75-14, y:H*0.22, w:14, h:H*0.16},
+        {x:W*0.25, y:H*0.62, w:14, h:H*0.16},
+        {x:W*0.75-14, y:H*0.62, w:14, h:H*0.16},
+        {x:W*0.42, y:H*0.44, w:W*0.16, h:H*0.12}
+      ];
+    } else {
+      walls=[
+        {x:W*0.22, y:H*0.26, w:W*0.22, h:14},
+        {x:W*0.56, y:H*0.26, w:W*0.22, h:14},
+        {x:W*0.22, y:H*0.74-14, w:W*0.22, h:14},
+        {x:W*0.56, y:H*0.74-14, w:W*0.22, h:14},
+        {x:W*0.44, y:H*0.43, w:W*0.12, h:H*0.14},
+        {x:W*0.12, y:H*0.46, w:14, h:H*0.08},
+        {x:W*0.88-14, y:H*0.46, w:14, h:H*0.08}
+      ];
+    }
   }
 
   function initRound(){
@@ -3701,13 +3832,20 @@ authInit();
     const rect=cv.parentElement.getBoundingClientRect();
     W=cv.width=Math.max(320, rect.width||360);
     H=cv.height=Math.max(460, rect.height||560);
-    buildWalls();
+
+    const st = mode==='campaign' ? (VA2_STAGES.find(s=>s.id===currentStage)||VA2_STAGES[0]) : null;
+    buildWalls(st ? st.layout : 0);
     bullets=[]; particles=[];
+
+    const eHp = st ? st.enemyHp : 100;
+    const bRate = st ? st.botRate : 0.045;
+    const bSp = st ? st.botSp : 2.1;
+
     players=[
-      {id:0, team:0, x:W*0.3, y:H*0.86, vx:0, vy:0, ang:-Math.PI/2, hp:100, cd:0, isBot:false, name:'أنت'},
-      {id:1, team:0, x:W*0.7, y:H*0.86, vx:0, vy:0, ang:-Math.PI/2, hp:100, cd:0, isBot:true,  name:'حليف VOID'},
-      {id:2, team:1, x:W*0.3, y:H*0.14, vx:0, vy:0, ang:Math.PI/2,  hp:100, cd:0, isBot:(mode!=='local2p'), name:(mode==='local2p'?'صديقك':'خصم 1')},
-      {id:3, team:1, x:W*0.7, y:H*0.14, vx:0, vy:0, ang:Math.PI/2,  hp:100, cd:0, isBot:true,  name:'خصم 2'}
+      {id:0, team:0, x:W*0.3, y:H*0.86, vx:0, vy:0, ang:-Math.PI/2, hp:100, maxHp:100, cd:0, isBot:false, name:'أنت', rate:0.045, sp:2.1},
+      {id:1, team:0, x:W*0.7, y:H*0.86, vx:0, vy:0, ang:-Math.PI/2, hp:100, maxHp:100, cd:0, isBot:true,  name:'حليف VOID', rate:0.042, sp:2.0},
+      {id:2, team:1, x:W*0.3, y:H*0.14, vx:0, vy:0, ang:Math.PI/2,  hp:eHp, maxHp:eHp, cd:0, isBot:(mode!=='local2p'), name:(mode==='local2p'?'صديقك':'خصم 1'), rate:bRate, sp:bSp},
+      {id:3, team:1, x:W*0.7, y:H*0.14, vx:0, vy:0, ang:Math.PI/2,  hp:eHp, maxHp:eHp, cd:0, isBot:true,  name:'خصم 2', rate:bRate, sp:bSp}
     ];
     if(mode==='online'){
       players.forEach((p,i)=>p.isBot = (i!==mySlot));
@@ -3717,9 +3855,10 @@ authInit();
   }
 
   window.startVa2Game = function(m){
-    mode=m; score=[0,0]; updateHud();
-    document.getElementById('va2-lobby').classList.add('hide');
-    document.getElementById('va2-stage').classList.remove('hide');
+    mode=m; score=[0,0];
+    document.getElementById('va2-top-title').textContent = m==='local2p'?'لعب ثنائي محلي 2v2':'مباراة أوفلاين 2v2';
+    updateHud();
+    showVa2Screen('stage');
     initRound();
     if(animId) cancelAnimationFrame(animId);
     loop();
@@ -3843,13 +3982,13 @@ authInit();
       let target=enemies[0], best=1e9;
       enemies.forEach(e=>{const d=Math.hypot(e.x-p.x,e.y-p.y); if(d<best){best=d;target=e;}});
       const desiredAng=Math.atan2(target.y-p.y, target.x-p.x);
-      p.ang = desiredAng + Math.sin(Date.now()*0.003 + p.id)*0.28;
+      p.ang = desiredAng + Math.sin(Date.now()*0.003 + p.id)*0.26;
       const strafe = Math.sin(Date.now()*0.002 + p.id*2);
-      const moveSp = 2.1;
+      const moveSp = p.sp || 2.1;
       p.x += Math.cos(desiredAng + Math.PI/2*strafe)*moveSp;
       p.y += Math.sin(desiredAng + Math.PI/2*strafe)*moveSp*0.5;
       circleWallResolve(p, 15);
-      if(p.cd===0 && Math.random()<0.045) spawnBullet(p);
+      if(p.cd===0 && Math.random()<(p.rate||0.045)) spawnBullet(p);
     });
   }
 
@@ -3890,9 +4029,44 @@ authInit();
     if(!t0Alive || !t1Alive){
       const ban=document.getElementById('va2-banner');
       if(ban.classList.contains('hide')){
-        if(t0Alive){ score[0]++; document.getElementById('va2-win-txt').textContent='🟣 انتصر الفريق البنفسجي!'; }
-        else { score[1]++; document.getElementById('va2-win-txt').textContent='🔵 انتصر الفريق السماوي!'; }
+        const winTxt = document.getElementById('va2-win-txt');
+        const subTxt = document.getElementById('va2-sub-txt');
+        const nxtBtn = document.getElementById('va2-next-btn');
+        const cmpBtn = document.getElementById('va2-camp-back');
+
+        if(t0Alive) score[0]++; else score[1]++;
         updateHud();
+
+        if(mode==='campaign'){
+          cmpBtn.classList.remove('hide');
+          if(score[0]>=targetRounds){
+            const pr = getVa2Progress();
+            const firstWin = !pr.stars[currentStage];
+            pr.stars[currentStage] = 3;
+            if(currentStage >= (pr.unlocked||1) && currentStage < VA2_STAGES.length){
+              pr.unlocked = currentStage + 1;
+            }
+            saveVa2Progress(pr);
+            const bonus = firstWin ? stageReward : Math.floor(stageReward/3);
+            if(typeof P!=='undefined'){ P.coins=(P.coins||0)+bonus; if(typeof save==='function')save(); }
+            winTxt.textContent = `🏆 اجتزت المرحلة ${currentStage}!`;
+            subTxt.textContent = `حصلت على +${bonus} عملة ذهبية 🪙`;
+            nxtBtn.textContent = currentStage < VA2_STAGES.length ? `المرحلة ${currentStage+1} ⬅️` : 'إعادة المرحلة ↻';
+          } else if(score[1]>=targetRounds){
+            winTxt.textContent = '💥 خسرت المرحلة!';
+            subTxt.textContent = 'استخدم ارتداد الجدران للتصويب بدقة وحاول مجدداً';
+            nxtBtn.textContent = 'إعادة المحاولة ↻';
+          } else {
+            winTxt.textContent = t0Alive ? '🟣 فزت بهذه الجولة!' : '🔵 فاز الخصم بهذه الجولة!';
+            subTxt.textContent = `النتيجة: ${score[0]} - ${score[1]} (مطلوب ${targetRounds})`;
+            nxtBtn.textContent = 'الجولة التالية ⚡';
+          }
+        } else {
+          cmpBtn.classList.add('hide');
+          winTxt.textContent = t0Alive ? '🟣 انتصر الفريق البنفسجي!' : '🔵 انتصر الفريق السماوي!';
+          subTxt.textContent = 'استعد للجولة التالية في ساحة VOID';
+          nxtBtn.textContent = 'جولة جديدة ⚡';
+        }
         ban.classList.remove('hide');
       }
     }
@@ -3940,7 +4114,7 @@ authInit();
       ctx.save();
       ctx.translate(p.x,p.y);
       ctx.fillStyle='#1e1b2e'; ctx.fillRect(-16,-25,32,4);
-      ctx.fillStyle=p.team===0?'#c084fc':'#38bdf8'; ctx.fillRect(-16,-25,32*(p.hp/100),4);
+      ctx.fillStyle=p.team===0?'#c084fc':'#38bdf8'; ctx.fillRect(-16,-25,32*(p.hp/(p.maxHp||100)),4);
 
       ctx.rotate(p.ang);
       ctx.shadowBlur=16; ctx.shadowColor=col;
