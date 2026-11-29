@@ -1837,6 +1837,7 @@ function home(err){
       <button class="app-item" id="cr" ${off?'disabled':''}><span class="app-icon ai-cyan">＋</span><b>غرفة خاصة</b><small>أنشئ غرفة</small></button>
       <button class="app-item" id="jn-row" ${off?'disabled':''}><span class="app-icon ai-indigo">⌁</span><b>انضمام بكود</b><small>ادخل غرفة</small></button>
       <button class="app-item" id="missions-btn"><span class="app-icon ai-orange">✓</span><b>مهام اليوم</b><small>اجمع المكافآت</small></button>
+      <button class="app-item" type="button" onclick="openVoidArena2v2()"><span class="app-icon ai-purple" style="box-shadow:0 0 18px #9b6bff66">⚔️</span><b>قتال VOID 2v2</b><small>طلقات مرتدة</small></button>
     </div>
   </section>
   <section class="app-section">
@@ -3574,6 +3575,449 @@ function openTournamentModal(){
 home();
 presence();
 authInit();
+</script>
+
+<!-- ===== لعبة VOID ARENA 2v2 (قتال الطلقات المرتدة) ===== -->
+<div id="va2-modal" class="modal hide" style="padding:0;background:#07070c;z-index:95">
+  <div style="width:100%;max-width:520px;height:100dvh;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0%,#1a1033 0%,#09090d 65%);position:relative;overflow:hidden">
+    
+    <!-- الشريط العلوي -->
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #26242f;background:#0d0c14ee;z-index:5">
+      <button type="button" class="o" onclick="closeVoidArena2v2()" style="width:auto;margin:0;padding:6px 12px;font-size:13px;border-radius:10px">✕ خروج</button>
+      <div style="text-align:center">
+        <b style="color:#a78bfa;font-size:15px;letter-spacing:1px">VOID ARENA · 2v2</b>
+        <div id="va2-score-hud" style="font-size:12px;color:#cbd5e1;font-weight:800">🟣 الفريق البنفسجي 0 - 0 الفريق السماوي 🔵</div>
+      </div>
+      <button type="button" class="o" onclick="resetVa2Match()" style="width:auto;margin:0;padding:6px 11px;font-size:12px;border-radius:10px">↻ إعادة</button>
+    </div>
+
+    <!-- شاشة اختيار النمط -->
+    <div id="va2-lobby" style="padding:18px;display:flex;flex-direction:column;gap:12px;justify-content:center;flex:1;overflow-y:auto">
+      <div class="card" style="text-align:center;border-color:#4c1d95">
+        <div style="font-size:38px;margin-bottom:6px">⚡⚔️⚡</div>
+        <h2 style="color:#f1eefa;margin-bottom:6px">ساحة VOID التكتيكية 2 ضد 2</h2>
+        <p style="color:#9a95ad;font-size:13.5px;line-height:1.6;margin:0">
+          أطلق طلقات الطاقة التي <b>ترتد عبر الجدران</b> (حتى 4 ارتدادات) لإصابة الخصوم من زوايا ذكية!
+        </p>
+      </div>
+
+      <button type="button" onclick="startVa2Game('solo')" style="padding:15px;font-size:16px">
+        🤖 2 ضد 2 (أنت + حليف ذكي ضد خصمين)
+      </button>
+
+      <button type="button" class="o" onclick="startVa2Game('local2p')" style="text-align:center;padding:15px;font-size:15px;border-color:#7c3aed">
+        📱 لعب ثنائي ضد صديقك على نفس الهاتف (1+AI ضد 1+AI)
+      </button>
+
+      <div class="card" style="margin-top:4px">
+        <div style="font-size:13px;color:#a78bfa;font-weight:700;margin-bottom:8px">🌐 غرفة أونلاين للأصدقاء (كود مشترك)</div>
+        <div style="display:flex;gap:8px">
+          <input id="va2-room-in" placeholder="اكتب كود الغرفة مثلاً: VOID99" maxlength="10" style="margin:0;text-transform:uppercase;text-align:center;font-weight:800">
+          <button type="button" onclick="startVa2Online()" style="width:auto;margin:0;padding:0 18px">دخول</button>
+        </div>
+        <small id="va2-net-msg" style="display:block;color:#9a95ad;margin-top:6px;font-size:11.5px">ادخل نفس الكود مع أصدقائك للعب في نفس الساحة.</small>
+      </div>
+    </div>
+
+    <!-- ساحة اللعب Canvas -->
+    <div id="va2-stage" class="hide" style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;touch-action:none">
+      <canvas id="va2-cv" style="width:100%;height:100%;display:block"></canvas>
+      
+      <!-- أزرار التحكم باللمس -->
+      <div id="va2-controls" style="position:absolute;inset:0;pointer-events:none">
+        <!-- عصا التحكم السفلية (اللاعب 1) -->
+        <div id="va2-joy1" style="position:absolute;bottom:22px;right:22px;width:108px;height:108px;border-radius:50%;background:rgba(155,107,255,0.12);border:2px solid rgba(155,107,255,0.45);pointer-events:auto;touch-action:none">
+          <div id="va2-knob1" style="position:absolute;left:34px;top:34px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#c4b5fd,#7c3aed);box-shadow:0 0 14px #9b6bff"></div>
+        </div>
+        <button id="va2-fire1" type="button" style="position:absolute;bottom:34px;left:24px;width:78px;height:78px;border-radius:50%;margin:0;padding:0;background:radial-gradient(circle,#c026d3,#6d28d9);border:2px solid #f0abfc;box-shadow:0 0 22px #c026d388;font-size:24px;pointer-events:auto;touch-action:none">⚡</button>
+
+        <!-- أزرار اللاعب 2 في النمط المحلي (أعلى الشاشة مقلوبة) -->
+        <div id="va2-p2-ui" class="hide">
+          <div id="va2-joy2" style="position:absolute;top:18px;left:22px;width:96px;height:96px;border-radius:50%;background:rgba(85,214,232,0.12);border:2px solid rgba(85,214,232,0.45);pointer-events:auto;touch-action:none">
+            <div id="va2-knob2" style="position:absolute;left:30px;top:30px;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle,#a5f3fc,#0284c7);box-shadow:0 0 14px #38bdf8"></div>
+          </div>
+          <button id="va2-fire2" type="button" style="position:absolute;top:28px;right:24px;width:70px;height:70px;border-radius:50%;margin:0;padding:0;background:radial-gradient(circle,#38bdf8,#1d4ed8);border:2px solid #bae6fd;box-shadow:0 0 20px #38bdf888;font-size:22px;pointer-events:auto;touch-action:none">🔥</button>
+        </div>
+      </div>
+
+      <!-- إشعار نهاية الجولة -->
+      <div id="va2-banner" class="hide" style="position:absolute;inset:0;background:rgba(7,7,12,0.82);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;z-index:10">
+        <h2 id="va2-win-txt" style="font-size:28px;color:#fbbf24;margin-bottom:8px">فاز الفريق البنفسجي!</h2>
+        <p style="color:#cbd5e1;margin-bottom:16px">استعد للجولة التالية في ساحة VOID</p>
+        <button type="button" onclick="nextVa2Round()" style="max-width:240px">جولة جديدة ⚡</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  let animId=null, mode='solo', score=[0,0], players=[], bullets=[], particles=[], walls=[];
+  let W=360, H=560, joy1={dx:0,dy:0}, joy2={dx:0,dy:0}, keys={}, onlineRoom=null, mySlot=0;
+
+  window.openVoidArena2v2 = function(){
+    document.getElementById('va2-modal').classList.remove('hide');
+    document.getElementById('va2-lobby').classList.remove('hide');
+    document.getElementById('va2-stage').classList.add('hide');
+  };
+
+  window.closeVoidArena2v2 = function(){
+    document.getElementById('va2-modal').classList.add('hide');
+    if(animId) cancelAnimationFrame(animId);
+    if(onlineRoom && onlineRoom.close) onlineRoom.close();
+    onlineRoom=null;
+  };
+
+  window.resetVa2Match = function(){
+    score=[0,0];
+    updateHud();
+    initRound();
+  };
+
+  window.nextVa2Round = function(){
+    document.getElementById('va2-banner').classList.add('hide');
+    initRound();
+  };
+
+  function updateHud(){
+    const el=document.getElementById('va2-score-hud');
+    if(el) el.textContent=`🟣 الفريق البنفسجي ${score[0]} - ${score[1]} الفريق السماوي 🔵`;
+  }
+
+  function buildWalls(){
+    walls=[
+      {x:W*0.22, y:H*0.26, w:W*0.22, h:14},
+      {x:W*0.56, y:H*0.26, w:W*0.22, h:14},
+      {x:W*0.22, y:H*0.74-14, w:W*0.22, h:14},
+      {x:W*0.56, y:H*0.74-14, w:W*0.22, h:14},
+      {x:W*0.44, y:H*0.43, w:W*0.12, h:H*0.14},
+      {x:W*0.12, y:H*0.46, w:14, h:H*0.08},
+      {x:W*0.88-14, y:H*0.46, w:14, h:H*0.08}
+    ];
+  }
+
+  function initRound(){
+    const cv=document.getElementById('va2-cv');
+    const rect=cv.parentElement.getBoundingClientRect();
+    W=cv.width=Math.max(320, rect.width||360);
+    H=cv.height=Math.max(460, rect.height||560);
+    buildWalls();
+    bullets=[]; particles=[];
+    players=[
+      {id:0, team:0, x:W*0.3, y:H*0.86, vx:0, vy:0, ang:-Math.PI/2, hp:100, cd:0, isBot:false, name:'أنت'},
+      {id:1, team:0, x:W*0.7, y:H*0.86, vx:0, vy:0, ang:-Math.PI/2, hp:100, cd:0, isBot:true,  name:'حليف VOID'},
+      {id:2, team:1, x:W*0.3, y:H*0.14, vx:0, vy:0, ang:Math.PI/2,  hp:100, cd:0, isBot:(mode!=='local2p'), name:(mode==='local2p'?'صديقك':'خصم 1')},
+      {id:3, team:1, x:W*0.7, y:H*0.14, vx:0, vy:0, ang:Math.PI/2,  hp:100, cd:0, isBot:true,  name:'خصم 2'}
+    ];
+    if(mode==='online'){
+      players.forEach((p,i)=>p.isBot = (i!==mySlot));
+    }
+    document.getElementById('va2-p2-ui').classList.toggle('hide', mode!=='local2p');
+    document.getElementById('va2-banner').classList.add('hide');
+  }
+
+  window.startVa2Game = function(m){
+    mode=m; score=[0,0]; updateHud();
+    document.getElementById('va2-lobby').classList.add('hide');
+    document.getElementById('va2-stage').classList.remove('hide');
+    initRound();
+    if(animId) cancelAnimationFrame(animId);
+    loop();
+  };
+
+  window.startVa2Online = async function(){
+    const code=(document.getElementById('va2-room-in').value||'').trim().toUpperCase();
+    if(code.length<2){document.getElementById('va2-net-msg').textContent='أدخل كود غرفة صالح (حرفين على الأقل)';return;}
+    document.getElementById('va2-net-msg').textContent='جاري الاتصال بسيرفر VOID...';
+    try{
+      onlineRoom = await fbJoin('va2_'+code);
+      mySlot = Math.floor(Math.random()*4);
+      onlineRoom.on('state', ({data,isMe})=>{
+        if(isMe || !players[data.id]) return;
+        const p=players[data.id];
+        p.x=data.x*W; p.y=data.y*H; p.ang=data.ang; p.hp=data.hp; p.isBot=false;
+      });
+      onlineRoom.on('shoot', ({data,isMe})=>{
+        if(isMe || !players[data.id]) return;
+        spawnBullet(players[data.id], data.ang);
+      });
+      startVa2Game('online');
+    }catch(e){
+      document.getElementById('va2-net-msg').textContent='تعذر الاتصال، تأكد من الإنترنت.';
+    }
+  };
+
+  function spawnParticles(x,y,col,n=10){
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2, sp=1+Math.random()*3.5;
+      particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,col});
+    }
+  }
+
+  function spawnBullet(p, forceAng){
+    if(p.hp<=0 || p.cd>0) return;
+    p.cd=22;
+    const ang = (forceAng!==undefined)?forceAng:p.ang;
+    const sp=6.2;
+    bullets.push({
+      x:p.x+Math.cos(ang)*18,
+      y:p.y+Math.sin(ang)*18,
+      vx:Math.cos(ang)*sp,
+      vy:Math.sin(ang)*sp,
+      team:p.team,
+      bounces:4,
+      trail:[]
+    });
+    spawnParticles(p.x+Math.cos(ang)*16, p.y+Math.sin(ang)*16, p.team===0?'#c084fc':'#38bdf8', 5);
+    if(mode==='online' && onlineRoom && p.id===mySlot){
+      onlineRoom.emit('shoot',{id:mySlot,ang});
+    }
+  }
+
+  function circleWallResolve(obj, r){
+    if(obj.x<r){obj.x=r; if(obj.vx)obj.vx*=-1;}
+    if(obj.x>W-r){obj.x=W-r; if(obj.vx)obj.vx*=-1;}
+    if(obj.y<r){obj.y=r; if(obj.vy)obj.vy*=-1;}
+    if(obj.y>H-r){obj.y=H-r; if(obj.vy)obj.vy*=-1;}
+    walls.forEach(w=>{
+      const cx=Math.max(w.x, Math.min(obj.x, w.x+w.w));
+      const cy=Math.max(w.y, Math.min(obj.y, w.y+w.h));
+      const dx=obj.x-cx, dy=obj.y-cy, d=Math.hypot(dx,dy);
+      if(d<r){
+        const nx = d>0 ? dx/d : 0, ny = d>0 ? dy/d : -1;
+        obj.x += nx*(r-d);
+        obj.y += ny*(r-d);
+      }
+    });
+  }
+
+  function updateBullets(){
+    for(let i=bullets.length-1;i>=0;i--){
+      const b=bullets[i];
+      b.trail.push({x:b.x,y:b.y});
+      if(b.trail.length>8) b.trail.shift();
+
+      b.x += b.vx;
+      let bounced=false;
+      if(b.x<6 || b.x>W-6){ b.vx*=-1; b.x=Math.max(6,Math.min(W-6,b.x)); bounced=true; }
+      walls.forEach(w=>{
+        if(b.x>w.x-5 && b.x<w.x+w.w+5 && b.y>w.y-5 && b.y<w.y+w.h+5){
+          b.vx*=-1; b.x+=b.vx*1.5; bounced=true;
+        }
+      });
+
+      b.y += b.vy;
+      if(b.y<6 || b.y>H-6){ b.vy*=-1; b.y=Math.max(6,Math.min(H-6,b.y)); bounced=true; }
+      walls.forEach(w=>{
+        if(b.x>w.x-5 && b.x<w.x+w.w+5 && b.y>w.y-5 && b.y<w.y+w.h+5){
+          b.vy*=-1; b.y+=b.vy*1.5; bounced=true;
+        }
+      });
+
+      if(bounced){
+        b.bounces--;
+        spawnParticles(b.x,b.y,b.team===0?'#e879f9':'#67e8f9',6);
+        if(b.bounces<0){ bullets.splice(i,1); continue; }
+      }
+
+      let hit=false;
+      for(const p of players){
+        if(p.hp>0 && p.team!==b.team && Math.hypot(p.x-b.x, p.y-b.y)<18){
+          p.hp=Math.max(0, p.hp-34);
+          spawnParticles(p.x,p.y,'#fbbf24',16);
+          hit=true;
+          break;
+        }
+      }
+      if(hit) bullets.splice(i,1);
+    }
+  }
+
+  function updateBots(){
+    players.forEach(p=>{
+      if(p.hp<=0) return;
+      if(p.cd>0) p.cd--;
+      if(!p.isBot) return;
+      const enemies=players.filter(e=>e.hp>0 && e.team!==p.team);
+      if(!enemies.length) return;
+      let target=enemies[0], best=1e9;
+      enemies.forEach(e=>{const d=Math.hypot(e.x-p.x,e.y-p.y); if(d<best){best=d;target=e;}});
+      const desiredAng=Math.atan2(target.y-p.y, target.x-p.x);
+      p.ang = desiredAng + Math.sin(Date.now()*0.003 + p.id)*0.28;
+      const strafe = Math.sin(Date.now()*0.002 + p.id*2);
+      const moveSp = 2.1;
+      p.x += Math.cos(desiredAng + Math.PI/2*strafe)*moveSp;
+      p.y += Math.sin(desiredAng + Math.PI/2*strafe)*moveSp*0.5;
+      circleWallResolve(p, 15);
+      if(p.cd===0 && Math.random()<0.045) spawnBullet(p);
+    });
+  }
+
+  function updateHuman(){
+    const p1 = mode==='online' ? players[mySlot] : players[0];
+    if(p1 && p1.hp>0){
+      let mx=joy1.dx, my=joy1.dy;
+      if(keys['ArrowLeft']||keys['KeyA']) mx-=1;
+      if(keys['ArrowRight']||keys['KeyD']) mx+=1;
+      if(keys['ArrowUp']||keys['KeyW']) my-=1;
+      if(keys['ArrowDown']||keys['KeyS']) my+=1;
+      if(Math.hypot(mx,my)>0.12){
+        const len=Math.hypot(mx,my);
+        p1.x += (mx/len)*3.3;
+        p1.y += (my/len)*3.3;
+        p1.ang = Math.atan2(my,mx);
+        circleWallResolve(p1, 15);
+      }
+      if(mode==='online' && onlineRoom && Math.random()<0.25){
+        onlineRoom.emit('state',{id:mySlot,x:p1.x/W,y:p1.y/H,ang:p1.ang,hp:p1.hp});
+      }
+    }
+    if(mode==='local2p' && players[2] && players[2].hp>0){
+      const p2=players[2];
+      if(Math.hypot(joy2.dx,joy2.dy)>0.12){
+        const len=Math.hypot(joy2.dx,joy2.dy);
+        p2.x += (joy2.dx/len)*3.3;
+        p2.y += (joy2.dy/len)*3.3;
+        p2.ang = Math.atan2(joy2.dy,joy2.dx);
+        circleWallResolve(p2, 15);
+      }
+    }
+  }
+
+  function checkRoundEnd(){
+    const t0Alive = players.some(p=>p.team===0 && p.hp>0);
+    const t1Alive = players.some(p=>p.team===1 && p.hp>0);
+    if(!t0Alive || !t1Alive){
+      const ban=document.getElementById('va2-banner');
+      if(ban.classList.contains('hide')){
+        if(t0Alive){ score[0]++; document.getElementById('va2-win-txt').textContent='🟣 انتصر الفريق البنفسجي!'; }
+        else { score[1]++; document.getElementById('va2-win-txt').textContent='🔵 انتصر الفريق السماوي!'; }
+        updateHud();
+        ban.classList.remove('hide');
+      }
+    }
+  }
+
+  function draw(){
+    const cv=document.getElementById('va2-cv');
+    const ctx=cv.getContext('2d');
+    ctx.fillStyle='#08070d';
+    ctx.fillRect(0,0,W,H);
+
+    ctx.strokeStyle='rgba(155,107,255,0.08)';
+    ctx.lineWidth=1;
+    for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    walls.forEach(w=>{
+      ctx.save();
+      ctx.shadowBlur=12; ctx.shadowColor='#7c3aed';
+      ctx.fillStyle='#1d1830';
+      ctx.strokeStyle='#9b6bff';
+      ctx.lineWidth=2;
+      ctx.beginPath(); ctx.roundRect(w.x,w.y,w.w,w.h,6); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+
+    bullets.forEach(b=>{
+      const col = b.team===0 ? '#d946ef' : '#38bdf8';
+      b.trail.forEach((t,idx)=>{
+        ctx.fillStyle=col;
+        ctx.globalAlpha=(idx+1)/b.trail.length*0.45;
+        ctx.beginPath(); ctx.arc(t.x,t.y,3.5,0,Math.PI*2); ctx.fill();
+      });
+      ctx.globalAlpha=1;
+      ctx.save();
+      ctx.shadowBlur=14; ctx.shadowColor=col;
+      ctx.fillStyle='#fff';
+      ctx.beginPath(); ctx.arc(b.x,b.y,5,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    });
+
+    players.forEach(p=>{
+      if(p.hp<=0) return;
+      const col = p.team===0 ? '#a855f7' : '#0ea5e9';
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.fillStyle='#1e1b2e'; ctx.fillRect(-16,-25,32,4);
+      ctx.fillStyle=p.team===0?'#c084fc':'#38bdf8'; ctx.fillRect(-16,-25,32*(p.hp/100),4);
+
+      ctx.rotate(p.ang);
+      ctx.shadowBlur=16; ctx.shadowColor=col;
+      ctx.fillStyle=col;
+      ctx.beginPath(); ctx.arc(0,0,14,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#f1eefa';
+      ctx.fillRect(6,-3.5,13,7);
+      ctx.restore();
+
+      ctx.fillStyle='#e2e8f0';
+      ctx.font='bold 10px system-ui';
+      ctx.textAlign='center';
+      ctx.fillText(p.name, p.x, p.y+25);
+    });
+
+    for(let i=particles.length-1;i>=0;i--){
+      const pt=particles[i];
+      pt.x+=pt.vx; pt.y+=pt.vy; pt.life-=0.04;
+      if(pt.life<=0){particles.splice(i,1);continue;}
+      ctx.globalAlpha=pt.life;
+      ctx.fillStyle=pt.col;
+      ctx.beginPath(); ctx.arc(pt.x,pt.y,3,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=1;
+    }
+  }
+
+  function loop(){
+    updateHuman();
+    updateBots();
+    updateBullets();
+    draw();
+    checkRoundEnd();
+    animId=requestAnimationFrame(loop);
+  }
+
+  function bindJoy(padId, knobId, targetJoy){
+    const pad=document.getElementById(padId), knob=document.getElementById(knobId);
+    if(!pad||!knob) return;
+    let tid=null;
+    const move=(cx,cy)=>{
+      const r=pad.getBoundingClientRect();
+      const ox=r.left+r.width/2, oy=r.top+r.height/2;
+      let dx=(cx-ox)/(r.width/2), dy=(cy-oy)/(r.height/2);
+      const d=Math.hypot(dx,dy);
+      if(d>1){dx/=d;dy/=d;}
+      targetJoy.dx=dx; targetJoy.dy=dy;
+      knob.style.transform=`translate(${dx*26}px,${dy*26}px)`;
+    };
+    pad.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];tid=t.identifier;move(t.clientX,t.clientY);},{passive:false});
+    pad.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===tid)move(t.clientX,t.clientY);},{passive:false});
+    const end=e=>{for(const t of e.changedTouches)if(t.identifier===tid){tid=null;targetJoy.dx=0;targetJoy.dy=0;knob.style.transform='';}};
+    pad.addEventListener('touchend',end); pad.addEventListener('touchcancel',end);
+  }
+
+  bindJoy('va2-joy1','va2-knob1',joy1);
+  bindJoy('va2-joy2','va2-knob2',joy2);
+
+  document.getElementById('va2-fire1')?.addEventListener('touchstart',e=>{
+    e.preventDefault();
+    const p = mode==='online' ? players[mySlot] : players[0];
+    if(p) spawnBullet(p);
+  },{passive:false});
+
+  document.getElementById('va2-fire2')?.addEventListener('touchstart',e=>{
+    e.preventDefault();
+    if(players[2]) spawnBullet(players[2]);
+  },{passive:false});
+
+  window.addEventListener('keydown',e=>{
+    keys[e.code]=true;
+    if(e.code==='Space' && !document.getElementById('va2-stage').classList.contains('hide')){
+      const p = mode==='online' ? players[mySlot] : players[0];
+      if(p) spawnBullet(p);
+    }
+  });
+  window.addEventListener('keyup',e=>{keys[e.code]=false;});
+})();
 </script>
 </body>
 </html>
