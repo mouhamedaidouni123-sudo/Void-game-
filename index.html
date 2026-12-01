@@ -2,29 +2,62 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="screen-orientation" content="landscape">
 <title>VOID Survival 3D - Third Person</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
-  body { background: #0a0a0f; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #fff; }
-  canvas { display: block; width: 100vw; height: 100vh; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0a0a0f;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #fff;
+    position: fixed;
+    inset: 0;
+  }
 
-  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+  /* Main Game Wrapper handles auto-rotation if portrait */
+  #game-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    transform-origin: top left;
+  }
+
+  @media screen and (orientation: portrait) {
+    #game-wrapper {
+      width: 100vh;
+      height: 100vw;
+      transform: rotate(90deg) translateY(-100%);
+    }
+  }
+
+  canvas { display: block; width: 100%; height: 100%; }
+
+  #hud { position: absolute; inset: 0; pointer-events: none; z-index: 10; }
   
   /* Top Bar */
-  .top-bar { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .stats-box { background: rgba(15, 15, 25, 0.8); border: 1px solid rgba(139, 92, 246, 0.4); border-radius: 12px; padding: 8px 14px; backdrop-filter: blur(6px); min-width: 170px; }
-  .hp-bar-bg { width: 100%; height: 10px; background: #222; border-radius: 5px; overflow: hidden; margin-top: 5px; }
+  .top-bar { position: absolute; top: 10px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .stats-box { background: rgba(15, 15, 25, 0.82); border: 1px solid rgba(139, 92, 246, 0.45); border-radius: 12px; padding: 7px 14px; backdrop-filter: blur(6px); min-width: 185px; }
+  .hp-bar-bg { width: 100%; height: 9px; background: #222; border-radius: 5px; overflow: hidden; margin-top: 4px; }
   .hp-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); transition: width 0.15s; }
-  .stat-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 3px; }
+  .stat-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; margin-bottom: 2px; }
   .void-accent { color: #a855f7; }
 
   .controls-top { display: flex; gap: 8px; pointer-events: auto; }
-  .btn-ui { background: rgba(15, 15, 25, 0.85); border: 1px solid rgba(139, 92, 246, 0.5); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .btn-ui { background: rgba(15, 15, 25, 0.85); border: 1px solid rgba(139, 92, 246, 0.5); color: #fff; padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: bold; cursor: pointer; }
   .btn-ui.active { background: #7c3aed; border-color: #c084fc; }
 
   /* Settings Panel */
-  #settings-panel { display: none; position: absolute; top: 55px; right: 12px; background: rgba(15, 15, 25, 0.95); border: 1px solid #7c3aed; border-radius: 12px; padding: 14px; width: 220px; pointer-events: auto; z-index: 20; }
+  #settings-panel { display: none; position: absolute; top: 50px; right: 16px; background: rgba(15, 15, 25, 0.95); border: 1px solid #7c3aed; border-radius: 12px; padding: 14px; width: 220px; pointer-events: auto; z-index: 20; }
   #settings-panel label { display: block; font-size: 12px; margin-bottom: 6px; color: #d8b4fe; }
   #settings-panel input[type=range] { width: 100%; accent-color: #a855f7; }
 
@@ -36,94 +69,145 @@
   .crosshair-dot { position: absolute; top: 9px; left: 9px; width: 4px; height: 4px; background: #a855f7; border-radius: 50%; }
 
   /* Touch Zones */
-  #left-zone { position: absolute; bottom: 0; left: 0; width: 48%; height: 65%; pointer-events: auto; }
-  #right-zone { position: absolute; top: 60px; right: 0; width: 52%; height: calc(100% - 60px); pointer-events: auto; }
+  #left-zone { position: absolute; bottom: 0; left: 0; width: 46%; height: 78%; pointer-events: auto; }
+  #right-zone { position: absolute; top: 52px; right: 0; width: 54%; height: calc(100% - 52px); pointer-events: auto; }
 
   /* Dynamic Joystick */
-  #joystick-base { display: none; position: fixed; width: 110px; height: 110px; border-radius: 50%; background: rgba(139, 92, 246, 0.15); border: 2px solid rgba(168, 85, 247, 0.5); transform: translate(-50%, -50%); pointer-events: none; z-index: 15; }
-  #joystick-stick { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle, #c084fc, #7c3aed); transform: translate(-50%, -50%); box-shadow: 0 0 12px rgba(168, 85, 247, 0.8); }
+  #joystick-base { display: none; position: absolute; width: 108px; height: 108px; border-radius: 50%; background: rgba(139, 92, 246, 0.16); border: 2px solid rgba(168, 85, 247, 0.55); transform: translate(-50%, -50%); pointer-events: none; z-index: 15; }
+  #joystick-stick { position: absolute; top: 50%; left: 50%; width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle, #c084fc, #7c3aed); transform: translate(-50%, -50%); box-shadow: 0 0 12px rgba(168, 85, 247, 0.8); }
 
   /* Action Buttons */
-  .action-buttons { position: absolute; bottom: 24px; right: 20px; pointer-events: auto; z-index: 16; }
-  #btn-fire { width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(circle, rgba(239, 68, 68, 0.85), rgba(153, 27, 27, 0.9)); border: 3px solid #fca5a5; color: #fff; font-weight: bold; font-size: 14px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(239, 68, 68, 0.6); }
+  .action-buttons { position: absolute; bottom: 18px; right: 24px; pointer-events: auto; z-index: 16; }
+  #btn-fire { width: 74px; height: 74px; border-radius: 50%; background: radial-gradient(circle, rgba(239, 68, 68, 0.88), rgba(153, 27, 27, 0.92)); border: 3px solid #fca5a5; color: #fff; font-weight: bold; font-size: 14px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 18px rgba(239, 68, 68, 0.6); }
   #btn-fire:active { transform: scale(0.92); }
-  #btn-jump { position: absolute; bottom: 95px; right: 8px; width: 56px; height: 56px; border-radius: 50%; background: rgba(30, 30, 48, 0.85); border: 2px solid #a855f7; color: #fff; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+  #btn-jump { position: absolute; bottom: 88px; right: 10px; width: 54px; height: 54px; border-radius: 50%; background: rgba(30, 30, 48, 0.88); border: 2px solid #a855f7; color: #fff; font-weight: bold; font-size: 12px; display: flex; align-items: center; justify-content: center; }
   #btn-jump:active { background: #7c3aed; }
-  #btn-dash { position: absolute; bottom: 22px; right: 98px; width: 52px; height: 52px; border-radius: 50%; background: rgba(30, 30, 48, 0.85); border: 2px solid #38bdf8; color: #fff; font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  #btn-dash { position: absolute; bottom: 16px; right: 94px; width: 52px; height: 52px; border-radius: 50%; background: rgba(30, 30, 48, 0.88); border: 2px solid #38bdf8; color: #fff; font-weight: bold; font-size: 11px; display: flex; align-items: center; justify-content: center; }
   #btn-dash:active { background: #0284c7; }
 
   /* Overlay Screens */
-  .overlay { position: fixed; inset: 0; background: rgba(8, 8, 14, 0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; text-align: center; padding: 20px; }
-  .overlay h1 { font-size: 32px; color: #c084fc; text-shadow: 0 0 16px rgba(168, 85, 247, 0.7); margin-bottom: 10px; }
-  .overlay p { color: #cbd5e1; font-size: 14px; max-width: 340px; margin-bottom: 24px; line-height: 1.6; }
-  .btn-start { background: linear-gradient(135deg, #7c3aed, #a855f7); border: none; color: #fff; padding: 14px 36px; border-radius: 14px; font-size: 17px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 20px rgba(124, 58, 237, 0.6); }
+  .overlay { position: absolute; inset: 0; background: rgba(8, 8, 14, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; text-align: center; padding: 20px; }
+  .overlay h1 { font-size: 30px; color: #c084fc; text-shadow: 0 0 16px rgba(168, 85, 247, 0.7); margin-bottom: 8px; }
+  .overlay p { color: #cbd5e1; font-size: 13px; max-width: 420px; margin-bottom: 18px; line-height: 1.5; }
+  .btn-start { background: linear-gradient(135deg, #7c3aed, #a855f7); border: none; color: #fff; padding: 13px 34px; border-radius: 14px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 20px rgba(124, 58, 237, 0.6); }
 </style>
 </head>
 <body>
 
-<div id="hud">
-  <div class="top-bar">
-    <div class="stats-box">
-      <div class="stat-row"><span>الصحة</span><span id="hp-text">100 / 100</span></div>
-      <div class="hp-bar-bg"><div class="hp-bar-fill" id="hp-fill"></div></div>
-      <div class="stat-row" style="margin-top:6px;">
-        <span>الموجة: <span class="void-accent" id="wave-text">1</span></span>
-        <span>النقاط: <span class="void-accent" id="score-text">0</span></span>
+<div id="game-wrapper">
+  <div id="hud">
+    <div class="top-bar">
+      <div class="stats-box">
+        <div class="stat-row"><span>الصحة</span><span id="hp-text">100 / 100</span></div>
+        <div class="hp-bar-bg"><div class="hp-bar-fill" id="hp-fill"></div></div>
+        <div class="stat-row" style="margin-top:5px;">
+          <span>الموجة: <span class="void-accent" id="wave-text">1</span></span>
+          <span>النقاط: <span class="void-accent" id="score-text">0</span></span>
+        </div>
+      </div>
+      <div class="controls-top">
+        <button class="btn-ui active" id="btn-aim">AIM: ON</button>
+        <button class="btn-ui" id="btn-fullscreen">⛶ ملء الشاشة</button>
+        <button class="btn-ui" id="btn-settings">⚙️ الإعدادات</button>
       </div>
     </div>
-    <div class="controls-top">
-      <button class="btn-ui active" id="btn-aim">AIM: ON</button>
-      <button class="btn-ui" id="btn-settings">⚙️ الإعدادات</button>
+
+    <div id="settings-panel">
+      <label>حساسية الكاميرا: <span id="sens-val">1.0</span></label>
+      <input type="range" id="sens-slider" min="0.3" max="2.5" step="0.1" value="1.0">
+      <label style="margin-top:10px;">بُعد الكاميرا (TPS): <span id="dist-val">5.5</span></label>
+      <input type="range" id="dist-slider" min="3.5" max="8.5" step="0.5" value="5.5">
+    </div>
+
+    <div id="crosshair"><div class="crosshair-dot"></div></div>
+
+    <div id="left-zone"></div>
+    <div id="right-zone"></div>
+
+    <div id="joystick-base"><div id="joystick-stick"></div></div>
+
+    <div class="action-buttons">
+      <button id="btn-jump">قفز</button>
+      <button id="btn-dash">اندفاع</button>
+      <button id="btn-fire">إطلاق</button>
     </div>
   </div>
 
-  <div id="settings-panel">
-    <label>حساسية الكاميرا: <span id="sens-val">1.0</span></label>
-    <input type="range" id="sens-slider" min="0.3" max="2.5" step="0.1" value="1.0">
-    <label style="margin-top:10px;">بُعد الكاميرا (TPS): <span id="dist-val">5.5</span></label>
-    <input type="range" id="dist-slider" min="3.5" max="8.5" step="0.5" value="5.5">
+  <div class="overlay" id="start-screen">
+    <h1>VOID SURVIVAL 3D</h1>
+    <p>منظور الشخص الثالث الكامل (TPS) • وضع أفقي بملء الشاشة<br>اسحب يسار الشاشة للتحرك، ويمين الشاشة لتدوير الكاميرا حول شخصيتك.</p>
+    <button class="btn-start" id="start-btn">ابدأ اللعب بملء الشاشة</button>
   </div>
 
-  <div id="crosshair"><div class="crosshair-dot"></div></div>
-
-  <div id="left-zone"></div>
-  <div id="right-zone"></div>
-
-  <div id="joystick-base"><div id="joystick-stick"></div></div>
-
-  <div class="action-buttons">
-    <button id="btn-jump">قفز</button>
-    <button id="btn-dash">اندفاع</button>
-    <button id="btn-fire">إطلاق</button>
+  <div class="overlay" id="gameover-screen" style="display:none;">
+    <h1 style="color:#ef4444;">انتهت اللعبة!</h1>
+    <p id="final-stats">الموجة: 1 | النقاط: 0</p>
+    <button class="btn-start" id="restart-btn">إعادة المحاولة</button>
   </div>
-</div>
-
-<div class="overlay" id="start-screen">
-  <h1>VOID SURVIVAL 3D</h1>
-  <p>منظور الشخص الثالث الكامل (TPS)<br>اسحب يسار الشاشة للتحرك، ويمين الشاشة لتدوير الكاميرا حول شخصيتك.</p>
-  <button class="btn-start" id="start-btn">ابدأ اللعب</button>
-</div>
-
-<div class="overlay" id="gameover-screen" style="display:none;">
-  <h1 style="color:#ef4444;">انتهت اللعبة!</h1>
-  <p id="final-stats">الموجة: 1 | النقاط: 0</p>
-  <button class="btn-start" id="restart-btn">إعادة المحاولة</button>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (() => {
+  const wrapper = document.getElementById('game-wrapper');
+
+  // Helper to check if CSS auto-rotation is active (portrait viewport)
+  function isPortraitRotated() {
+    return window.innerHeight > window.innerWidth;
+  }
+
+  // Convert screen touch coordinates to game-wrapper local coordinates
+  function mapTouchCoords(clientX, clientY) {
+    if (isPortraitRotated()) {
+      return {
+        x: clientY,
+        y: window.innerWidth - clientX
+      };
+    }
+    return { x: clientX, y: clientY };
+  }
+
+  // Request Fullscreen + Landscape Orientation Lock
+  async function enterLandscapeFullscreen() {
+    try {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (el.requestFullscreen) {
+          await el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          await el.webkitRequestFullscreen();
+        }
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape').catch(() => {});
+      }
+    } catch (err) {
+      // Fallback handled automatically by CSS portrait rotation
+    }
+    onResize();
+  }
+
+  document.getElementById('btn-fullscreen').addEventListener('click', enterLandscapeFullscreen);
+
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b0b14);
   scene.fog = new THREE.FogExp2(0x0b0b14, 0.018);
 
-  const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 150);
+  function getGameDimensions() {
+    if (isPortraitRotated()) {
+      return { width: window.innerHeight, height: window.innerWidth };
+    }
+    return { width: window.innerWidth, height: window.innerHeight };
+  }
+
+  const initDim = getGameDimensions();
+  const camera = new THREE.PerspectiveCamera(62, initDim.width / initDim.height, 0.1, 150);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(initDim.width, initDim.height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  document.body.appendChild(renderer.domElement);
+  wrapper.insertBefore(renderer.domElement, wrapper.firstChild);
 
   const hemiLight = new THREE.HemisphereLight(0xd8b4fe, 0x1e1b4b, 0.75);
   scene.add(hemiLight);
@@ -312,15 +396,16 @@
     e.preventDefault();
     if (joy.active) return;
     const t = e.changedTouches[0];
+    const pt = mapTouchCoords(t.clientX, t.clientY);
     joy.active = true;
     joy.id = t.identifier;
-    joy.startX = t.clientX;
-    joy.startY = t.clientY;
+    joy.startX = pt.x;
+    joy.startY = pt.y;
     joy.dx = 0;
     joy.dy = 0;
     joyBase.style.display = 'block';
-    joyBase.style.left = t.clientX + 'px';
-    joyBase.style.top = t.clientY + 'px';
+    joyBase.style.left = pt.x + 'px';
+    joyBase.style.top = pt.y + 'px';
     joyStick.style.transform = 'translate(-50%, -50%)';
   }, { passive: false });
 
@@ -328,9 +413,10 @@
     e.preventDefault();
     for (let t of e.changedTouches) {
       if (t.identifier === joy.id) {
+        const pt = mapTouchCoords(t.clientX, t.clientY);
         const maxR = 42;
-        let dx = t.clientX - joy.startX;
-        let dy = t.clientY - joy.startY;
+        let dx = pt.x - joy.startX;
+        let dy = pt.y - joy.startY;
         const dist = Math.hypot(dx, dy);
         if (dist > maxR) {
           dx = (dx / dist) * maxR;
@@ -361,20 +447,22 @@
     e.preventDefault();
     if (look.active) return;
     const t = e.changedTouches[0];
+    const pt = mapTouchCoords(t.clientX, t.clientY);
     look.active = true;
     look.id = t.identifier;
-    look.lastX = t.clientX;
-    look.lastY = t.clientY;
+    look.lastX = pt.x;
+    look.lastY = pt.y;
   }, { passive: false });
 
   rightZone.addEventListener('touchmove', e => {
     e.preventDefault();
     for (let t of e.changedTouches) {
       if (t.identifier === look.id) {
-        const dx = t.clientX - look.lastX;
-        const dy = t.clientY - look.lastY;
-        look.lastX = t.clientX;
-        look.lastY = t.clientY;
+        const pt = mapTouchCoords(t.clientX, t.clientY);
+        const dx = pt.x - look.lastX;
+        const dy = pt.y - look.lastY;
+        look.lastX = pt.x;
+        look.lastY = pt.y;
         camYaw -= dx * 0.0065 * camSensitivity;
         camPitch = Math.max(0.05, Math.min(1.15, camPitch + dy * 0.005 * camSensitivity));
       }
@@ -397,10 +485,11 @@
     e.stopPropagation();
     isFiring = true;
     const t = e.changedTouches[0];
+    const pt = mapTouchCoords(t.clientX, t.clientY);
     fireDrag.active = true;
     fireDrag.id = t.identifier;
-    fireDrag.lastX = t.clientX;
-    fireDrag.lastY = t.clientY;
+    fireDrag.lastX = pt.x;
+    fireDrag.lastY = pt.y;
   }, { passive: false });
 
   btnFire.addEventListener('touchmove', e => {
@@ -408,10 +497,11 @@
     e.stopPropagation();
     for (let t of e.changedTouches) {
       if (t.identifier === fireDrag.id) {
-        const dx = t.clientX - fireDrag.lastX;
-        const dy = t.clientY - fireDrag.lastY;
-        fireDrag.lastX = t.clientX;
-        fireDrag.lastY = t.clientY;
+        const pt = mapTouchCoords(t.clientX, t.clientY);
+        const dx = pt.x - fireDrag.lastX;
+        const dy = pt.y - fireDrag.lastY;
+        fireDrag.lastX = pt.x;
+        fireDrag.lastY = pt.y;
         camYaw -= dx * 0.0065 * camSensitivity;
         camPitch = Math.max(0.05, Math.min(1.15, camPitch + dy * 0.005 * camSensitivity));
       }
@@ -591,6 +681,7 @@
   }
 
   function startGame() {
+    enterLandscapeFullscreen();
     score = 0;
     wave = 1;
     player.hp = 100;
@@ -773,11 +864,15 @@
     renderer.render(scene, camera);
   }
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  function onResize() {
+    const dim = getGameDimensions();
+    camera.aspect = dim.width / dim.height;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+    renderer.setSize(dim.width, dim.height);
+  }
+
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', () => setTimeout(onResize, 120));
 
   animate();
 })();
