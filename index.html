@@ -230,6 +230,7 @@
 <div id="controls-bar">
   <button id="auto-fire-btn" class="kenney-btn btn-toggle active">إطلاق تلقائي: مفعل</button>
   <button id="sound-btn" class="kenney-btn btn-toggle active">الصوت: مفعل</button>
+    <button id="pause-btn" class="kenney-btn btn-toggle">⏸ إيقاف مؤقت</button>
 </div>
 
 <div id="start-screen" class="overlay">
@@ -238,8 +239,17 @@
     <p>الثعبان العملاق يزحف على المسار! كل جزء من جسمه يحمل نقاط دم خاصة به. عند تدمير أي جزء، يتراجع الثعبان للخلف بمقدار المسافة المكسورة تماماً!</p>
     <p style="margin-bottom:4px">اختر شخصيتك:</p>
     <div class="hero-row" id="hero-row"></div>
+    <p id="best-line" style="margin-top:6px;font-weight:800"></p>
     <p class="hero-credit">شخصيات: Kenney (CC0)</p>
     <button id="start-btn" class="kenney-btn btn-main">ابدأ المعركة</button>
+  </div>
+</div>
+
+<div id="pause-screen" class="overlay hidden">
+  <div class="kenney-panel modal-box">
+    <h1>⏸ متوقف مؤقتاً</h1>
+    <p>اضغط Esc أو P للمتابعة</p>
+    <button id="resume-btn" class="kenney-btn btn-main">متابعة</button>
   </div>
 </div>
 
@@ -255,6 +265,7 @@
   <div class="kenney-panel modal-box">
     <h1 style="color:#c93b2b;">💀 وصل الثعبان للقاعدة!</h1>
     <p>وصلت إلى الموجة <span id="final-wave" style="color:#c93b2b;font-weight:900;">1</span> وحققت <span id="final-score" style="color:#2b7a9b;font-weight:900;">0</span> نقطة.</p>
+    <p id="best-msg" style="font-weight:800;margin:6px 0"></p>
     <button id="restart-btn" class="kenney-btn btn-main">العب مجدداً</button>
   </div>
 </div>
@@ -583,7 +594,7 @@ function updatePointer(e) {
 canvas.addEventListener('pointerdown', (e) => {
   isPointerDown = true;
   updatePointer(e);
-  if (gameState === 'PLAYING') shoot();
+  if (gameState === 'PLAYING' && !paused) shoot();
 });
 window.addEventListener('pointermove', (e) => {
   if (gameState === 'PLAYING') updatePointer(e);
@@ -603,6 +614,8 @@ document.getElementById('sound-btn').onclick = function() {
 };
 
 function startNewRun() {
+  paused = false;
+  setPauseUI(false);
   wave = 1;
   score = 0;
   player.damage = 12;
@@ -627,6 +640,7 @@ let lastTime = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
+  if (paused) { draw(); requestAnimationFrame(loop); return; }
 
   if (player.recoil > 0) player.recoil = Math.max(0, player.recoil - 38 * dt);
 
@@ -639,6 +653,7 @@ function loop(now) {
       playSound(95, 'sawtooth', 0.45, 0.14);
       document.getElementById('final-wave').textContent = wave;
       document.getElementById('final-score').textContent = score;
+  recordBest();
       document.getElementById('gameover-screen').classList.remove('hidden');
     }
 
@@ -980,6 +995,49 @@ let selectedHero = 0;
     row.appendChild(b);
   }
 })();
+
+// ===== إيقاف مؤقت + أفضل نتيجة =====
+let paused = false;
+const BEST_KEY = 'snake-hunter-best';
+let bestScore = 0;
+try { bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (e) {}
+
+function setPauseUI(v) {
+  const ps = document.getElementById('pause-screen');
+  if (ps) ps.classList.toggle('hidden', !v);
+  const pb = document.getElementById('pause-btn');
+  if (pb) pb.textContent = v ? '▶ متابعة' : '⏸ إيقاف مؤقت';
+}
+function setPaused(v) {
+  if (v && gameState !== 'PLAYING') return;
+  if (!v && gameState !== 'PLAYING') return;
+  paused = v;
+  setPauseUI(v);
+}
+function togglePause() { setPaused(!paused); }
+
+function recordBest() {
+  const msg = document.getElementById('best-msg');
+  if (score > bestScore) {
+    bestScore = score;
+    try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (e) {}
+    if (msg) msg.textContent = '🏆 رقم قياسي جديد!';
+  } else if (msg) {
+    msg.textContent = 'أفضل نتيجة: ' + bestScore;
+  }
+  const bl = document.getElementById('best-line');
+  if (bl) bl.textContent = 'أفضل نتيجة: ' + bestScore;
+}
+
+document.getElementById('pause-btn').onclick = togglePause;
+document.getElementById('resume-btn').onclick = () => setPaused(false);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && gameState === 'PLAYING') setPaused(true);
+});
+recordBest();
 requestAnimationFrame(loop);
 </script>
 </body>
