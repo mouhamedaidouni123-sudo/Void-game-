@@ -69,6 +69,24 @@
   #weapons-bar { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; pointer-events: auto; z-index: 22; }
   .w-btn { background: rgba(10,9,13,0.85); border: 1px solid #352b4d; color: #ccc; padding: 6px 9px; border-radius: 8px; font-size: 0.74rem; }
   .w-btn.active { border-color: #9b6bff; color: #fff; background: rgba(155,107,255,0.35); }
+
+  /* واجهة الكمبيوتر */
+  #desktop-hint { position:absolute; bottom:12px; right:12px; z-index:23; display:none;
+    color:#d8d1eb; background:rgba(10,9,13,.78); border:1px solid #352b4d;
+    border-radius:8px; padding:8px 11px; font-size:12px; pointer-events:none; }
+  #pause-overlay { position:absolute; inset:0; z-index:35; display:none; align-items:center;
+    justify-content:center; background:rgba(5,4,9,.78); padding:20px; }
+  #pause-overlay .card { max-width:340px; }
+  @media (hover:hover) and (pointer:fine) {
+    #desktop-hint { display:block; }
+    #controls { touch-action:none; }
+  }
+  @media (max-width:600px) {
+    #hud { top:5px; left:5px; right:5px; }
+    .hud-box { padding:5px 7px; font-size:.7rem; }
+    #weapons-bar { bottom:8px; }
+    .w-btn { padding:7px 8px; font-size:.68rem; }
+  }
 </style>
 </head>
 <body>
@@ -98,7 +116,7 @@
     <input type="range" id="sens-slider" min="2" max="14" value="6">
   </div>
   <div class="hud-box" id="scoreboard">النقاط: 0</div>
-  <button class="hud-box" style="color:#ff5e7e;border-color:#ff5e7e" onclick="location.reload()">خروج</button>
+  <button class="hud-box" style="color:#ff5e7e;border-color:#ff5e7e" onclick="exitGame()">خروج</button>
 </div>
 
 <div id="crosshair">
@@ -108,6 +126,15 @@
 </div>
 <div id="sniper-scope"></div>
 <div id="hit-marker"></div>
+<div id="desktop-hint">WASD حركة · Shift ركض · Space قفز · C تزحلق · زر الفأرة الأيسر إطلاق · Esc إيقاف المؤشر</div>
+<div id="pause-overlay">
+  <div class="card">
+    <h2 style="text-align:center;color:#9b6bff">اللعبة متوقفة</h2>
+    <p style="text-align:center;color:#b9b1cc;font-size:.9rem">اضغط متابعة للعودة إلى الساحة</p>
+    <button onclick="resumeGame()">متابعة اللعب</button>
+    <button class="secondary" onclick="exitGame()">العودة للقائمة</button>
+  </div>
+</div>
 
 <div id="controls">
   <div id="look-zone"></div>
@@ -133,9 +160,9 @@ scene.background = new THREE.Color(0x0a090d);
 scene.fog = new THREE.FogExp2(0x0a090d, 0.013);
 
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 200);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 document.body.appendChild(renderer.domElement);
 
 window.addEventListener('resize', () => {
@@ -341,6 +368,7 @@ const WEAPONS = [
 ];
 
 let peer, myId, isHost = false, offlineMode = false;
+let gameRunning = false, gamePaused = false, animationStarted = false;
 let connections = {};
 let players = {};
 let playerMeshes = {};
@@ -387,7 +415,7 @@ function createRoom() {
     conn.on('data', data => handleClientData(conn.peer, data));
     conn.on('close', () => {
       delete players[conn.peer];
-      if (playerMeshes[conn.peer]) { scene.remove(playerMeshes[conn.peer]); delete playerMeshes[conn.peer]; }
+      if (playerMeshes[conn.peer]) { scene.remove(playerMeshes[conn.peer]); playerMeshes[conn.peer].traverse(o => { if (o.geometry) o.geometry.dispose(); }); delete playerMeshes[conn.peer]; }
       delete connections[conn.peer];
     });
   });
@@ -429,12 +457,13 @@ function startOffline() {
 function getName() { return document.getElementById('playerName').value.trim() || 'Mouh'; }
 
 function startGameUI(code) {
+  gameRunning = true; gamePaused = false;
   document.getElementById('menu').style.display = 'none';
   document.getElementById('hud').style.display = 'flex';
   document.getElementById('crosshair').style.display = 'block';
   document.getElementById('controls').style.display = 'block';
   document.getElementById('room-tag').innerText = 'الكود: ' + code;
-  animate();
+  if (!animationStarted) { animationStarted = true; animate(); }
 }
 
 function copyRoomId() {
@@ -559,6 +588,105 @@ document.getElementById('jump-btn').addEventListener('touchend', () => { ctrl.ju
 
 document.getElementById('slide-btn').addEventListener('touchstart', e => { e.preventDefault(); ctrl.slideReq = true; });
 document.getElementById('slide-btn').addEventListener('touchend', () => { ctrl.slideReq = false; });
+
+document.getElementById('slide-btn').addEventListener('touchcancel', () => { ctrl.slideReq = false; });
+
+// تحكم موحد للكمبيوتر والهاتف
+let desktopActive = false;
+const pressedKeys = new Set();
+const isFinePointer = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+function requestDesktopPointer() {
+  if (!isFinePointer || !gameRunning) return;
+  renderer.domElement.requestPointerLock?.();
+}
+renderer.domElement.addEventListener('click', requestDesktopPointer);
+
+document.addEventListener('pointerlockchange', () => {
+  desktopActive = document.pointerLockElement === renderer.domElement;
+  if (gameRunning && isFinePointer && !desktopActive) {
+    document.getElementById('pause-overlay').style.display = 'flex';
+    gamePaused = true;
+  }
+});
+
+document.addEventListener('mousemove', e => {
+  if (!desktopActive || gamePaused) return;
+  const s = getSens() * 950;
+  ctrl.yaw -= e.movementX * s;
+  ctrl.pitch = Math.max(-1.15, Math.min(1.15, ctrl.pitch - e.movementY * s * 0.8));
+});
+
+document.addEventListener('keydown', e => {
+  if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+  pressedKeys.add(e.code);
+  if (e.repeat) return;
+  if (e.code === 'Space') ctrl.jumpReq = true;
+  if (e.code === 'KeyC') ctrl.slideReq = true;
+  if (e.code === 'Digit1') setWeapon(0);
+  if (e.code === 'Digit2') setWeapon(1);
+  if (e.code === 'Digit3') setWeapon(2);
+  if (e.code === 'Digit4') setWeapon(3);
+  if (e.code === 'Escape' && gameRunning && !gamePaused) {
+    gamePaused = true;
+    document.getElementById('pause-overlay').style.display = 'flex';
+  }
+});
+document.addEventListener('keyup', e => {
+  pressedKeys.delete(e.code);
+  if (e.code === 'Space') ctrl.jumpReq = false;
+  if (e.code === 'KeyC') ctrl.slideReq = false;
+});
+window.addEventListener('blur', () => {
+  pressedKeys.clear();
+  ctrl.mx = ctrl.mz = 0;
+  ctrl.firing = ctrl.jumpReq = ctrl.slideReq = false;
+});
+renderer.domElement.addEventListener('mousedown', e => {
+  if (e.button === 0 && desktopActive && !gamePaused) ctrl.firing = true;
+});
+document.addEventListener('mouseup', e => { if (e.button === 0) ctrl.firing = false; });
+
+function updateDesktopInput() {
+  if (!isFinePointer || !gameRunning || gamePaused) return;
+  const x = (pressedKeys.has('KeyD') ? 1 : 0) - (pressedKeys.has('KeyA') ? 1 : 0);
+  const z = (pressedKeys.has('KeyS') ? 1 : 0) - (pressedKeys.has('KeyW') ? 1 : 0);
+  ctrl.mx = x;
+  ctrl.mz = pressedKeys.has('ShiftLeft') || pressedKeys.has('ShiftRight') ? z * 1.25 : z;
+}
+
+function resumeGame() {
+  gamePaused = false;
+  document.getElementById('pause-overlay').style.display = 'none';
+  if (isFinePointer) renderer.domElement.requestPointerLock?.();
+}
+function exitGame() {
+  gameRunning = false;
+  gamePaused = false;
+  ctrl.firing = ctrl.jumpReq = ctrl.slideReq = false;
+  pressedKeys.clear();
+  if (document.pointerLockElement) document.exitPointerLock?.();
+  document.getElementById('pause-overlay').style.display = 'none';
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('controls').style.display = 'none';
+  document.getElementById('crosshair').style.display = 'none';
+  document.getElementById('sniper-scope').style.display = 'none';
+  document.getElementById('menu').style.display = 'flex';
+  Object.values(connections).forEach(c => { try { c.close(); } catch (_) {} });
+  connections = {};
+  if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+  Object.keys(playerMeshes).forEach(id => {
+    scene.remove(playerMeshes[id]);
+    playerMeshes[id].traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose());
+    });
+    delete playerMeshes[id];
+  });
+  players = {}; bullets = [];
+  offlineMode = false; isHost = false; myId = null;
+  document.getElementById('status').innerText = 'تم الخروج. يمكنك بدء جلسة جديدة';
+}
 
 // الفيزياء الصحيحة (زخم، احتكاك، تزحلق + قفز متسلسل مثل PUBG)
 function hitWall3D(x, z, r = 0.75) {
@@ -746,6 +874,8 @@ function showHitMarker() {
 // الحلقة الرئيسية
 function animate() {
   requestAnimationFrame(animate);
+  if (!gameRunning || gamePaused) { renderer.render(scene, camera); return; }
+  updateDesktopInput();
 
   const me = players[myId];
   if (me) {
