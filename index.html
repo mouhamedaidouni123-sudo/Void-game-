@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="screen-orientation" content="landscape">
-<title>VOID Survival 3D - Complete Edition</title>
+<title>VOID Survival 3D - Pro Physics & Characters</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
   html, body {
@@ -49,7 +49,7 @@
   #settings-panel input[type=range] { width: 100%; accent-color: #9b6bff; margin-bottom: 8px; }
 
   /* Crosshair */
-  #crosshair { position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; pointer-events: none; }
+  #crosshair { position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; pointer-events: none; transition: transform 0.1s; }
   #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.85); border-radius: 2px; }
   #crosshair::before { top: 10px; left: 0; width: 22px; height: 2px; }
   #crosshair::after { left: 10px; top: 0; width: 2px; height: 22px; }
@@ -116,12 +116,12 @@
     </div>
 
     <div id="settings-panel">
-      <label>سرعة اللاعب: <span id="speed-val">11.5</span></label>
-      <input type="range" id="speed-slider" min="7.0" max="18.0" step="0.5" value="11.5">
+      <label>سرعة اللاعب: <span id="speed-val">12.5</span></label>
+      <input type="range" id="speed-slider" min="8.0" max="19.0" step="0.5" value="12.5">
       <label>حساسية الكاميرا: <span id="sens-val">1.1</span></label>
       <input type="range" id="sens-slider" min="0.3" max="2.5" step="0.1" value="1.1">
-      <label>بُعد الكاميرا (TPS): <span id="dist-val">5.5</span></label>
-      <input type="range" id="dist-slider" min="3.5" max="8.5" step="0.5" value="5.5">
+      <label>بُعد الكاميرا (TPS): <span id="dist-val">5.4</span></label>
+      <input type="range" id="dist-slider" min="3.5" max="8.5" step="0.5" value="5.4">
     </div>
 
     <div id="crosshair"><div class="crosshair-dot"></div></div>
@@ -148,11 +148,11 @@
     <h1>VOID SURVIVAL 3D</h1>
     <div class="lobby-grid">
       <div class="lobby-card">
-        <h3>1. اختر الشخصية</h3>
+        <h3>1. اختر العميل (شخصيات احترافية)</h3>
         <div class="option-row" id="char-select">
           <button class="opt-btn selected" data-char="phantom">فانتوم (متوازن)</button>
           <button class="opt-btn" data-char="titan">تايتن (درع 150)</button>
-          <button class="opt-btn" data-char="viper">فايبر (سرعة عالية)</button>
+          <button class="opt-btn" data-char="viper">فايبر (نخبة سريعة)</button>
         </div>
       </div>
       <div class="lobby-card">
@@ -184,7 +184,7 @@
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>
 (() => {
-  // --- SOUND ENGINE (Web Audio API - No external files needed) ---
+  // --- SOUND ENGINE ---
   let soundEnabled = true;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
@@ -226,18 +226,25 @@
       osc.start(now); osc.stop(now + 0.28);
     } else if (type === 'slide') {
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(260, now);
-      osc.frequency.exponentialRampToValueAtTime(85, now + 0.25);
-      gain.gain.setValueAtTime(0.15, now);
-      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-      osc.start(now); osc.stop(now + 0.25);
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.28);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+      osc.start(now); osc.stop(now + 0.28);
     } else if (type === 'jump') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(480, now + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
       gain.gain.setValueAtTime(0.14, now);
       gain.gain.exponentialRampToValueAtTime(0.01, now + 0.14);
       osc.start(now); osc.stop(now + 0.14);
+    } else if (type === 'land') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(130, now);
+      osc.frequency.exponentialRampToValueAtTime(45, now + 0.1);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+      osc.start(now); osc.stop(now + 0.1);
     } else if (type === 'hit') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(340, now);
@@ -277,10 +284,10 @@
   }
   document.getElementById('btn-fullscreen').addEventListener('click', enterLandscapeFullscreen);
 
-  // --- THREE.JS SETUP ---
+  // --- THREE.JS SCENE & LIGHTING ---
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0a090d);
-  scene.fog = new THREE.FogExp2(0x0a090d, 0.016);
+  scene.fog = new THREE.FogExp2(0x0a090d, 0.015);
 
   function getGameDimensions() {
     return isPortraitRotated()
@@ -289,150 +296,289 @@
   }
 
   const initDim = getGameDimensions();
-  const camera = new THREE.PerspectiveCamera(62, initDim.width / initDim.height, 0.1, 150);
+  const camera = new THREE.PerspectiveCamera(62, initDim.width / initDim.height, 0.1, 160);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(initDim.width, initDim.height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
   wrapper.insertBefore(renderer.domElement, wrapper.firstChild);
 
-  scene.add(new THREE.HemisphereLight(0xd8b4fe, 0x1e1b4b, 0.8));
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-  dirLight.position.set(18, 32, 15);
+  scene.add(new THREE.HemisphereLight(0xe9d5ff, 0x1e1b4b, 0.85));
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+  dirLight.position.set(20, 36, 18);
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.width = 1024;
   dirLight.shadow.mapSize.height = 1024;
-  const d = 32;
+  const d = 34;
   dirLight.shadow.camera.left = -d; dirLight.shadow.camera.right = d;
   dirLight.shadow.camera.top = d; dirLight.shadow.camera.bottom = -d;
   scene.add(dirLight);
 
-  const arenaSize = 64;
+  const rimLight = new THREE.DirectionalLight(0x9b6bff, 0.55);
+  rimLight.position.set(-18, 12, -20);
+  scene.add(rimLight);
+
+  // --- ARENA & OBSTACLES (Boxes with height for platforming/collision) ---
+  const arenaSize = 68;
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(arenaSize, arenaSize),
-    new THREE.MeshStandardMaterial({ color: 0x13111c, roughness: 0.8, metalness: 0.2 })
+    new THREE.MeshStandardMaterial({ color: 0x12101a, roughness: 0.75, metalness: 0.25 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
 
-  const gridHelper = new THREE.GridHelper(arenaSize, 32, 0x9b6bff, 0x241e38);
+  const gridHelper = new THREE.GridHelper(arenaSize, 34, 0x9b6bff, 0x221c35);
   gridHelper.position.y = 0.02;
   scene.add(gridHelper);
 
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, emissive: 0x4c1d95, emissiveIntensity: 0.35 });
-  [[0, 1.5, -arenaSize/2, arenaSize, 3, 1], [0, 1.5, arenaSize/2, arenaSize, 3, 1],
-   [-arenaSize/2, 1.5, 0, 1, 3, arenaSize], [arenaSize/2, 1.5, 0, 1, 3, arenaSize]].forEach(w => {
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1b172e, emissive: 0x4c1d95, emissiveIntensity: 0.35, roughness: 0.4 });
+  [[0, 2, -arenaSize/2, arenaSize, 4, 1], [0, 2, arenaSize/2, arenaSize, 4, 1],
+   [-arenaSize/2, 2, 0, 1, 4, arenaSize], [arenaSize/2, 2, 0, 1, 4, arenaSize]].forEach(w => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w[3], w[4], w[5]), wallMat);
     mesh.position.set(w[0], w[1], w[2]);
     mesh.castShadow = true; mesh.receiveShadow = true;
     scene.add(mesh);
   });
 
-  const obstacles = [];
-  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x26203a, roughness: 0.6 });
-  [[-11, -11], [11, -11], [-11, 11], [11, 11], [0, -17], [0, 17], [-17, 0], [17, 0]].forEach(([px, pz]) => {
-    const p = new THREE.Mesh(new THREE.BoxGeometry(2.4, 4, 2.4), pillarMat);
-    p.position.set(px, 2, pz);
-    p.castShadow = true; p.receiveShadow = true;
-    scene.add(p);
-    obstacles.push({ x: px, z: pz, r: 1.5 });
+  // Tactical Cover & Jumpable Crates (AABB Boxes)
+  const colliders = [];
+  const pillarMat = new THREE.MeshStandardMaterial({ color: 0x231e36, roughness: 0.5, metalness: 0.3 });
+  const crateMat = new THREE.MeshStandardMaterial({ color: 0x2e2647, emissive: 0x3b0764, emissiveIntensity: 0.2, roughness: 0.45 });
+
+  const mapBlocks = [
+    // Tall Pillars
+    { x: -12, z: -12, w: 2.6, d: 2.6, h: 4.5, mat: pillarMat },
+    { x: 12,  z: -12, w: 2.6, d: 2.6, h: 4.5, mat: pillarMat },
+    { x: -12, z: 12,  w: 2.6, d: 2.6, h: 4.5, mat: pillarMat },
+    { x: 12,  z: 12,  w: 2.6, d: 2.6, h: 4.5, mat: pillarMat },
+    { x: 0,   z: -18, w: 3.2, d: 2.2, h: 4.5, mat: pillarMat },
+    { x: 0,   z: 18,  w: 3.2, d: 2.2, h: 4.5, mat: pillarMat },
+    // Jumpable Tactical Platforms / Crates
+    { x: -6,  z: 0,   w: 2.8, d: 2.8, h: 1.35, mat: crateMat },
+    { x: 6,   z: 0,   w: 2.8, d: 2.8, h: 1.35, mat: crateMat },
+    { x: 0,   z: -7,  w: 3.2, d: 2.4, h: 1.6,  mat: crateMat },
+    { x: 0,   z: 7,   w: 3.2, d: 2.4, h: 1.6,  mat: crateMat }
+  ];
+
+  mapBlocks.forEach(b => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), b.mat);
+    mesh.position.set(b.x, b.h / 2, b.z);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    scene.add(mesh);
+    colliders.push({
+      minX: b.x - b.w / 2, maxX: b.x + b.w / 2,
+      minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2,
+      topY: b.h
+    });
   });
 
-  // --- CHARACTERS CONFIG ---
+  // --- PRO ARTICULATED HUMANOID CHARACTER BUILDER ---
   const CHARACTERS = {
-    phantom: { name: 'فانتوم', maxHp: 100, speed: 11.5, armorColor: 0x9b6bff, visorColor: 0x38bdf8 },
-    titan:   { name: 'تايتن',  maxHp: 150, speed: 9.8,  armorColor: 0xf59e0b, visorColor: 0xef4444 },
-    viper:   { name: 'فايبر',  maxHp: 85,  speed: 14.0, armorColor: 0x10b981, visorColor: 0xfef08a }
+    phantom: { name: 'فانتوم', maxHp: 100, speed: 12.5, armorColor: 0x9b6bff, accentColor: 0x38bdf8, scale: 1.0 },
+    titan:   { name: 'تايتن',  maxHp: 150, speed: 10.5, armorColor: 0xf59e0b, accentColor: 0xef4444, scale: 1.08 },
+    viper:   { name: 'فايبر',  maxHp: 85,  speed: 14.8, armorColor: 0x10b981, accentColor: 0xfef08a, scale: 0.96 }
   };
   let selectedCharKey = 'phantom';
 
-  // --- WEAPONS CONFIG ---
   const WEAPONS = {
-    rifle:   { name: 'رشاش VOID', cooldown: 150, damage: 26, speed: 44, pellets: 1, spread: 0.02, color: 0x38bdf8, sound: 'rifle' },
-    shotgun: { name: 'شوتغن',    cooldown: 650, damage: 18, speed: 36, pellets: 5, spread: 0.14, color: 0xf97316, sound: 'shotgun' },
-    sniper:  { name: 'قناصة',    cooldown: 950, damage: 95, speed: 68, pellets: 1, spread: 0.002, color: 0xc084fc, sound: 'sniper' }
+    rifle:   { name: 'رشاش VOID', cooldown: 145, damage: 26, speed: 46, pellets: 1, spread: 0.018, color: 0x38bdf8, sound: 'rifle' },
+    shotgun: { name: 'شوتغن',    cooldown: 620, damage: 19, speed: 38, pellets: 6, spread: 0.13,  color: 0xf97316, sound: 'shotgun' },
+    sniper:  { name: 'قناصة',    cooldown: 900, damage: 95, speed: 72, pellets: 1, spread: 0.001, color: 0xc084fc, sound: 'sniper' }
   };
   let currentWeaponKey = 'rifle';
 
-  function buildCharacterMesh(charKey) {
+  function createProCharacter(charKey) {
     const cfg = CHARACTERS[charKey] || CHARACTERS.phantom;
     const root = new THREE.Group();
-    const suitMat = new THREE.MeshStandardMaterial({ color: 0x181524, roughness: 0.4, metalness: 0.4 });
-    const armorMat = new THREE.MeshStandardMaterial({ color: cfg.armorColor, emissive: cfg.armorColor, emissiveIntensity: 0.35, roughness: 0.3 });
-    const visorMat = new THREE.MeshStandardMaterial({ color: cfg.visorColor, emissive: cfg.visorColor, emissiveIntensity: 0.9 });
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 });
+    root.scale.setScalar(cfg.scale);
 
-    const bodyGroup = new THREE.Group();
-    root.add(bodyGroup);
+    // Materials
+    const underSuitMat = new THREE.MeshStandardMaterial({ color: 0x14121d, roughness: 0.55, metalness: 0.35 });
+    const armorMat = new THREE.MeshStandardMaterial({ color: cfg.armorColor, emissive: cfg.armorColor, emissiveIntensity: 0.25, roughness: 0.28, metalness: 0.65 });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x262335, roughness: 0.35, metalness: 0.75 });
+    const glowMat = new THREE.MeshStandardMaterial({ color: cfg.accentColor, emissive: cfg.accentColor, emissiveIntensity: 1.4 });
 
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.95, 0.42), suitMat);
-    torso.position.y = 1.15; torso.castShadow = true;
-    bodyGroup.add(torso);
-
-    const chest = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.48, 0.46), armorMat);
-    chest.position.y = 1.32; chest.castShadow = true;
-    bodyGroup.add(chest);
-
-    const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.62, 0.24), armorMat);
-    backpack.position.set(0, 1.24, 0.28); backpack.castShadow = true;
-    bodyGroup.add(backpack);
-
-    const headGroup = new THREE.Group();
-    headGroup.position.set(0, 1.88, 0);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.48), skinMat);
-    head.castShadow = true; headGroup.add(head);
-    const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.22, 0.52), armorMat);
-    helmet.position.y = 0.16; headGroup.add(helmet);
-    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.08), visorMat);
-    visor.position.set(0, 0.02, -0.23); headGroup.add(visor);
-    bodyGroup.add(headGroup);
-
-    const legGeo = new THREE.BoxGeometry(0.28, 0.72, 0.3);
-    const leftLegPivot = new THREE.Group(); leftLegPivot.position.set(-0.2, 0.72, 0);
-    const leftLeg = new THREE.Mesh(legGeo, suitMat); leftLeg.position.y = -0.34; leftLeg.castShadow = true;
-    leftLegPivot.add(leftLeg); root.add(leftLegPivot);
-
-    const rightLegPivot = new THREE.Group(); rightLegPivot.position.set(0.2, 0.72, 0);
-    const rightLeg = new THREE.Mesh(legGeo, suitMat); rightLeg.position.y = -0.34; rightLeg.castShadow = true;
-    rightLegPivot.add(rightLeg); root.add(rightLegPivot);
-
-    const armGeo = new THREE.BoxGeometry(0.24, 0.68, 0.24);
-    const leftArmPivot = new THREE.Group(); leftArmPivot.position.set(-0.52, 1.52, 0);
-    const leftArm = new THREE.Mesh(armGeo, suitMat); leftArm.position.y = -0.28; leftArm.castShadow = true;
-    leftArmPivot.add(leftArm); bodyGroup.add(leftArmPivot);
-
-    const rightArmPivot = new THREE.Group(); rightArmPivot.position.set(0.52, 1.52, 0);
-    const rightArm = new THREE.Mesh(armGeo, suitMat); rightArm.position.y = -0.24; rightArm.rotation.x = Math.PI / 3; rightArm.castShadow = true;
-    rightArmPivot.add(rightArm);
-
-    const gun = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.18, 0.8),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: cfg.armorColor, emissiveIntensity: 0.5 })
+    // Ground Contact Shadow Ring
+    const shadowRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.38, 0.52, 24),
+      new THREE.MeshBasicMaterial({ color: cfg.armorColor, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
     );
-    gun.position.set(0, -0.36, -0.45); gun.castShadow = true;
-    rightArmPivot.add(gun);
+    shadowRing.rotation.x = -Math.PI / 2;
+    shadowRing.position.y = 0.03;
+    root.add(shadowRing);
+
+    // Pelvis / Hips (Root of upper & lower body articulation)
+    const pelvis = new THREE.Group();
+    pelvis.position.y = 0.92;
+    root.add(pelvis);
+
+    const hipArmor = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.21, 0.22, 12), darkMetalMat);
+    hipArmor.castShadow = true;
+    pelvis.add(hipArmor);
+
+    // Spine / Torso Pivot (Leans into turns, runs, and slides)
+    const spine = new THREE.Group();
+    spine.position.y = 0.1;
+    pelvis.add(spine);
+
+    // Abdomen
+    const abdomen = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.22, 0.34, 12), underSuitMat);
+    abdomen.position.y = 0.17;
+    abdomen.castShadow = true;
+    spine.add(abdomen);
+
+    // Sculpted Chest Plate
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.25, 0.44, 12), armorMat);
+    chest.scale.set(1.15, 1.0, 0.78);
+    chest.position.y = 0.52;
+    chest.castShadow = true;
+    spine.add(chest);
+
+    // Glowing Chest Core
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), glowMat);
+    core.position.set(0, 0.54, -0.24);
+    spine.add(core);
+
+    // Tactical Jetpack / Thruster Pack
+    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.46, 0.18), darkMetalMat);
+    pack.position.set(0, 0.5, 0.24);
+    pack.castShadow = true;
+    spine.add(pack);
+
+    const thrusterL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.14, 10), glowMat);
+    thrusterL.position.set(-0.11, 0.26, 0.25);
+    spine.add(thrusterL);
+    const thrusterR = thrusterL.clone();
+    thrusterR.position.x = 0.11;
+    spine.add(thrusterR);
+
+    // Neck & Tactical Helmet Head
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, 0.82, 0);
+    spine.add(headPivot);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.14, 10), underSuitMat);
+    headPivot.add(neck);
+
+    const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 14), armorMat);
+    helmet.scale.set(0.92, 1.06, 1.05);
+    helmet.position.y = 0.2;
+    helmet.castShadow = true;
+    headPivot.add(helmet);
+
+    // Glowing Tactical Visor
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.16), glowMat);
+    visor.position.set(0, 0.21, -0.17);
+    headPivot.add(visor);
+
+    // Helmet Ear Pods / Crest
+    const crest = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.34), darkMetalMat);
+    crest.position.set(0, 0.37, 0.02);
+    headPivot.add(crest);
+
+    // Helper for Articulated Limb (Upper + Joint + Lower)
+    function createLimb(upperLen, lowerLen, rTop, rMid, rBot, isArm) {
+      const hipOrShoulder = new THREE.Group();
+
+      // Shoulder/Hip Pauldron Armor
+      const pad = new THREE.Mesh(new THREE.SphereGeometry(rTop * 1.35, 12, 10), armorMat);
+      pad.castShadow = true;
+      hipOrShoulder.add(pad);
+
+      // Upper Segment
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rMid, upperLen, 10), underSuitMat);
+      upper.position.y = -upperLen / 2;
+      upper.castShadow = true;
+      hipOrShoulder.add(upper);
+
+      // Elbow / Knee Joint
+      const jointPivot = new THREE.Group();
+      jointPivot.position.y = -upperLen;
+      hipOrShoulder.add(jointPivot);
+
+      const jointCap = new THREE.Mesh(new THREE.SphereGeometry(rMid * 1.15, 10, 10), darkMetalMat);
+      jointPivot.add(jointCap);
+
+      // Lower Segment (Forearm / Shin Guard)
+      const lower = new THREE.Mesh(new THREE.CylinderGeometry(rMid, rBot, lowerLen, 10), isArm ? armorMat : darkMetalMat);
+      lower.position.y = -lowerLen / 2;
+      lower.castShadow = true;
+      jointPivot.add(lower);
+
+      // Hand or Boot
+      if (isArm) {
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.13, 0.13), darkMetalMat);
+        hand.position.y = -lowerLen - 0.05;
+        jointPivot.add(hand);
+      } else {
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.32), armorMat);
+        boot.position.set(0, -lowerLen - 0.04, -0.06);
+        boot.castShadow = true;
+        jointPivot.add(boot);
+      }
+
+      return { root: hipOrShoulder, joint: jointPivot };
+    }
+
+    // Left & Right Legs (Articulated Thigh + Knee + Shin + Boot)
+    const leftLeg = createLimb(0.42, 0.42, 0.11, 0.09, 0.075, false);
+    leftLeg.root.position.set(-0.15, -0.05, 0);
+    pelvis.add(leftLeg.root);
+
+    const rightLeg = createLimb(0.42, 0.42, 0.11, 0.09, 0.075, false);
+    rightLeg.root.position.set(0.15, -0.05, 0);
+    pelvis.add(rightLeg.root);
+
+    // Left & Right Arms (Articulated Bicep + Elbow + Forearm + Hand)
+    const leftArm = createLimb(0.32, 0.30, 0.09, 0.075, 0.065, true);
+    leftArm.root.position.set(-0.38, 0.68, 0);
+    spine.add(leftArm.root);
+
+    const rightArm = createLimb(0.32, 0.30, 0.09, 0.075, 0.065, true);
+    rightArm.root.position.set(0.38, 0.68, 0);
+    spine.add(rightArm.root);
+
+    // Sleek Sci-Fi Rifle attached to Right Hand
+    const gunGroup = new THREE.Group();
+    gunGroup.position.set(0, -0.32, -0.14);
+    gunGroup.rotation.x = -Math.PI / 2;
+
+    const receiver = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.58), darkMetalMat);
+    receiver.castShadow = true;
+    gunGroup.add(receiver);
+
+    const barrelGlow = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.62), glowMat);
+    barrelGlow.position.set(0, 0.05, -0.04);
+    gunGroup.add(barrelGlow);
 
     const muzzle = new THREE.Object3D();
-    muzzle.position.set(0, -0.36, -0.88);
-    rightArmPivot.add(muzzle);
-    bodyGroup.add(rightArmPivot);
+    muzzle.position.set(0, 0.03, -0.38);
+    gunGroup.add(muzzle);
 
-    return { root, bodyGroup, leftLegPivot, rightLegPivot, leftArmPivot, rightArmPivot, muzzle };
+    rightArm.joint.add(gunGroup);
+
+    return {
+      root, pelvis, spine, headPivot,
+      leftLeg, rightLeg, leftArm, rightArm,
+      muzzle, shadowRing
+    };
   }
 
-  let playerMesh = buildCharacterMesh(selectedCharKey);
+  let playerMesh = createProCharacter(selectedCharKey);
   scene.add(playerMesh.root);
 
-  // --- PLAYER STATE ---
+  // --- PRO CHARACTER PHYSICS ENGINE ---
   let isPlaying = false;
-  let gameMode = 'survival'; // 'survival' or 'pvp'
+  let gameMode = 'survival';
   let score = 0;
   let wave = 1;
   let aimAssist = true;
   let camSensitivity = 1.1;
-  let camDistance = 5.5;
+  let camDistance = 5.4;
 
   const player = {
     pos: new THREE.Vector3(0, 0, 0),
@@ -440,18 +586,24 @@
     yaw: 0,
     hp: 100,
     maxHp: 100,
-    baseSpeed: 11.5,
+    baseSpeed: 12.5,
+    radius: 0.45,
+    height: 1.85,
     onGround: true,
+    coyoteTimer: 0,      // Grace period after stepping off a ledge
+    jumpBufferTimer: 0,  // Remembers jump press right before landing
     slideTimer: 0,
     slideCooldown: 0,
     slideDir: new THREE.Vector3(),
-    walkCycle: 0
+    walkCycle: 0,
+    landSquash: 0,
+    tiltRoll: 0
   };
 
   let camYaw = 0;
-  let camPitch = 0.26;
+  let camPitch = 0.25;
 
-  // --- MULTIPLAYER PVP (PeerJS WebRTC) ---
+  // --- MULTIPLAYER PVP ---
   let peer = null;
   let conn = null;
   let isHost = false;
@@ -462,7 +614,8 @@
     hp: 100,
     maxHp: 100,
     charKey: 'titan',
-    active: false
+    active: false,
+    walkCycle: 0
   };
 
   function setupPvPConnection(connection) {
@@ -479,7 +632,7 @@
         remotePlayer.maxHp = data.maxHp;
         remotePlayer.hp = data.maxHp;
         if (remotePlayerMesh) scene.remove(remotePlayerMesh.root);
-        remotePlayerMesh = buildCharacterMesh(remotePlayer.charKey);
+        remotePlayerMesh = createProCharacter(remotePlayer.charKey);
         remotePlayerMesh.root.visible = true;
         scene.add(remotePlayerMesh.root);
         remotePlayer.active = true;
@@ -497,9 +650,7 @@
         player.hp -= data.damage;
         playSound('hit');
         updateHUD();
-        if (player.hp <= 0 && isPlaying) {
-          endGame(false, 'لقد هُزمت في مواجهة PvP!');
-        }
+        if (player.hp <= 0 && isPlaying) endGame(false, 'لقد هُزمت في مواجهة PvP!');
       }
     });
     conn.on('close', () => {
@@ -527,24 +678,21 @@
       if (err.type === 'unavailable-id') {
         isHost = false;
         peer = new Peer();
-        peer.on('open', () => {
-          const c = peer.connect(roomId);
-          setupPvPConnection(c);
-        });
+        peer.on('open', () => setupPvPConnection(peer.connect(roomId)));
       } else {
         statusEl.textContent = '⚠️ تعذر الاتصال: ' + err.type;
       }
     });
   });
 
-  // --- LOBBY UI HANDLERS ---
+  // --- LOBBY UI ---
   document.querySelectorAll('#char-select .opt-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#char-select .opt-btn').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
       selectedCharKey = btn.dataset.char;
       scene.remove(playerMesh.root);
-      playerMesh = buildCharacterMesh(selectedCharKey);
+      playerMesh = createProCharacter(selectedCharKey);
       scene.add(playerMesh.root);
       player.baseSpeed = CHARACTERS[selectedCharKey].speed;
       document.getElementById('speed-slider').value = player.baseSpeed;
@@ -569,7 +717,7 @@
     });
   });
 
-  // --- TOUCH CONTROLS ---
+  // --- TOUCH & CONTROLS ---
   const joy = { active: false, id: null, startX: 0, startY: 0, dx: 0, dy: 0 };
   const look = { active: false, id: null, lastX: 0, lastY: 0 };
   const fireDrag = { active: false, id: null, lastX: 0, lastY: 0 };
@@ -607,7 +755,9 @@
         let dy = pt.y - joy.startY;
         const dist = Math.hypot(dx, dy);
         if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-        joy.dx = dx / maxR; joy.dy = dy / maxR;
+        // Deadzone filtering for crisp control
+        joy.dx = Math.abs(dx / maxR) < 0.08 ? 0 : dx / maxR;
+        joy.dy = Math.abs(dy / maxR) < 0.08 ? 0 : dy / maxR;
         joyStick.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
       }
     }
@@ -686,24 +836,24 @@
   btnFire.addEventListener('touchend', endFire);
   btnFire.addEventListener('touchcancel', endFire);
 
-  btnJump.addEventListener('touchstart', e => {
-    e.preventDefault(); e.stopPropagation();
-    if (player.onGround && isPlaying) {
-      player.vel.y = 10.2;
-      player.onGround = false;
-      player.slideTimer = 0;
-      playSound('jump');
-    }
-  }, { passive: false });
+  function requestJump() {
+    if (!isPlaying) return;
+    player.jumpBufferTimer = 0.16; // Buffer jump input for responsive landing jumps
+  }
+  btnJump.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); requestJump(); }, { passive: false });
 
-  // SLIDE MECHANIC (التزحلق)
   function triggerSlide() {
     if (player.slideCooldown <= 0 && player.onGround && isPlaying) {
-      player.slideTimer = 0.48;
-      player.slideCooldown = 1.2;
-      const forward = new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw));
-      player.slideDir.copy(forward);
-      player.yaw = camYaw;
+      player.slideTimer = 0.52;
+      player.slideCooldown = 1.15;
+      // Slide along current movement direction if moving, otherwise camera forward
+      const horizSpeed = Math.hypot(player.vel.x, player.vel.z);
+      if (horizSpeed > 1.5) {
+        player.slideDir.set(player.vel.x, 0, player.vel.z).normalize();
+      } else {
+        player.slideDir.set(-Math.sin(camYaw), 0, -Math.cos(camYaw)).normalize();
+      }
+      player.yaw = Math.atan2(-player.slideDir.x, -player.slideDir.z);
       playSound('slide');
     }
   }
@@ -712,7 +862,7 @@
   const keys = {};
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
-    if (e.code === 'Space' && player.onGround && isPlaying) { player.vel.y = 10.2; player.onGround = false; playSound('jump'); }
+    if (e.code === 'Space') requestJump();
     if (e.code === 'ShiftLeft' || e.code === 'KeyC') triggerSlide();
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -770,27 +920,34 @@
   function spawnEnemy() {
     const group = new THREE.Group();
     const body = new THREE.Mesh(
-      new THREE.BoxGeometry(0.9, 1.5, 0.9),
-      new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0x7f1d1d, emissiveIntensity: 0.5 })
+      new THREE.CylinderGeometry(0.42, 0.36, 1.5, 10),
+      new THREE.MeshStandardMaterial({ color: 0x991b1b, emissive: 0x7f1d1d, emissiveIntensity: 0.45, roughness: 0.4 })
     );
     body.position.y = 0.75; body.castShadow = true;
     group.add(body);
 
-    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.18, 0.1), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-    eye.position.set(0, 1.2, 0.45);
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.26, 10, 10),
+      new THREE.MeshStandardMaterial({ color: 0x450a0a, roughness: 0.3 })
+    );
+    head.position.y = 1.65;
+    group.add(head);
+
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.14), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+    eye.position.set(0, 1.66, 0.22);
     group.add(eye);
 
     const hb = createHealthBar();
-    hb.sprite.position.set(0, 2.0, 0);
+    hb.sprite.position.set(0, 2.2, 0);
     group.add(hb.sprite);
 
     const angle = Math.random() * Math.PI * 2;
-    const dist = 22 + Math.random() * 7;
+    const dist = 24 + Math.random() * 7;
     group.position.set(Math.cos(angle) * dist, 0, Math.sin(angle) * dist);
     scene.add(group);
 
     const maxHp = 65 + wave * 15;
-    const enemy = { mesh: group, body, hp: maxHp, maxHp, speed: 4.2 + Math.min(wave * 0.3, 3.0), hb };
+    const enemy = { mesh: group, body, hp: maxHp, maxHp, speed: 4.4 + Math.min(wave * 0.3, 3.2), hb, phase: Math.random() * 6 };
     updateEnemyHealthBar(enemy);
     enemies.push(enemy);
   }
@@ -817,6 +974,11 @@
     player.yaw = camYaw;
     playerMesh.root.rotation.y = player.yaw;
     playerMesh.root.updateMatrixWorld();
+
+    // Crosshair recoil pulse
+    const ch = document.getElementById('crosshair');
+    ch.style.transform = 'translate(-50%, -50%) scale(1.35)';
+    setTimeout(() => { ch.style.transform = 'translate(-50%, -50%) scale(1)'; }, 70);
 
     const startPos = new THREE.Vector3();
     playerMesh.muzzle.getWorldPosition(startPos);
@@ -897,10 +1059,11 @@
     player.baseSpeed = parseFloat(document.getElementById('speed-slider').value);
     player.vel.set(0, 0, 0);
     player.slideTimer = 0;
+    player.onGround = true;
 
     score = 0;
     wave = 1;
-    camPitch = 0.26;
+    camPitch = 0.25;
 
     enemies.forEach(e => scene.remove(e.mesh));
     enemies.length = 0;
@@ -913,7 +1076,7 @@
       if (remotePlayerMesh) remotePlayerMesh.root.visible = false;
       spawnWave();
     } else {
-      const spawnZ = isHost ? 16 : -16;
+      const spawnZ = isHost ? 20 : -20;
       player.pos.set(0, 0, spawnZ);
       camYaw = isHost ? 0 : Math.PI;
       if (conn && conn.open) {
@@ -933,7 +1096,83 @@
     document.getElementById('start-screen').style.display = 'flex';
   });
 
-  // --- MAIN LOOP ---
+  // --- PRO ANIMATION & PHYSICS STEP ---
+  function animateCharacterPose(mesh, vel, isSliding, onGround, walkCycle, landSquash, tiltRoll, isAiming, dt) {
+    const horizSpeed = Math.hypot(vel.x, vel.z);
+
+    if (isSliding) {
+      // Dynamic Low Tactical Slide Pose
+      mesh.pelvis.position.y = THREE.MathUtils.lerp(mesh.pelvis.position.y, 0.44, dt * 18);
+      mesh.spine.rotation.x = THREE.MathUtils.lerp(mesh.spine.rotation.x, 0.65, dt * 18);
+      mesh.spine.rotation.z = THREE.MathUtils.lerp(mesh.spine.rotation.z, -0.18, dt * 18);
+
+      // Front leg extended forward, back leg tucked
+      mesh.leftLeg.root.rotation.x = THREE.MathUtils.lerp(mesh.leftLeg.root.rotation.x, -1.25, dt * 18);
+      mesh.leftLeg.joint.rotation.x = THREE.MathUtils.lerp(mesh.leftLeg.joint.rotation.x, 0.2, dt * 18);
+      mesh.rightLeg.root.rotation.x = THREE.MathUtils.lerp(mesh.rightLeg.root.rotation.x, 0.75, dt * 18);
+      mesh.rightLeg.joint.rotation.x = THREE.MathUtils.lerp(mesh.rightLeg.joint.rotation.x, 1.5, dt * 18);
+
+      mesh.leftArm.root.rotation.x = THREE.MathUtils.lerp(mesh.leftArm.root.rotation.x, 0.5, dt * 15);
+      mesh.rightArm.root.rotation.x = THREE.MathUtils.lerp(mesh.rightArm.root.rotation.x, -0.9, dt * 15);
+      mesh.rightArm.joint.rotation.x = THREE.MathUtils.lerp(mesh.rightArm.joint.rotation.x, -0.5, dt * 15);
+      return;
+    }
+
+    // Normal Pelvis height with subtle run bob + landing squash
+    const bob = (onGround && horizSpeed > 0.5) ? Math.abs(Math.sin(walkCycle)) * 0.065 : 0;
+    const targetPelvisY = 0.92 - landSquash * 0.18 + bob;
+    mesh.pelvis.position.y = THREE.MathUtils.lerp(mesh.pelvis.position.y, targetPelvisY, dt * 18);
+
+    // Torso forward lean with speed + banking roll when turning
+    const forwardLean = onGround ? Math.min(0.24, (horizSpeed / 14) * 0.22) : (vel.y > 0 ? -0.1 : 0.14);
+    mesh.spine.rotation.x = THREE.MathUtils.lerp(mesh.spine.rotation.x, -forwardLean, dt * 14);
+    mesh.spine.rotation.z = THREE.MathUtils.lerp(mesh.spine.rotation.z, tiltRoll, dt * 12);
+
+    if (!onGround) {
+      // Mid-air Athletic Jump Pose (knees bent dynamically based on vertical velocity)
+      const airFactor = THREE.MathUtils.clamp(vel.y / 10, -1, 1);
+      mesh.leftLeg.root.rotation.x = THREE.MathUtils.lerp(mesh.leftLeg.root.rotation.x, -0.55 - airFactor * 0.25, dt * 12);
+      mesh.leftLeg.joint.rotation.x = THREE.MathUtils.lerp(mesh.leftLeg.joint.rotation.x, 0.95, dt * 12);
+      mesh.rightLeg.root.rotation.x = THREE.MathUtils.lerp(mesh.rightLeg.root.rotation.x, 0.25, dt * 12);
+      mesh.rightLeg.joint.rotation.x = THREE.MathUtils.lerp(mesh.rightLeg.joint.rotation.x, 0.65, dt * 12);
+
+      mesh.leftArm.root.rotation.x = THREE.MathUtils.lerp(mesh.leftArm.root.rotation.x, -0.35, dt * 12);
+      mesh.leftArm.joint.rotation.x = THREE.MathUtils.lerp(mesh.leftArm.joint.rotation.x, -0.6, dt * 12);
+    } else if (horizSpeed > 0.4) {
+      // Articulated Sprint Cycle (Thigh + Knee Bend + Counter-swinging Left Arm)
+      const strideAmp = Math.min(0.95, 0.45 + (horizSpeed / 14) * 0.5);
+      const sL = Math.sin(walkCycle);
+      const sR = Math.sin(walkCycle + Math.PI);
+
+      mesh.leftLeg.root.rotation.x = sL * strideAmp;
+      // Knee bends only when leg swings backward or lifts forward
+      mesh.leftLeg.joint.rotation.x = Math.max(0.08, -Math.cos(walkCycle) * 0.95 + 0.35);
+
+      mesh.rightLeg.root.rotation.x = sR * strideAmp;
+      mesh.rightLeg.joint.rotation.x = Math.max(0.08, -Math.cos(walkCycle + Math.PI) * 0.95 + 0.35);
+
+      // Left arm counter-swings naturally
+      mesh.leftArm.root.rotation.x = -sL * (strideAmp * 0.75);
+      mesh.leftArm.joint.rotation.x = -0.55 - Math.max(0, -sL) * 0.4;
+    } else {
+      // Combat Ready Idle Breathing Stance
+      const idleBreath = Math.sin(performance.now() * 0.004) * 0.03;
+      mesh.leftLeg.root.rotation.x = THREE.MathUtils.lerp(mesh.leftLeg.root.rotation.x, -0.08, dt * 12);
+      mesh.leftLeg.joint.rotation.x = THREE.MathUtils.lerp(mesh.leftLeg.joint.rotation.x, 0.14 + landSquash * 0.5, dt * 12);
+      mesh.rightLeg.root.rotation.x = THREE.MathUtils.lerp(mesh.rightLeg.root.rotation.x, 0.1, dt * 12);
+      mesh.rightLeg.joint.rotation.x = THREE.MathUtils.lerp(mesh.rightLeg.joint.rotation.x, 0.14 + landSquash * 0.5, dt * 12);
+
+      mesh.leftArm.root.rotation.x = THREE.MathUtils.lerp(mesh.leftArm.root.rotation.x, -0.22 + idleBreath, dt * 12);
+      mesh.leftArm.joint.rotation.x = THREE.MathUtils.lerp(mesh.leftArm.joint.rotation.x, -0.65, dt * 12);
+    }
+
+    // Right Weapon Arm Aiming Pose
+    const aimPitch = isAiming ? -1.35 : -0.95;
+    mesh.rightArm.root.rotation.x = THREE.MathUtils.lerp(mesh.rightArm.root.rotation.x, aimPitch, dt * 16);
+    mesh.rightArm.joint.rotation.x = THREE.MathUtils.lerp(mesh.rightArm.joint.rotation.x, -0.35, dt * 16);
+  }
+
+  // --- MAIN GAME LOOP ---
   let prevTime = performance.now();
   let lastNetSync = 0;
 
@@ -945,20 +1184,28 @@
 
     if (isPlaying) {
       if (player.slideCooldown > 0) player.slideCooldown -= dt;
+      if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
+      if (player.jumpBufferTimer > 0) player.jumpBufferTimer -= dt;
+      if (player.landSquash > 0) player.landSquash = Math.max(0, player.landSquash - dt * 5);
 
-      // Movement / Slide logic
+      // Jump Execution (supports Coyote Time + Jump Buffering)
+      if (player.jumpBufferTimer > 0 && (player.onGround || player.coyoteTimer > 0)) {
+        player.vel.y = 11.2;
+        player.onGround = false;
+        player.coyoteTimer = 0;
+        player.jumpBufferTimer = 0;
+        player.slideTimer = 0;
+        playSound('jump');
+      }
+
+      // Horizontal Movement with Inertia, Air Control & Friction
       if (player.slideTimer > 0) {
         player.slideTimer -= dt;
-        const slideSpeed = player.baseSpeed * 1.85;
+        const slideSpeed = player.baseSpeed * 1.75 * (0.65 + 0.35 * (player.slideTimer / 0.52));
         player.vel.x = player.slideDir.x * slideSpeed;
         player.vel.z = player.slideDir.z * slideSpeed;
-        // Tilt body backward for visual slide pose
-        playerMesh.bodyGroup.rotation.x = 0.75;
-        playerMesh.bodyGroup.position.y = -0.45;
+        player.tiltRoll = 0;
       } else {
-        playerMesh.bodyGroup.rotation.x = THREE.MathUtils.lerp(playerMesh.bodyGroup.rotation.x, 0, dt * 15);
-        playerMesh.bodyGroup.position.y = THREE.MathUtils.lerp(playerMesh.bodyGroup.position.y, 0, dt * 15);
-
         let moveForward = -joy.dy;
         let moveRight = joy.dx;
         if (keys['KeyW'] || keys['ArrowUp']) moveForward += 1;
@@ -970,55 +1217,103 @@
         const rightVec = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
         const wishDir = new THREE.Vector3().addScaledVector(forwardVec, moveForward).addScaledVector(rightVec, moveRight);
 
+        const accel = player.onGround ? 16.0 : 6.5;   // Crisp ground acceleration, realistic air control
+        const friction = player.onGround ? 13.0 : 2.0; // Ground stopping friction vs air momentum
+
         if (wishDir.lengthSq() > 0.001) {
           wishDir.normalize();
-          player.vel.x = THREE.MathUtils.lerp(player.vel.x, wishDir.x * player.baseSpeed, dt * 14);
-          player.vel.z = THREE.MathUtils.lerp(player.vel.z, wishDir.z * player.baseSpeed, dt * 14);
+          player.vel.x = THREE.MathUtils.lerp(player.vel.x, wishDir.x * player.baseSpeed, Math.min(1, dt * accel));
+          player.vel.z = THREE.MathUtils.lerp(player.vel.z, wishDir.z * player.baseSpeed, Math.min(1, dt * accel));
 
           if (!isFiring) {
             const targetYaw = Math.atan2(-wishDir.x, -wishDir.z);
             let diff = targetYaw - player.yaw;
             while (diff < -Math.PI) diff += Math.PI * 2;
             while (diff > Math.PI) diff -= Math.PI * 2;
-            player.yaw += diff * Math.min(1, dt * 15);
+            player.yaw += diff * Math.min(1, dt * 16);
+            // Banking tilt into sharp turns
+            player.tiltRoll = THREE.MathUtils.clamp(-diff * 0.25, -0.22, 0.22);
+          } else {
+            player.tiltRoll = 0;
           }
 
-          player.walkCycle += dt * (player.baseSpeed * 1.3);
-          const swing = Math.sin(player.walkCycle) * 0.7;
-          playerMesh.leftLegPivot.rotation.x = swing;
-          playerMesh.rightLegPivot.rotation.x = -swing;
-          playerMesh.leftArmPivot.rotation.x = -swing * 0.7;
+          const horizSpeed = Math.hypot(player.vel.x, player.vel.z);
+          player.walkCycle += dt * (horizSpeed * 1.15);
         } else {
-          player.vel.x = THREE.MathUtils.lerp(player.vel.x, 0, dt * 12);
-          player.vel.z = THREE.MathUtils.lerp(player.vel.z, 0, dt * 12);
-          playerMesh.leftLegPivot.rotation.x = THREE.MathUtils.lerp(playerMesh.leftLegPivot.rotation.x, 0, dt * 12);
-          playerMesh.rightLegPivot.rotation.x = THREE.MathUtils.lerp(playerMesh.rightLegPivot.rotation.x, 0, dt * 12);
-          playerMesh.leftArmPivot.rotation.x = THREE.MathUtils.lerp(playerMesh.leftArmPivot.rotation.x, 0, dt * 12);
+          player.vel.x = THREE.MathUtils.lerp(player.vel.x, 0, Math.min(1, dt * friction));
+          player.vel.z = THREE.MathUtils.lerp(player.vel.z, 0, Math.min(1, dt * friction));
+          player.tiltRoll = THREE.MathUtils.lerp(player.tiltRoll, 0, dt * 10);
         }
       }
 
-      player.vel.y -= 25 * dt;
-      player.pos.addScaledVector(player.vel, dt);
+      // Gravity (Slightly heavier on descent for snappy, non-floaty jumps)
+      const gravity = player.vel.y < 0 ? 32.0 : 25.0;
+      player.vel.y -= gravity * dt;
 
-      if (player.pos.y <= 0) { player.pos.y = 0; player.vel.y = 0; player.onGround = true; }
+      // Apply Horizontal Movement & Resolve AABB Wall/Crate Collisions
+      player.pos.x += player.vel.x * dt;
+      player.pos.z += player.vel.z * dt;
 
-      const bound = arenaSize / 2 - 1.2;
+      const bound = arenaSize / 2 - 1.0;
       player.pos.x = Math.max(-bound, Math.min(bound, player.pos.x));
       player.pos.z = Math.max(-bound, Math.min(bound, player.pos.z));
 
-      obstacles.forEach(obs => {
-        const dx = player.pos.x - obs.x;
-        const dz = player.pos.z - obs.z;
-        const dist = Math.hypot(dx, dz);
-        const minDist = obs.r + 0.5;
-        if (dist < minDist && dist > 0.001) {
-          player.pos.x = obs.x + (dx / dist) * minDist;
-          player.pos.z = obs.z + (dz / dist) * minDist;
+      const r = player.radius;
+      colliders.forEach(box => {
+        // Only collide horizontally if player's feet are below top of the box
+        if (player.pos.y < box.topY - 0.15) {
+          const closestX = Math.max(box.minX, Math.min(player.pos.x, box.maxX));
+          const closestZ = Math.max(box.minZ, Math.min(player.pos.z, box.maxZ));
+          const dx = player.pos.x - closestX;
+          const dz = player.pos.z - closestZ;
+          const distSq = dx * dx + dz * dz;
+          if (distSq < r * r && distSq > 0.00001) {
+            const dist = Math.sqrt(distSq);
+            const overlap = r - dist;
+            player.pos.x += (dx / dist) * overlap;
+            player.pos.z += (dz / dist) * overlap;
+          }
         }
       });
 
+      // Apply Vertical Movement & Platform Landing Check
+      const wasOnGround = player.onGround;
+      player.pos.y += player.vel.y * dt;
+
+      let groundHeight = 0;
+      colliders.forEach(box => {
+        if (player.pos.x + r > box.minX && player.pos.x - r < box.maxX &&
+            player.pos.z + r > box.minZ && player.pos.z - r < box.maxZ) {
+          if (player.pos.y >= box.topY - 0.25 && player.vel.y <= 0) {
+            groundHeight = Math.max(groundHeight, box.topY);
+          }
+        }
+      });
+
+      if (player.pos.y <= groundHeight) {
+        if (!wasOnGround && player.vel.y < -4) {
+          player.landSquash = Math.min(1, Math.abs(player.vel.y) / 16);
+          playSound('land');
+        }
+        player.pos.y = groundHeight;
+        player.vel.y = 0;
+        player.onGround = true;
+        player.coyoteTimer = 0.12;
+      } else {
+        if (wasOnGround) player.coyoteTimer = 0.12;
+        player.onGround = false;
+      }
+
+      // Update Character Transform & Full Articulated Animation
       playerMesh.root.position.copy(player.pos);
       playerMesh.root.rotation.y = player.yaw;
+      // Keep ground shadow ring projected onto ground below player
+      playerMesh.shadowRing.position.y = (groundHeight - player.pos.y) + 0.03;
+
+      animateCharacterPose(
+        playerMesh, player.vel, player.slideTimer > 0, player.onGround,
+        player.walkCycle, player.landSquash, player.tiltRoll, isFiring, dt
+      );
 
       if (isFiring) shoot();
 
@@ -1029,9 +1324,10 @@
         b.life -= dt;
         let hit = false;
 
-        // Obstacle collision
-        for (let obs of obstacles) {
-          if (Math.hypot(b.mesh.position.x - obs.x, b.mesh.position.z - obs.z) < obs.r && b.mesh.position.y < 4) {
+        for (let box of colliders) {
+          if (b.mesh.position.x > box.minX && b.mesh.position.x < box.maxX &&
+              b.mesh.position.z > box.minZ && b.mesh.position.z < box.maxZ &&
+              b.mesh.position.y < box.topY) {
             hit = true; break;
           }
         }
@@ -1040,13 +1336,13 @@
           if (gameMode === 'survival') {
             for (let j = enemies.length - 1; j >= 0; j--) {
               const en = enemies[j];
-              const enCenter = en.mesh.position.clone().add(new THREE.Vector3(0, 0.9, 0));
-              if (b.mesh.position.distanceTo(enCenter) < 1.1) {
+              const enCenter = en.mesh.position.clone().add(new THREE.Vector3(0, 0.95, 0));
+              if (b.mesh.position.distanceTo(enCenter) < 1.05) {
                 en.hp -= b.damage;
                 playSound('hit');
                 updateEnemyHealthBar(en);
                 en.body.material.emissiveIntensity = 1.5;
-                setTimeout(() => { if (en.body) en.body.material.emissiveIntensity = 0.5; }, 80);
+                setTimeout(() => { if (en.body) en.body.material.emissiveIntensity = 0.45; }, 80);
                 hit = true;
                 if (en.hp <= 0) {
                   scene.remove(en.mesh);
@@ -1059,16 +1355,14 @@
             }
           } else if (gameMode === 'pvp' && remotePlayer.active) {
             const remoteCenter = remotePlayer.pos.clone().add(new THREE.Vector3(0, 1.0, 0));
-            if (b.mesh.position.distanceTo(remoteCenter) < 1.0) {
+            if (b.mesh.position.distanceTo(remoteCenter) < 0.95) {
               hit = true;
               playSound('hit');
               remotePlayer.hp -= b.damage;
               score += b.damage;
               updateHUD();
               if (conn && conn.open) conn.send({ type: 'hit', damage: b.damage });
-              if (remotePlayer.hp <= 0) {
-                endGame(true, `فزت بالمباراة! النقاط: ${score}`);
-              }
+              if (remotePlayer.hp <= 0) endGame(true, `فزت بالمباراة! النقاط: ${score}`);
             }
           }
         }
@@ -1079,7 +1373,7 @@
         }
       }
 
-      // Survival Mode Enemies
+      // Survival Enemies AI
       if (gameMode === 'survival') {
         enemies.forEach(en => {
           const toPlayer = new THREE.Vector3().subVectors(player.pos, en.mesh.position);
@@ -1089,12 +1383,12 @@
             toPlayer.normalize();
             en.mesh.position.addScaledVector(toPlayer, en.speed * dt);
             en.mesh.rotation.y = Math.atan2(toPlayer.x, toPlayer.z);
-          } else {
+            en.phase += dt * 10;
+            en.body.position.y = 0.75 + Math.abs(Math.sin(en.phase)) * 0.08;
+          } else if (Math.abs(player.pos.y - en.mesh.position.y) < 1.5) {
             player.hp -= 18 * dt;
             updateHUD();
-            if (player.hp <= 0) {
-              endGame(false, `وصلت إلى الموجة: ${wave} | النقاط: ${score}`);
-            }
+            if (player.hp <= 0) endGame(false, `وصلت إلى الموجة: ${wave} | النقاط: ${score}`);
           }
         });
 
@@ -1106,8 +1400,12 @@
         }
       } else if (gameMode === 'pvp') {
         if (remotePlayerMesh && remotePlayer.active) {
-          remotePlayerMesh.root.position.lerp(remotePlayer.pos, 0.3);
+          const prevPos = remotePlayerMesh.root.position.clone();
+          remotePlayerMesh.root.position.lerp(remotePlayer.pos, 0.35);
           remotePlayerMesh.root.rotation.y = remotePlayer.yaw;
+          const rVel = remotePlayerMesh.root.position.clone().sub(prevPos).divideScalar(Math.max(dt, 0.001));
+          remotePlayer.walkCycle += dt * Math.hypot(rVel.x, rVel.z);
+          animateCharacterPose(remotePlayerMesh, rVel, false, remotePlayer.pos.y <= 0.1, remotePlayer.walkCycle, 0, 0, true, dt);
           updateHUD();
         }
         if (conn && conn.open && now - lastNetSync > 45) {
@@ -1117,9 +1415,14 @@
       }
     }
 
-    // TPS Camera Follow
-    const camHeight = player.slideTimer > 0 ? 1.35 : 1.85;
-    const shoulderOffset = new THREE.Vector3(Math.cos(camYaw) * 0.65, camHeight, -Math.sin(camYaw) * 0.65);
+    // Dynamic TPS Camera with Speed FOV & Slide Height Adjustment
+    const horizSpeed = Math.hypot(player.vel.x, player.vel.z);
+    const targetFov = player.slideTimer > 0 ? 70 : (62 + Math.min(6, (horizSpeed / 15) * 5));
+    camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 0.12);
+    camera.updateProjectionMatrix();
+
+    const camHeight = player.slideTimer > 0 ? 1.25 : 1.78;
+    const shoulderOffset = new THREE.Vector3(Math.cos(camYaw) * 0.62, camHeight, -Math.sin(camYaw) * 0.62);
     const pivot = player.pos.clone().add(shoulderOffset);
 
     const camOffset = new THREE.Vector3(
@@ -1132,9 +1435,9 @@
     const camLimit = arenaSize / 2 - 0.8;
     desiredCamPos.x = Math.max(-camLimit, Math.min(camLimit, desiredCamPos.x));
     desiredCamPos.z = Math.max(-camLimit, Math.min(camLimit, desiredCamPos.z));
-    desiredCamPos.y = Math.max(0.8, desiredCamPos.y);
+    desiredCamPos.y = Math.max(0.75, desiredCamPos.y);
 
-    camera.position.lerp(desiredCamPos, 0.25);
+    camera.position.lerp(desiredCamPos, 0.26);
     camera.lookAt(pivot);
 
     renderer.render(scene, camera);
