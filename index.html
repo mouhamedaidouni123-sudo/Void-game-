@@ -219,6 +219,7 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>
 (() => {
@@ -470,24 +471,81 @@
     { x: 0,   z: 7,   w: 3.2, d: 2.4, h: 1.6,  mat: crateMat, edge: 0x38bdf8 }
   ];
 
-  mapBlocks.forEach(b => {
+  // محمل مجسمات Kenney Space Station Kit (.glb)
+  const gltfLoader = new THREE.GLTFLoader();
+
+  function spawnSpaceBlock(b, modelFile, scale = 3.0, rotY = 0) {
+    // إنشاء الشكل الافتراضي كاحتياط حتى يكتمل تحميل المجسم أو في حال عدم رفع مجلد models بعد
+    const fallbackGroup = new THREE.Group();
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), b.mat);
     mesh.position.set(b.x, b.h / 2, b.z);
     mesh.castShadow = true; mesh.receiveShadow = true;
-    scene.add(mesh);
+    fallbackGroup.add(mesh);
 
     const edgeStrip = new THREE.Mesh(
       new THREE.BoxGeometry(b.w + 0.04, 0.08, b.d + 0.04),
       new THREE.MeshBasicMaterial({ color: b.edge })
     );
     edgeStrip.position.set(b.x, b.h - 0.04, b.z);
-    scene.add(edgeStrip);
+    fallbackGroup.add(edgeStrip);
+    scene.add(fallbackGroup);
 
     colliders.push({
       minX: b.x - b.w / 2, maxX: b.x + b.w / 2,
       minZ: b.z - b.d / 2, maxZ: b.z + b.d / 2,
       topY: b.h
     });
+
+    if (modelFile) {
+      gltfLoader.load(`./models/${modelFile}`, (gltf) => {
+        scene.remove(fallbackGroup);
+        const model = gltf.scene;
+        model.position.set(b.x, 0, b.z);
+        model.scale.set(scale, scale, scale);
+        model.rotation.y = rotY;
+        model.traverse((node) => {
+          if (node.isMesh) {
+            node.castShadow = true;
+            node.receiveShadow = true;
+          }
+        });
+        scene.add(model);
+      }, undefined, () => {
+        // الإبقاء على الشكل الافتراضي في حال عدم وجود الملف في مجلد models/
+      });
+    }
+  }
+
+  const spaceModelsMap = [
+    { file: 'container-tall.glb', scale: 2.8, rotY: 0 },
+    { file: 'container-tall.glb', scale: 2.8, rotY: Math.PI / 2 },
+    { file: 'structure.glb', scale: 2.6, rotY: Math.PI },
+    { file: 'structure.glb', scale: 2.6, rotY: -Math.PI / 2 },
+    { file: 'structure-barrier-high.glb', scale: 2.8, rotY: 0 },
+    { file: 'structure-barrier-high.glb', scale: 2.8, rotY: Math.PI },
+    { file: 'container-flat.glb', scale: 2.8, rotY: 0 },
+    { file: 'container-flat.glb', scale: 2.8, rotY: Math.PI / 2 },
+    { file: 'computer-system.glb', scale: 2.8, rotY: 0 },
+    { file: 'table-display-planet.glb', scale: 2.8, rotY: Math.PI }
+  ];
+
+  mapBlocks.forEach((b, idx) => {
+    const cfg = spaceModelsMap[idx] || { file: 'container.glb', scale: 2.8, rotY: 0 };
+    spawnSpaceBlock(b, cfg.file, cfg.scale, cfg.rotY);
+  });
+
+  // مجسمات محطة فضائية إضافية في أطراف الساحة للزينة والتصادم
+  const extraProps = [
+    { x: -24, z: 0, w: 2.4, d: 2.4, h: 3.2, file: 'structure-barrier.glb', scale: 2.8, rotY: Math.PI / 2 },
+    { x: 24,  z: 0, w: 2.4, d: 2.4, h: 3.2, file: 'structure-barrier.glb', scale: 2.8, rotY: -Math.PI / 2 },
+    { x: -18, z: -24, w: 2.2, d: 2.2, h: 2.4, file: 'rocks.glb', scale: 3.0, rotY: 0.5 },
+    { x: 18,  z: 24,  w: 2.2, d: 2.2, h: 2.4, file: 'rocks.glb', scale: 3.0, rotY: 2.1 }
+  ];
+  extraProps.forEach(p => {
+    spawnSpaceBlock(
+      { x: p.x, z: p.z, w: p.w, d: p.d, h: p.h, mat: pillarMat, edge: 0x9b6bff },
+      p.file, p.scale, p.rotY
+    );
   });
 
   // ==========================================
