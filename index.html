@@ -87,22 +87,89 @@
     #weapons-bar { bottom:8px; }
     .w-btn { padding:7px 8px; font-size:.68rem; }
   }
+
+/* ===== VOID ARENA: visual redesign ===== */
+#menu{isolation:isolate;overflow:auto;justify-content:space-between;align-items:stretch;gap:0;padding:26px clamp(18px,5vw,76px) 18px;background:radial-gradient(ellipse at 78% 44%,rgba(83,48,145,.23),transparent 38%),radial-gradient(ellipse at 12% 85%,rgba(0,210,220,.08),transparent 34%),linear-gradient(125deg,#080910 0%,#100d1a 52%,#090a12 100%)}
+#menu:before,#menu:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+#menu:before{width:min(54vw,650px);aspect-ratio:1;border:1px solid rgba(155,107,255,.13);border-radius:50%;right:-9%;top:12%;box-shadow:0 0 0 42px rgba(155,107,255,.025),0 0 0 90px rgba(155,107,255,.018),inset 0 0 80px rgba(155,107,255,.04)}
+#menu:after{inset:0;opacity:.15;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(90deg,transparent,#000 55%,#000)}
+.menu-noise{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(155,107,255,.045) 50%,transparent 65%);animation:menu-sweep 12s ease-in-out infinite}
+@keyframes menu-sweep{0%,100%{transform:translateX(-20%)}50%{transform:translateX(20%)}}
+.menu-topbar,.menu-footer{display:flex;align-items:center;justify-content:space-between;width:100%;position:relative;z-index:1}
+.brand-mark{display:flex;align-items:center;gap:11px;font-size:1rem;font-weight:900;letter-spacing:3px;color:#f4f0ff}
+.brand-symbol{display:grid;place-items:center;width:34px;height:34px;border:1px solid #9b6bff;color:#c9aaff;font-size:1.15rem;transform:skew(-8deg);box-shadow:0 0 18px #9b6bff35}
+.brand-muted{color:#716b82;font-weight:500}
+.online-indicator{font-size:.72rem;color:#aaa3bb;display:flex;align-items:center;gap:9px}
+.online-indicator i,.live-pill i,.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#00e6a0;box-shadow:0 0 10px #00e6a0}
+.menu-layout{width:100%;max-width:1180px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);align-items:center;gap:clamp(30px,8vw,120px);padding:48px 0;position:relative;z-index:1}
+.hero-copy{max-width:560px}
+.eyebrow{display:flex;align-items:center;gap:10px;color:#b9a2ee;font-size:.78rem;letter-spacing:1.5px;margin-bottom:22px}
+.eyebrow span{width:26px;height:1px;background:#9b6bff;box-shadow:0 0 8px #9b6bff}
+.hero-copy h1{font-size:clamp(3.7rem,8vw,7rem);line-height:.98;letter-spacing:-3px;color:#f7f4ff;text-shadow:none;font-weight:900;margin-bottom:24px}
+.hero-copy h1 em{font-style:normal;color:#a982ff;text-shadow:0 0 35px #9b6bff45}
+.hero-description{max-width:430px;color:#aaa4b8;font-size:1rem;line-height:2;margin-bottom:38px}
+.hero-meta{display:flex;gap:34px;border-top:1px solid #ffffff18;padding-top:22px;max-width:440px}
+.hero-meta div{display:flex;flex-direction:column;gap:5px}.hero-meta b{font-size:1.3rem;color:#e8ddff;letter-spacing:1px}.hero-meta span{font-size:.68rem;color:#777184}
+.launch-card{width:100%;max-width:none;padding:28px;background:linear-gradient(145deg,rgba(27,23,40,.96),rgba(13,13,22,.96));border:1px solid rgba(174,139,255,.25);border-radius:18px;box-shadow:0 25px 80px #0008,0 0 40px #9b6bff0d;backdrop-filter:blur(18px);gap:13px}
+.card-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.section-index{font-size:.62rem;color:#8f79b9;letter-spacing:2px}.card-heading h2{font-size:1.55rem;color:#f5f0ff;margin-top:5px}.live-pill{display:flex;align-items:center;gap:7px;border:1px solid #00e6a044;border-radius:20px;padding:5px 9px;color:#7deac3;font-size:.62rem;letter-spacing:1px}
+.live-pill i{width:5px;height:5px}
+.field-label{font-size:.76rem;color:#b9b1ca;margin-top:3px}
+#menu input{width:100%;background:#0b0b13;border:1px solid #373047;color:#fff;padding:14px 13px;border-radius:9px;font-size:.9rem;text-align:right;transition:border-color .2s,box-shadow .2s}
+#menu input:focus{border-color:#a982ff;box-shadow:0 0 0 3px #9b6bff18}
+#menu input::placeholder{color:#6f697b}
+#menu button{border-radius:9px;font-size:.88rem;transition:transform .2s,filter .2s,background .2s}
+#menu button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#menu .primary-action{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;background:linear-gradient(100deg,#9b6bff,#7550d5);color:#fff;box-shadow:0 8px 24px #8255df35}
+.primary-action b{font-size:1.25rem;font-weight:400}
+.separator{display:flex;align-items:center;gap:10px;color:#777184;font-size:.68rem;margin:3px 0}.separator:before,.separator:after{content:"";height:1px;background:#ffffff18;flex:1}
+.join-row{gap:8px}.join-row input{min-width:0}.join-row button{min-width:94px;background:#211b30;border:1px solid #8060bd;color:#d7c4ff;padding:10px}
+.training-action{display:flex;align-items:center;gap:12px;text-align:right;background:#11111b;border:1px solid #ffffff17;color:#eee;padding:12px 14px}
+.training-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#00d5dc14;color:#00d5dc;font-size:1.2rem}
+.training-action span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}.training-action b{font-size:.82rem}.training-action small{font-size:.66rem;color:#858093;font-weight:400}.training-action strong{color:#9b6bff;font-size:1.1rem}
+#status{display:flex;align-items:center;justify-content:center;gap:9px;color:#a9a2b7;font-size:.72rem;min-height:24px}
+.status-dot{width:6px;height:6px}
+.card-foot{display:flex;justify-content:space-between;border-top:1px solid #ffffff13;padding-top:12px;margin-top:2px;color:#615b6e;font-size:.58rem;letter-spacing:1px}
+.menu-footer{font-size:.62rem;color:#625d6e;letter-spacing:1px;border-top:1px solid #ffffff12;padding-top:13px}.footer-coordinate{color:#8d7cae}
+#hud .hud-box{background:rgba(10,9,18,.9);border:1px solid #8060bd66;backdrop-filter:blur(12px);padding:8px 12px;border-radius:9px}
+#hp-bar-wrap{background:#282333;border-color:#4b405e}#hp-bar{background:linear-gradient(90deg,#00c98a,#70f0bd);box-shadow:0 0 10px #00e6a055}
+#weapons-bar .w-btn{background:rgba(10,9,18,.9);border-color:#4b405e;color:#aaa2b7;backdrop-filter:blur(10px)}#weapons-bar .w-btn.active{background:#3a285a;border-color:#a982ff;color:#fff;box-shadow:0 0 16px #9b6bff30}
+#pause-overlay{backdrop-filter:blur(10px)}#pause-overlay .card{background:#15121f;border-color:#9b6bff66;box-shadow:0 20px 70px #0009}
+@media(max-width:760px){#menu{padding:17px 16px 12px}.menu-layout{grid-template-columns:1fr;gap:24px;padding:30px 0}.hero-copy{text-align:center}.eyebrow{justify-content:center;margin-bottom:12px}.hero-copy h1{font-size:3.3rem;letter-spacing:-1px;margin-bottom:12px}.hero-description{font-size:.84rem;line-height:1.8;margin:0 auto 18px}.hero-meta{justify-content:center;gap:24px;margin:0 auto;padding-top:14px}.hero-meta b{font-size:1.05rem}.hero-meta span{font-size:.6rem}.launch-card{max-width:430px;margin:0 auto;padding:21px}.menu-footer{font-size:.54rem}.online-indicator{font-size:.62rem}}
+@media(max-height:700px) and (min-width:761px){#menu{padding-top:14px;padding-bottom:12px}.menu-layout{padding:20px 0}.hero-copy h1{font-size:5rem}.hero-description{margin-bottom:20px}.launch-card{padding:20px;gap:9px}}
+
 </style>
 </head>
 <body>
 
 <div id="menu">
-  <h1>VOID ARENA 3D</h1>
-  <div class="card">
-    <input type="text" id="playerName" placeholder="اسمك في اللعبة" value="Mouh" maxlength="12">
-    <button onclick="createRoom()">إنشاء غرفة 3D (مضيف)</button>
-    <div class="row">
-      <input type="text" id="joinCode" placeholder="كود الغرفة">
-      <button class="secondary" onclick="joinRoom()">انضمام</button>
-    </div>
-    <button class="secondary" onclick="startOffline()">تدريب ضد بوتات 3D</button>
-    <div id="status">جاهز للاتصال</div>
-  </div>
+  <div class="menu-noise"></div>
+  <header class="menu-topbar">
+    <div class="brand-mark"><span class="brand-symbol">V</span><span>VOID<span class="brand-muted"> / ARENA</span></span></div>
+    <div class="online-indicator"><i></i> ساحة القتال جاهزة</div>
+  </header>
+  <main class="menu-layout">
+    <section class="hero-copy">
+      <div class="eyebrow"><span></span> تجربة قتال ثلاثية الأبعاد</div>
+      <h1>ادخل إلى<br><em>الساحة.</em></h1>
+      <p class="hero-description">اختبر مهاراتك، تدرب بمفردك أو أنشئ غرفة ونافس أصدقاءك في VOID ARENA.</p>
+      <div class="hero-meta"><div><b>03</b><span>أنماط اللعب</span></div><div><b>3D</b><span>عالم ثلاثي الأبعاد</span></div><div><b>∞</b><span>تحديات مفتوحة</span></div></div>
+    </section>
+    <section class="card launch-card">
+      <div class="card-heading"><div><span class="section-index">01 / PLAY</span><h2>ابدأ اللعب</h2></div><span class="live-pill"><i></i> LIVE</span></div>
+      <label class="field-label" for="playerName">اسم اللاعب</label>
+      <input type="text" id="playerName" placeholder="اكتب اسمك داخل اللعبة" value="Mouh" maxlength="12">
+      <button class="primary-action" onclick="createRoom()"><span>إنشاء غرفة جديدة</span><b>↗</b></button>
+      <div class="separator"><span>أو انضم إلى غرفة موجودة</span></div>
+      <div class="row join-row">
+        <input type="text" id="joinCode" placeholder="أدخل كود الغرفة">
+        <button class="secondary" onclick="joinRoom()">انضمام</button>
+      </div>
+      <button class="training-action" onclick="startOffline()"><span class="training-icon">◈</span><span><b>وضع التدريب</b><small>العب ضد البوتات دون اتصال</small></span><strong>←</strong></button>
+      <div id="status"><span class="status-dot"></span> جاهز للاتصال</div>
+      <div class="card-foot"><span>VOID ARENA 3D</span><span>الإصدار التجريبي</span></div>
+    </section>
+  </main>
+  <footer class="menu-footer"><span>© VOID ARENA</span><span>صمّم لتحدّي مهاراتك</span><span class="footer-coordinate">SECTOR 07 · ONLINE</span></footer>
 </div>
 
 <div id="hud">
