@@ -8,14 +8,15 @@
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg: #08070c;
-      --panel: rgba(16, 14, 26, 0.88);
+      --bg: #07060b;
+      --card: rgba(15, 13, 24, 0.92);
       --accent: #9b6bff;
-      --accent-glow: rgba(155, 107, 255, 0.45);
+      --accent-dark: #6b38e8;
+      --cyan: #00e5ff;
       --danger: #ff3b6b;
       --success: #00e676;
-      --text: #f4f2ff;
-      --muted: #9892b0;
+      --text: #ffffff;
+      --muted: #a39ec2;
     }
 
     * {
@@ -24,6 +25,7 @@
       padding: 0;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
       touch-action: none;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     }
@@ -45,251 +47,295 @@
       z-index: 1;
     }
 
-    /* Main Menu Overlay */
+    /* ================= MENU SCREEN ================= */
     #menu-screen {
       position: fixed;
       inset: 0;
-      z-index: 20;
-      background: radial-gradient(circle at center, rgba(25, 18, 45, 0.85) 0%, #08070c 100%);
-      backdrop-filter: blur(8px);
+      z-index: 30;
+      background: radial-gradient(circle at 50% 30%, rgba(45, 25, 95, 0.78), rgba(7, 6, 11, 0.96));
+      backdrop-filter: blur(10px);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
 
-    .card {
+    .menu-box {
       width: 100%;
-      max-width: 420px;
-      background: var(--panel);
-      border: 1px solid rgba(155, 107, 255, 0.3);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(155, 107, 255, 0.15);
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid rgba(155, 107, 255, 0.35);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(155, 107, 255, 0.2);
     }
 
-    .top-bar {
+    .header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
 
-    .logo {
-      font-size: 1.5rem;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
       background: linear-gradient(90deg, #fff, var(--accent));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .badge-3d {
+    .tag-3d {
       background: var(--accent);
       color: #fff;
       font-size: 0.7rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-      vertical-align: middle;
-      -webkit-text-fill-color: #fff;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
     }
 
-    .lang-btn {
+    .lang-switch {
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
       padding: 6px 12px;
       border-radius: 10px;
-      font-size: 0.85rem;
       font-weight: 700;
+      font-size: 0.82rem;
       cursor: pointer;
     }
 
-    .input-group {
-      margin-bottom: 12px;
+    .field {
+      margin-bottom: 14px;
     }
 
-    .input-group label {
+    .field-label {
       display: block;
       font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 5px;
+      margin-bottom: 6px;
+      font-weight: 600;
     }
 
-    input[type="text"] {
+    .text-input {
       width: 100%;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.5);
       border: 1px solid rgba(155, 107, 255, 0.35);
-      color: var(--text);
-      padding: 11px 14px;
+      color: #fff;
+      padding: 12px 14px;
       border-radius: 12px;
       font-size: 0.95rem;
+      font-weight: 600;
       outline: none;
       user-select: text;
       -webkit-user-select: text;
     }
 
-    input[type="text"]:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
+    .text-input:focus {
+      border-color: var(--cyan);
     }
 
-    .cam-select-row {
+    .cam-pills {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
     }
 
-    .cam-opt {
+    .cam-pill {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--muted);
-      padding: 8px 4px;
-      border-radius: 10px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      text-align: center;
       font-size: 0.8rem;
       font-weight: 700;
-      text-align: center;
       cursor: pointer;
-      transition: 0.2s;
+      transition: 0.15s;
     }
 
-    .cam-opt.active {
-      background: rgba(155, 107, 255, 0.22);
+    .cam-pill.active {
+      background: rgba(155, 107, 255, 0.25);
       border-color: var(--accent);
       color: #fff;
+      box-shadow: 0 0 12px rgba(155, 107, 255, 0.25);
     }
 
-    .btn {
+    .btn-main {
       width: 100%;
-      padding: 13px;
+      padding: 14px;
       border: none;
-      border-radius: 13px;
+      border-radius: 14px;
       font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
       margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #7c4dff, #b388ff);
+    .btn-play {
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
       color: #fff;
-      box-shadow: 0 6px 20px var(--accent-glow);
+      box-shadow: 0 8px 24px rgba(155, 107, 255, 0.4);
     }
 
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--text);
+    .btn-host {
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: var(--cyan);
     }
 
-    .online-row {
+    .join-group {
       display: flex;
       gap: 8px;
     }
 
-    .online-row input {
+    .join-group input {
       flex: 1;
+      text-align: center;
       text-transform: uppercase;
       letter-spacing: 2px;
-      text-align: center;
-      font-weight: bold;
     }
 
-    .online-row .btn {
+    .join-group button {
       width: auto;
-      padding: 0 18px;
+      padding: 0 20px;
       margin-bottom: 0;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
     }
 
-    #status-msg {
+    #menu-status {
       text-align: center;
       font-size: 0.82rem;
-      color: var(--accent);
+      color: var(--cyan);
+      margin-top: 8px;
       min-height: 18px;
-      margin-top: 6px;
     }
 
-    /* HUD & Mobile Controls */
+    /* ================= CLEAN IN-GAME HUD ================= */
     #hud {
       position: fixed;
       inset: 0;
-      z-index: 10;
+      z-index: 15;
       pointer-events: none;
       display: none;
     }
 
-    .hud-top {
+    /* Top Bar */
+    .hud-header {
       position: absolute;
       top: 12px;
       left: 12px;
       right: 12px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 8px;
     }
 
-    .stats-box {
-      background: var(--panel);
-      border: 1px solid rgba(155, 107, 255, 0.3);
+    .player-card {
+      background: rgba(12, 10, 20, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(155, 107, 255, 0.35);
       border-radius: 14px;
-      padding: 8px 12px;
-      min-width: 150px;
-      pointer-events: auto;
+      padding: 8px 14px;
+      min-width: 165px;
     }
 
-    .hp-bar-bg {
+    .hp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .hp-track {
       width: 100%;
       height: 8px;
       background: rgba(255, 255, 255, 0.12);
       border-radius: 99px;
       overflow: hidden;
-      margin: 5px 0;
     }
 
-    #hp-fill {
+    #hp-bar {
       width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, #ff3b6b, #00e676);
+      background: linear-gradient(90deg, #00e676, #00e5ff);
       transition: width 0.15s;
     }
 
-    .stat-line {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .room-pill {
-      background: var(--panel);
-      border: 1px solid rgba(155, 107, 255, 0.35);
-      padding: 6px 12px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      pointer-events: auto;
+    .top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      pointer-events: auto;
     }
 
-    .mini-btn {
-      background: rgba(255, 255, 255, 0.12);
-      border: none;
+    .pill-btn {
+      background: rgba(12, 10, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
-      padding: 4px 8px;
-      border-radius: 7px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
       cursor: pointer;
+    }
+
+    .pill-btn.cam-active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .pill-btn.exit-btn {
+      background: rgba(255, 59, 107, 0.25);
+      border-color: var(--danger);
+      color: #ff80ab;
+    }
+
+    /* Weapon Bar (Bottom Center) */
+    .weapon-dock {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      background: rgba(12, 10, 20, 0.82);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid rgba(155, 107, 255, 0.3);
+      pointer-events: auto;
+      z-index: 20;
+    }
+
+    .w-slot {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .w-slot.active {
+      background: rgba(155, 107, 255, 0.28);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     /* Crosshair */
@@ -297,373 +343,399 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       transform: translate(-50%, -50%);
       pointer-events: none;
     }
 
-    #crosshair::before, #crosshair::after {
-      content: '';
+    .ch-dot {
       position: absolute;
-      background: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 0 6px var(--accent);
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      margin: -2px 0 0 -2px;
+      background: var(--cyan);
+      border-radius: 50%;
     }
 
-    #crosshair::before {
-      top: 10px;
-      left: 2px;
-      right: 2px;
-      height: 2px;
-    }
-
-    #crosshair::after {
-      left: 10px;
-      top: 2px;
-      bottom: 2px;
-      width: 2px;
+    .ch-ring {
+      position: absolute;
+      inset: 2px;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      border-radius: 50%;
     }
 
     /* Touch Zones */
-    #look-zone {
+    #look-area {
       position: absolute;
       top: 0;
       right: 0;
-      width: 55%;
+      width: 60%;
       height: 100%;
-      pointer-events: auto;
-      z-index: 2;
-    }
-
-    #joy-zone {
-      position: absolute;
-      bottom: 24px;
-      left: 24px;
-      width: 130px;
-      height: 130px;
-      border-radius: 50%;
-      background: rgba(155, 107, 255, 0.12);
-      border: 2px solid rgba(155, 107, 255, 0.35);
       pointer-events: auto;
       z-index: 5;
     }
 
-    #joy-stick {
+    #joy-base {
+      position: absolute;
+      bottom: 28px;
+      left: 24px;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: rgba(155, 107, 255, 0.12);
+      border: 2px solid rgba(155, 107, 255, 0.35);
+      pointer-events: auto;
+      z-index: 18;
+    }
+
+    #joy-knob {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 52px;
-      height: 52px;
-      margin: -26px 0 0 -26px;
+      width: 50px;
+      height: 50px;
+      margin: -25px 0 0 -25px;
       border-radius: 50%;
-      background: radial-gradient(circle, #b388ff, #7c4dff);
-      box-shadow: 0 0 15px var(--accent-glow);
+      background: radial-gradient(circle, #c4a3ff, #7c4dff);
+      box-shadow: 0 0 15px rgba(155, 107, 255, 0.6);
     }
 
-    /* Action Buttons */
-    .action-cluster {
+    /* Right Action Buttons (Multi-Touch Ready) */
+    #btn-fire {
       position: absolute;
-      bottom: 24px;
-      right: 24px;
-      z-index: 6;
-      pointer-events: auto;
-      display: grid;
-      grid-template-columns: repeat(2, 64px);
-      gap: 12px;
-      align-items: end;
-    }
-
-    .act-btn {
-      width: 64px;
-      height: 64px;
+      bottom: 32px;
+      right: 26px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
-      background: rgba(20, 17, 34, 0.85);
-      border: 2px solid rgba(155, 107, 255, 0.45);
+      background: radial-gradient(circle, #ff4081, #c51162);
+      border: 3px solid rgba(255, 255, 255, 0.45);
       color: #fff;
-      font-weight: 800;
-      font-size: 0.78rem;
+      font-weight: 900;
+      font-size: 0.95rem;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 25px rgba(255, 59, 107, 0.5);
+      pointer-events: auto;
+      z-index: 20;
     }
 
-    .act-btn:active {
+    #btn-fire.pressed {
       transform: scale(0.92);
-      background: var(--accent);
-    }
-
-    #btn-fire {
-      width: 78px;
-      height: 78px;
-      background: radial-gradient(circle, #ff3b6b, #b0003a);
-      border-color: #ff80ab;
-      font-size: 0.9rem;
-      grid-column: 2;
-      grid-row: 2;
+      filter: brightness(1.2);
     }
 
     #btn-jump {
-      grid-column: 1;
-      grid-row: 2;
-    }
-
-    #btn-weapon {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    #btn-cam {
-      grid-column: 1;
-      grid-row: 1;
-      border-color: #00e5ff;
-    }
-
-    /* Quick Chat */
-    #chat-box {
       position: absolute;
-      top: 76px;
-      left: 12px;
-      width: 220px;
-      max-height: 110px;
-      overflow: hidden;
-      pointer-events: none;
-      font-size: 0.75rem;
+      bottom: 128px;
+      right: 34px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(15, 13, 28, 0.88);
+      border: 2px solid var(--cyan);
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 0.85rem;
       display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .chat-line {
-      background: rgba(0, 0, 0, 0.5);
-      padding: 3px 8px;
-      border-radius: 6px;
-      border-right: 2px solid var(--accent);
-    }
-
-    #chat-bar {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
       pointer-events: auto;
-      z-index: 12;
+      z-index: 20;
     }
 
-    #chat-input {
-      width: 160px;
-      padding: 6px 10px;
-      font-size: 0.8rem;
-      border-radius: 10px;
+    #btn-jump.pressed {
+      transform: scale(0.9);
+      background: rgba(0, 229, 255, 0.25);
     }
 
-    /* Damage Flash */
-    #hit-flash {
+    /* Floating Damage Numbers */
+    #dmg-layer {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle, transparent 50%, rgba(255, 20, 60, 0.45) 100%);
       pointer-events: none;
+      z-index: 16;
+      overflow: hidden;
+    }
+
+    .dmg-num {
+      position: absolute;
+      color: #ffea00;
+      font-weight: 900;
+      font-size: 1.1rem;
+      text-shadow: 0 2px 6px #000;
+      transform: translate(-50%, -50%);
+      animation: floatUp 0.65s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -130%) scale(0.85); }
+    }
+
+    /* Chat Drawer */
+    #chat-toggle {
+      position: absolute;
+      top: 66px;
+      left: 12px;
+      pointer-events: auto;
+      z-index: 20;
+    }
+
+    #chat-panel {
+      position: absolute;
+      top: 104px;
+      left: 12px;
+      width: 240px;
+      background: rgba(12, 10, 20, 0.9);
+      border: 1px solid rgba(155, 107, 255, 0.35);
+      border-radius: 14px;
+      padding: 8px;
+      pointer-events: auto;
+      display: none;
+      z-index: 25;
+    }
+
+    #chat-messages {
+      max-height: 90px;
+      overflow-y: auto;
+      font-size: 0.75rem;
+      margin-bottom: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chat-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .chat-row input {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    #hit-vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, transparent 55%, rgba(255, 23, 68, 0.5) 100%);
       opacity: 0;
+      pointer-events: none;
       transition: opacity 0.15s;
-      z-index: 9;
+      z-index: 12;
     }
   </style>
 </head>
 <body>
 
   <canvas id="game-canvas"></canvas>
-  <div id="hit-flash"></div>
+  <div id="hit-vignette"></div>
+  <div id="dmg-layer"></div>
 
   <!-- MAIN MENU -->
   <div id="menu-screen">
-    <div class="card">
-      <div class="top-bar">
-        <div class="logo">VOID SURVIVAL <span class="badge-3d">3D</span></div>
-        <button class="lang-btn" id="lang-toggle">EN</button>
+    <div class="menu-box">
+      <div class="header-row">
+        <div class="brand">
+          <h1>VOID SURVIVAL</h1>
+          <span class="tag-3d">3D</span>
+        </div>
+        <button class="lang-switch" id="btn-lang">EN</button>
       </div>
 
-      <div class="input-group">
-        <label data-i18n="nameLabel">اسم اللاعب (VOID Tag)</label>
-        <input type="text" id="player-name" value="VOID_Hunter" maxlength="14" />
+      <div class="field">
+        <label class="field-label" data-i18n="lblName">اسم اللاعب</label>
+        <input type="text" class="text-input" id="inp-name" value="VOID_Hunter" maxlength="14" />
       </div>
 
-      <div class="input-group">
-        <label data-i18n="camLabel">منظور الكاميرا الافتراضي (يمكن تغييره أثناء اللعب)</label>
-        <div class="cam-select-row">
-          <div class="cam-opt active" data-cam="FPS" data-i18n="camFPS">شخص أول FPS</div>
-          <div class="cam-opt" data-cam="TPS" data-i18n="camTPS">شخص ثالث TPS</div>
-          <div class="cam-opt" data-cam="TOP" data-i18n="camTOP">علوي 3D</div>
+      <div class="field">
+        <label class="field-label" data-i18n="lblCam">منظور الكاميرا</label>
+        <div class="cam-pills">
+          <div class="cam-pill active" data-cam="FPS" data-i18n="camFPS">شخص أول</div>
+          <div class="cam-pill" data-cam="TPS" data-i18n="camTPS">شخص ثالث</div>
+          <div class="cam-pill" data-cam="TOP" data-i18n="camTOP">منظور علوي</div>
         </div>
       </div>
 
-      <button class="btn btn-primary" id="btn-offline" data-i18n="playOffline">لعب فردي ضد البوتات (Offline)</button>
-      <button class="btn btn-secondary" id="btn-host" data-i18n="createRoom">إنشاء غرفة أونلاين (Host)</button>
+      <button class="btn-main btn-play" id="btn-solo" data-i18n="btnSolo">ابدأ اللعب (ضد البوتات)</button>
+      <button class="btn-main btn-host" id="btn-host" data-i18n="btnHost">إنشاء غرفة أونلاين</button>
 
-      <div class="online-row">
-        <input type="text" id="join-code" placeholder="CODE" maxlength="6" />
-        <button class="btn btn-secondary" id="btn-join" data-i18n="joinRoom">دخول</button>
+      <div class="join-group">
+        <input type="text" class="text-input" id="inp-code" placeholder="CODE" maxlength="6" />
+        <button class="btn-main" id="btn-join" data-i18n="btnJoin">دخول</button>
       </div>
 
-      <div id="status-msg"></div>
+      <div id="menu-status"></div>
     </div>
   </div>
 
   <!-- IN-GAME HUD -->
   <div id="hud">
-    <div class="hud-top">
-      <div class="stats-box">
-        <div class="stat-line">
-          <span id="hud-weapon">PISTOL</span>
-          <span id="hud-score">Kills: 0</span>
+    <div class="hud-header">
+      <div class="player-card">
+        <div class="hp-row">
+          <span id="hud-hp" style="color:#00e676;">HP 100</span>
+          <span id="hud-kills" style="color:#b388ff;">KILLS: 0</span>
         </div>
-        <div class="hp-bar-bg"><div id="hp-fill"></div></div>
-        <div class="stat-line">
-          <span id="hud-hp">HP: 100</span>
-          <span id="hud-cam-badge">FPS</span>
-        </div>
+        <div class="hp-track"><div id="hp-bar"></div></div>
       </div>
 
-      <div class="room-pill">
-        <span id="room-display">OFFLINE</span>
-        <button class="mini-btn" id="btn-copy-code" style="display:none;">نسخ</button>
-        <button class="mini-btn" id="btn-exit" style="background:#ff3b6b;">X</button>
+      <div class="top-actions">
+        <button class="pill-btn cam-active" id="btn-cam-switch">CAM: FPS</button>
+        <button class="pill-btn" id="btn-room-copy" style="display:none;">CODE</button>
+        <button class="pill-btn exit-btn" id="btn-exit">✕</button>
       </div>
     </div>
 
-    <div id="chat-bar">
-      <input type="text" id="chat-input" placeholder="رسالة..." maxlength="40" />
-      <button class="mini-btn" id="btn-send-chat" style="background:var(--accent);padding:6px 12px;">إرسال</button>
+    <button class="pill-btn" id="chat-toggle">💬</button>
+    <div id="chat-panel">
+      <div id="chat-messages"></div>
+      <div class="chat-row">
+        <input type="text" class="text-input" id="chat-inp" placeholder="..." maxlength="40" />
+        <button class="pill-btn" id="chat-send" style="background:var(--accent);">➤</button>
+      </div>
     </div>
 
-    <div id="chat-box"></div>
-    <div id="crosshair"></div>
+    <div id="crosshair">
+      <div class="ch-ring"></div>
+      <div class="ch-dot"></div>
+    </div>
 
     <!-- Touch Look Area -->
-    <div id="look-zone"></div>
+    <div id="look-area"></div>
 
-    <!-- Virtual Joystick -->
-    <div id="joy-zone">
-      <div id="joy-stick"></div>
+    <!-- Left Joystick -->
+    <div id="joy-base">
+      <div id="joy-knob"></div>
     </div>
 
-    <!-- Action Buttons -->
-    <div class="action-cluster">
-      <button class="act-btn" id="btn-cam">CAM<br><span id="cam-short" style="font-size:0.65rem;color:#00e5ff;">FPS</span></button>
-      <button class="act-btn" id="btn-weapon">GUN<br><span id="gun-short" style="font-size:0.65rem;color:#b388ff;">1/4</span></button>
-      <button class="act-btn" id="btn-jump" data-i18n="jumpBtn">قفز</button>
-      <button class="act-btn" id="btn-fire" data-i18n="fireBtn">إطلاق</button>
+    <!-- Weapon Selector Dock -->
+    <div class="weapon-dock" id="weapon-dock">
+      <div class="w-slot active" data-w="0">PISTOL</div>
+      <div class="w-slot" data-w="1">SMG</div>
+      <div class="w-slot" data-w="2">SHOTGUN</div>
+      <div class="w-slot" data-w="3">SNIPER</div>
     </div>
+
+    <!-- Right Action Buttons -->
+    <div id="btn-jump" data-i18n="btnJump">قفز</div>
+    <div id="btn-fire" data-i18n="btnFire">إطلاق</div>
   </div>
 
   <script>
-    // ================= I18N (AR / EN) =================
+    // ================= TRANSLATIONS =================
     let lang = 'ar';
-    const dict = {
+    const i18n = {
       ar: {
-        nameLabel: 'اسم اللاعب (VOID Tag)',
-        camLabel: 'منظور الكاميرا الافتراضي (يمكن تغييره أثناء اللعب)',
-        camFPS: 'شخص أول FPS',
-        camTPS: 'شخص ثالث TPS',
-        camTOP: 'علوي 3D',
-        playOffline: 'لعب فردي ضد البوتات (Offline)',
-        createRoom: 'إنشاء غرفة أونلاين (Host)',
-        joinRoom: 'دخول',
-        jumpBtn: 'قفز',
-        fireBtn: 'إطلاق',
+        lblName: 'اسم اللاعب',
+        lblCam: 'منظور الكاميرا',
+        camFPS: 'شخص أول',
+        camTPS: 'شخص ثالث',
+        camTOP: 'منظور علوي',
+        btnSolo: 'ابدأ اللعب (ضد البوتات)',
+        btnHost: 'إنشاء غرفة أونلاين',
+        btnJoin: 'دخول',
+        btnJump: 'قفز',
+        btnFire: 'إطلاق',
         creating: 'جاري إنشاء الغرفة...',
-        connecting: 'جاري الاتصال بالغرفة...',
-        enterCode: 'أدخل كود الغرفة أولاً!',
-        copied: 'تم نسخ الكود!'
+        joining: 'جاري الاتصال...',
+        noCode: 'اكتب كود الغرفة أولاً',
+        copied: 'تم نسخ كود الغرفة!'
       },
       en: {
-        nameLabel: 'Player Name (VOID Tag)',
-        camLabel: 'Default Camera View (Switchable In-Game)',
-        camFPS: '1st Person FPS',
-        camTPS: '3rd Person TPS',
-        camTOP: 'Top-Down 3D',
-        playOffline: 'Solo vs Bots (Offline)',
-        createRoom: 'Create Online Room (Host)',
-        joinRoom: 'Join',
-        jumpBtn: 'JUMP',
-        fireBtn: 'FIRE',
+        lblName: 'Player Name',
+        lblCam: 'Camera Perspective',
+        camFPS: '1st Person',
+        camTPS: '3rd Person',
+        camTOP: 'Top-Down',
+        btnSolo: 'Play Solo (vs Bots)',
+        btnHost: 'Create Online Room',
+        btnJoin: 'Join',
+        btnJump: 'JUMP',
+        btnFire: 'FIRE',
         creating: 'Creating room...',
-        connecting: 'Connecting to room...',
-        enterCode: 'Enter room code first!',
-        copied: 'Code copied!'
+        joining: 'Connecting...',
+        noCode: 'Enter room code first',
+        copied: 'Room code copied!'
       }
     };
 
-    document.getElementById('lang-toggle').onclick = () => {
+    document.getElementById('btn-lang').onclick = () => {
       lang = lang === 'ar' ? 'en' : 'ar';
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('lang-toggle').textContent = lang === 'ar' ? 'EN' : 'عربي';
+      document.getElementById('btn-lang').textContent = lang === 'ar' ? 'EN' : 'عربي';
       document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[lang][key]) el.textContent = dict[lang][key];
+        const k = el.getAttribute('data-i18n');
+        if (i18n[lang][k]) el.textContent = i18n[lang][k];
       });
     };
 
-    // ================= WEB AUDIO SYNTH =================
+    // ================= SOUND ENGINE =================
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playShootSound(type) {
+    function playTone(type) {
       if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
       gain.connect(audioCtx.destination);
+      const t = audioCtx.currentTime;
 
-      const now = audioCtx.currentTime;
-      if (type === 0) { // Pistol
+      if (type === 0) {
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(110, now + 0.12);
-        gain.gain.setValueAtTime(0.25, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-        osc.start(now); osc.stop(now + 0.12);
-      } else if (type === 1) { // SMG
+        osc.frequency.setValueAtTime(540, t);
+        osc.frequency.exponentialRampToValueAtTime(120, t + 0.11);
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.11);
+        osc.start(t); osc.stop(t + 0.11);
+      } else if (type === 1) {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(680, now);
-        osc.frequency.exponentialRampToValueAtTime(160, now + 0.08);
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-        osc.start(now); osc.stop(now + 0.08);
-      } else if (type === 2) { // Shotgun
+        osc.frequency.setValueAtTime(700, t);
+        osc.frequency.exponentialRampToValueAtTime(180, t + 0.07);
+        gain.gain.setValueAtTime(0.16, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.07);
+        osc.start(t); osc.stop(t + 0.07);
+      } else if (type === 2) {
         osc.type = 'square';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(45, now + 0.25);
-        gain.gain.setValueAtTime(0.35, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-        osc.start(now); osc.stop(now + 0.25);
-      } else { // Sniper
+        osc.frequency.setValueAtTime(210, t);
+        osc.frequency.exponentialRampToValueAtTime(45, t + 0.24);
+        gain.gain.setValueAtTime(0.32, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.24);
+        osc.start(t); osc.stop(t + 0.24);
+      } else {
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(950, now);
-        osc.frequency.exponentialRampToValueAtTime(60, now + 0.35);
-        gain.gain.setValueAtTime(0.35, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
-        osc.start(now); osc.stop(now + 0.35);
+        osc.frequency.setValueAtTime(980, t);
+        osc.frequency.exponentialRampToValueAtTime(55, t + 0.34);
+        gain.gain.setValueAtTime(0.32, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.34);
+        osc.start(t); osc.stop(t + 0.34);
       }
     }
 
-    // ================= WEAPONS CONFIG =================
+    // ================= WEAPONS =================
     const WEAPONS = [
-      { name: 'PISTOL', rate: 300, dmg: 26, speed: 65, spread: 0.02, pellets: 1, color: 0x00e5ff },
-      { name: 'VOID SMG', rate: 110, dmg: 14, speed: 70, spread: 0.06, pellets: 1, color: 0xb388ff },
-      { name: 'SHOTGUN', rate: 750, dmg: 18, speed: 55, spread: 0.16, pellets: 5, color: 0xff9100 },
-      { name: 'SNIPER', rate: 1100, dmg: 85, speed: 120, spread: 0.002, pellets: 1, color: 0xff3b6b }
+      { name: 'PISTOL', rate: 280, dmg: 30, speed: 75, spread: 0.015, pellets: 1, color: 0x00e5ff },
+      { name: 'SMG', rate: 105, dmg: 16, speed: 80, spread: 0.055, pellets: 1, color: 0xb388ff },
+      { name: 'SHOTGUN', rate: 720, dmg: 20, speed: 62, spread: 0.15, pellets: 5, color: 0xff9100 },
+      { name: 'SNIPER', rate: 1050, dmg: 90, speed: 135, spread: 0.001, pellets: 1, color: 0xff3b6b }
     ];
 
-    // ================= GAME STATE =================
-    let cameraMode = 'FPS'; // 'FPS', 'TPS', 'TOP'
-    const CAM_MODES = ['FPS', 'TPS', 'TOP'];
+    // ================= STATE =================
+    let cameraMode = 'FPS';
+    const CAM_LIST = ['FPS', 'TPS', 'TOP'];
 
-    document.querySelectorAll('.cam-opt').forEach(opt => {
-      opt.onclick = () => {
-        document.querySelectorAll('.cam-opt').forEach(o => o.classList.remove('active'));
-        opt.classList.add('active');
-        cameraMode = opt.getAttribute('data-cam');
+    document.querySelectorAll('.cam-pill').forEach(p => {
+      p.onclick = () => {
+        document.querySelectorAll('.cam-pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        cameraMode = p.getAttribute('data-cam');
       };
     });
 
@@ -686,7 +758,8 @@
       weaponIdx: 0,
       lastShot: 0,
       kills: 0,
-      grounded: true
+      grounded: true,
+      walkPhase: 0
     };
 
     let bullets = [];
@@ -694,194 +767,267 @@
     let remotePlayers = {};
     let obstacles = [];
 
-    // ================= THREE.JS SCENE SETUP =================
+    // ================= THREE.JS SCENE =================
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x08070c);
-    scene.fog = new THREE.FogExp2(0x08070c, 0.016);
+    scene.background = new THREE.Color(0x07060b);
+    scene.fog = new THREE.FogExp2(0x07060b, 0.014);
 
-    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 200);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.up.set(0, 1, 0);
+    camera.rotation.order = 'YXZ';
 
-    // Lights
-    const ambientLight = new THREE.AmbientLight(0x6b5b95, 1.1);
-    scene.add(ambientLight);
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xb388ff, 0x151026, 1.1));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.1);
+    sun.position.set(25, 45, 25);
+    scene.add(sun);
 
-    const dirLight = new THREE.DirectionalLight(0xb388ff, 1.3);
-    dirLight.position.set(20, 40, 20);
-    scene.add(dirLight);
-
-    // Arena Floor & Neon Grid
-    const ARENA_SIZE = 70;
-    const floorGeo = new THREE.PlaneGeometry(ARENA_SIZE, ARENA_SIZE);
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0f0d1a, roughness: 0.8 });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
+    // Floor & Grid
+    const ARENA = 74;
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(ARENA, ARENA),
+      new THREE.MeshStandardMaterial({ color: 0x0d0b17, roughness: 0.85 })
+    );
     floor.rotation.x = -Math.PI / 2;
     scene.add(floor);
 
-    const gridHelper = new THREE.GridHelper(ARENA_SIZE, 35, 0x9b6bff, 0x1e1836);
-    gridHelper.position.y = 0.02;
-    scene.add(gridHelper);
+    const grid = new THREE.GridHelper(ARENA, 37, 0x9b6bff, 0x1d1736);
+    grid.position.y = 0.02;
+    scene.add(grid);
 
-    // Arena Boundary Walls
-    const wallMat = new THREE.MeshStandardMaterial({
-      color: 0x1a142e,
-      emissive: 0x3d1c8c,
-      emissiveIntensity: 0.4
+    // Arena Walls & Tactical Cover
+    const blockMat = new THREE.MeshStandardMaterial({
+      color: 0x18132b,
+      emissive: 0x35187a,
+      emissiveIntensity: 0.35,
+      roughness: 0.5
     });
 
-    function createBox(x, y, z, w, h, d, isObstacle = true) {
+    function addBlock(x, y, z, w, h, d) {
       const geo = new THREE.BoxGeometry(w, h, d);
-      const mesh = new THREE.Mesh(geo, wallMat);
+      const mesh = new THREE.Mesh(geo, blockMat);
       mesh.position.set(x, y, z);
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo),
+        new THREE.LineBasicMaterial({ color: 0x9b6bff })
+      );
+      mesh.add(edges);
       scene.add(mesh);
-
-      // Neon edge trim
-      const edges = new THREE.EdgesGeometry(geo);
-      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x9b6bff }));
-      mesh.add(line);
-
-      if (isObstacle) {
-        obstacles.push({
-          minX: x - w / 2, maxX: x + w / 2,
-          minZ: z - d / 2, maxZ: z + d / 2,
-          maxY: y + h / 2
-        });
-      }
-      return mesh;
+      obstacles.push({
+        minX: x - w / 2, maxX: x + w / 2,
+        minZ: z - d / 2, maxZ: z + d / 2
+      });
     }
 
-    // Outer Walls
-    const half = ARENA_SIZE / 2;
-    createBox(0, 2.5, -half, ARENA_SIZE, 5, 1);
-    createBox(0, 2.5, half, ARENA_SIZE, 5, 1);
-    createBox(-half, 2.5, 0, 1, 5, ARENA_SIZE);
-    createBox(half, 2.5, 0, 1, 5, ARENA_SIZE);
+    const H = ARENA / 2;
+    addBlock(0, 2.5, -H, ARENA, 5, 1.2);
+    addBlock(0, 2.5, H, ARENA, 5, 1.2);
+    addBlock(-H, 2.5, 0, 1.2, 5, ARENA);
+    addBlock(H, 2.5, 0, 1.2, 5, ARENA);
 
-    // Cover Pillars & Blocks
-    const coverLayout = [
+    // Cover Structures
+    [
       [0, 1.5, 0, 4, 3, 4],
-      [-14, 1.5, -14, 5, 3, 3],
-      [14, 1.5, -14, 5, 3, 3],
-      [-14, 1.5, 14, 5, 3, 3],
-      [14, 1.5, 14, 5, 3, 3],
-      [0, 1.2, -20, 6, 2.4, 2],
-      [0, 1.2, 20, 6, 2.4, 2],
-      [-22, 1.5, 0, 2, 3, 7],
-      [22, 1.5, 0, 2, 3, 7]
-    ];
-    coverLayout.forEach(c => createBox(...c));
+      [-15, 1.4, -15, 5, 2.8, 2.5],
+      [15, 1.4, -15, 5, 2.8, 2.5],
+      [-15, 1.4, 15, 5, 2.8, 2.5],
+      [15, 1.4, 15, 5, 2.8, 2.5],
+      [0, 1.2, -22, 6, 2.4, 2],
+      [0, 1.2, 22, 6, 2.4, 2],
+      [-23, 1.5, 0, 2, 3, 7],
+      [23, 1.5, 0, 2, 3, 7]
+    ].forEach(b => addBlock(...b));
 
-    // ================= PLAYER 3D MODEL & FPS VIEWMODEL =================
-    function buildCharacterMesh(bodyColor) {
-      const group = new THREE.Group();
+    // ================= ARTICULATED 3D HUMANOID CHARACTER =================
+    function createHumanoid(armorHex, visorHex, isEnemy = false) {
+      const root = new THREE.Group();
+      const armorMat = new THREE.MeshStandardMaterial({ color: armorHex, roughness: 0.4, metalness: 0.3 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x161324, roughness: 0.7 });
+      const visorMat = new THREE.MeshBasicMaterial({ color: visorHex });
 
-      // Torso
-      const torso = new THREE.Mesh(
-        new THREE.BoxGeometry(0.9, 1.2, 0.55),
-        new THREE.MeshStandardMaterial({ color: bodyColor })
-      );
-      torso.position.y = 1.1;
-      group.add(torso);
+      // Torso (Chest + Shoulder Pads)
+      const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.95, 10), armorMat);
+      chest.position.y = 1.25;
+      root.add(chest);
 
-      // Head
-      const head = new THREE.Mesh(
-        new THREE.BoxGeometry(0.65, 0.65, 0.65),
-        new THREE.MeshStandardMaterial({ color: 0x1b172b })
-      );
-      head.position.y = 2.05;
-      group.add(head);
+      const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), armorMat);
+      shoulderL.position.set(-0.44, 1.62, 0);
+      const shoulderR = shoulderL.clone();
+      shoulderR.position.x = 0.44;
+      root.add(shoulderL, shoulderR);
 
-      // Glowing Visor
-      const visor = new THREE.Mesh(
-        new THREE.BoxGeometry(0.55, 0.2, 0.1),
-        new THREE.MeshBasicMaterial({ color: 0x00e5ff })
-      );
-      visor.position.set(0, 2.08, -0.32);
-      group.add(visor);
+      // Head & Helmet Visor
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.98;
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), darkMat);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.22), visorMat);
+      visor.position.set(0, 0.02, -0.2);
+      headGroup.add(helmet, visor);
+      root.add(headGroup);
 
-      // Gun Model on Character
-      const gun = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.22, 0.85),
-        new THREE.MeshStandardMaterial({ color: 0x333344 })
-      );
-      gun.position.set(0.45, 1.3, -0.45);
-      group.add(gun);
+      // Legs (Animated)
+      const legGeo = new THREE.CylinderGeometry(0.12, 0.1, 0.82, 8);
+      const legL = new THREE.Mesh(legGeo, darkMat);
+      legL.position.set(-0.18, 0.42, 0);
+      const legR = new THREE.Mesh(legGeo, darkMat);
+      legR.position.set(0.18, 0.42, 0);
+      root.add(legL, legR);
 
-      return group;
+      // Right Arm + Detailed Rifle
+      const armR = new THREE.Group();
+      armR.position.set(0.42, 1.48, -0.15);
+      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.55, 8), armorMat);
+      forearm.rotation.x = Math.PI / 2.2;
+      forearm.position.z = -0.22;
+
+      const gunBody = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.72), darkMat);
+      gunBody.position.set(0, -0.02, -0.52);
+      const gunBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 8), visorMat);
+      gunBarrel.rotation.x = Math.PI / 2;
+      gunBarrel.position.set(0, 0.02, -0.92);
+
+      armR.add(forearm, gunBody, gunBarrel);
+      root.add(armR);
+
+      // Left Support Arm
+      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.58, 8), armorMat);
+      armL.position.set(-0.36, 1.32, -0.25);
+      armL.rotation.set(Math.PI / 2.6, 0, -0.4);
+      root.add(armL);
+
+      // Floating 3D Health Bar above Head (for Bots & Enemies)
+      let hpFillMesh = null;
+      if (isEnemy) {
+        const barBg = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.1, 0.14),
+          new THREE.MeshBasicMaterial({ color: 0x111111, side: THREE.DoubleSide })
+        );
+        barBg.position.y = 2.52;
+        root.add(barBg);
+
+        hpFillMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.04, 0.09),
+          new THREE.MeshBasicMaterial({ color: 0x00e676, side: THREE.DoubleSide })
+        );
+        hpFillMesh.position.set(0, 2.52, 0.01);
+        root.add(hpFillMesh);
+      }
+
+      return { root, legL, legR, armR, hpFillMesh, chest };
     }
 
-    const localCharMesh = buildCharacterMesh(0x7c4dff);
-    scene.add(localCharMesh);
+    const localChar = createHumanoid(0x7c4dff, 0x00e5ff, false);
+    scene.add(localChar.root);
 
-    // FPS First-Person Gun attached to Camera
-    const fpsGunGroup = new THREE.Group();
-    const fpsGunBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.18, 0.65),
-      new THREE.MeshStandardMaterial({ color: 0x221d38 })
+    // FPS First-Person Detailed Weapon Viewmodel
+    const fpsViewModel = new THREE.Group();
+    const vmReceiver = new THREE.Mesh(
+      new THREE.BoxGeometry(0.13, 0.16, 0.62),
+      new THREE.MeshStandardMaterial({ color: 0x1a162b, metalness: 0.6, roughness: 0.3 })
     );
-    const fpsGunGlow = new THREE.Mesh(
-      new THREE.BoxGeometry(0.15, 0.04, 0.5),
+    const vmNeonStrip = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.035, 0.48),
       new THREE.MeshBasicMaterial({ color: 0x00e5ff })
     );
-    fpsGunGlow.position.y = 0.09;
-    fpsGunGroup.add(fpsGunBody, fpsGunGlow);
-    fpsGunGroup.position.set(0.32, -0.28, -0.55);
-    camera.add(fpsGunGroup);
+    vmNeonStrip.position.y = 0.08;
+    const vmScope = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.035, 0.035, 0.22, 10),
+      new THREE.MeshStandardMaterial({ color: 0x2c2547 })
+    );
+    vmScope.rotation.x = Math.PI / 2;
+    vmScope.position.set(0, 0.12, -0.05);
+
+    fpsViewModel.add(vmReceiver, vmNeonStrip, vmScope);
+    fpsViewModel.position.set(0.32, -0.26, -0.52);
+    camera.add(fpsViewModel);
     scene.add(camera);
 
-    function updateGunVisuals() {
-      const w = WEAPONS[player.weaponIdx];
-      fpsGunGlow.material.color.setHex(w.color);
-      document.getElementById('hud-weapon').textContent = w.name;
-      document.getElementById('gun-short').textContent = `${player.weaponIdx + 1}/4`;
+    function selectWeapon(idx) {
+      player.weaponIdx = idx;
+      const w = WEAPONS[idx];
+      vmNeonStrip.material.color.setHex(w.color);
+      document.querySelectorAll('.w-slot').forEach((s, i) => {
+        s.classList.toggle('active', i === idx);
+      });
     }
 
-    // ================= BOTS SYSTEM =================
-    function spawnBots(count) {
-      bots.forEach(b => scene.remove(b.mesh));
-      bots = [];
-      for (let i = 0; i < count; i++) {
-        const mesh = buildCharacterMesh(0xff3b6b);
-        const pos = getSafeSpawn();
-        mesh.position.set(pos.x, 0, pos.z);
-        scene.add(mesh);
-        bots.push({
-          id: 'bot_' + i,
-          mesh,
-          x: pos.x,
-          z: pos.z,
-          hp: 100,
-          lastShot: 0,
-          strafeDir: Math.random() > 0.5 ? 1 : -1
-        });
-      }
-    }
+    document.querySelectorAll('.w-slot').forEach(slot => {
+      slot.addEventListener('touchstart', e => {
+        e.preventDefault();
+        selectWeapon(Number(slot.getAttribute('data-w')));
+      }, { passive: false });
+      slot.onclick = () => selectWeapon(Number(slot.getAttribute('data-w')));
+    });
 
-    function getSafeSpawn() {
-      for (let tries = 0; tries < 25; tries++) {
-        const rx = (Math.random() - 0.5) * (ARENA_SIZE - 10);
-        const rz = (Math.random() - 0.5) * (ARENA_SIZE - 10);
-        if (!checkCollision(rx, rz, 1.2)) return { x: rx, z: rz };
-      }
-      return { x: 0, z: 12 };
-    }
-
-    function checkCollision(nx, nz, radius = 0.65) {
+    // ================= BOTS & COLLISION =================
+    function checkWall(nx, nz, r = 0.6) {
       for (const ob of obstacles) {
-        if (nx + radius > ob.minX && nx - radius < ob.maxX &&
-            nz + radius > ob.minZ && nz - radius < ob.maxZ) {
+        if (nx + r > ob.minX && nx - r < ob.maxX && nz + r > ob.minZ && nz - r < ob.maxZ) {
           return true;
         }
       }
       return false;
     }
 
-    // ================= SHOOTING & BULLETS =================
-    const bulletGeo = new THREE.SphereGeometry(0.14, 6, 6);
+    function getSpawnPoint() {
+      for (let i = 0; i < 30; i++) {
+        const x = (Math.random() - 0.5) * (ARENA - 12);
+        const z = (Math.random() - 0.5) * (ARENA - 12);
+        if (!checkWall(x, z, 1.3)) return { x, z };
+      }
+      return { x: 0, z: 14 };
+    }
+
+    function spawnBots(count) {
+      bots.forEach(b => scene.remove(b.model.root));
+      bots = [];
+      for (let i = 0; i < count; i++) {
+        const model = createHumanoid(0xff2a5f, 0xffea00, true);
+        const sp = getSpawnPoint();
+        model.root.position.set(sp.x, 0, sp.z);
+        scene.add(model.root);
+        bots.push({
+          id: 'bot_' + i,
+          model,
+          x: sp.x,
+          z: sp.z,
+          hp: 100,
+          maxHp: 100,
+          lastShot: 0,
+          walkPhase: Math.random() * 5
+        });
+      }
+    }
+
+    function updateBotHealthBar(bot) {
+      const ratio = Math.max(0, bot.hp / bot.maxHp);
+      bot.model.hpFillMesh.scale.x = Math.max(0.001, ratio);
+      bot.model.hpFillMesh.position.x = -(1 - ratio) * 0.52;
+      bot.model.hpFillMesh.material.color.setHex(ratio > 0.45 ? 0x00e676 : 0xff3b6b);
+    }
+
+    function showDamageNumber(worldPos, dmg) {
+      const vec = worldPos.clone().project(camera);
+      if (vec.z > 1) return;
+      const sx = (vec.x * 0.5 + 0.5) * window.innerWidth;
+      const sy = (-vec.y * 0.5 + 0.5) * window.innerHeight;
+
+      const el = document.createElement('div');
+      el.className = 'dmg-num';
+      el.textContent = `-${dmg}`;
+      el.style.left = `${sx}px`;
+      el.style.top = `${sy}px`;
+      document.getElementById('dmg-layer').appendChild(el);
+      setTimeout(() => el.remove(), 650);
+    }
+
+    // ================= SHOOTING =================
+    const bulletGeo = new THREE.SphereGeometry(0.15, 6, 6);
 
     function fireWeapon() {
       const now = performance.now();
@@ -889,214 +1035,218 @@
       if (now - player.lastShot < w.rate) return;
       player.lastShot = now;
 
-      playShootSound(player.weaponIdx);
-      fpsGunGroup.position.z = -0.45; // Recoil kick
+      playTone(player.weaponIdx);
+      fpsViewModel.position.z = -0.42;
 
-      const startX = player.x;
-      const startY = player.y + 1.55;
-      const startZ = player.z;
+      const sx = player.x;
+      const sy = player.y + 1.55;
+      const sz = player.z;
 
       for (let i = 0; i < w.pellets; i++) {
-        const spreadYaw = player.yaw + (Math.random() - 0.5) * w.spread;
-        const spreadPitch = (cameraMode === 'TOP' ? 0 : player.pitch) + (Math.random() - 0.5) * w.spread;
+        const yaw = player.yaw + (Math.random() - 0.5) * w.spread;
+        const pitch = (cameraMode === 'TOP' ? 0 : player.pitch) + (Math.random() - 0.5) * w.spread;
 
-        const vx = -Math.sin(spreadYaw) * Math.cos(spreadPitch) * w.speed;
-        const vy = Math.sin(spreadPitch) * w.speed;
-        const vz = -Math.cos(spreadYaw) * Math.cos(spreadPitch) * w.speed;
+        const vx = -Math.sin(yaw) * Math.cos(pitch) * w.speed;
+        const vy = Math.sin(pitch) * w.speed;
+        const vz = -Math.cos(yaw) * Math.cos(pitch) * w.speed;
 
-        spawnBullet(player.id, startX, startY, startZ, vx, vy, vz, w.dmg, w.color);
+        createBullet(player.id, sx, sy, sz, vx, vy, vz, w.dmg, w.color);
         if (isOnline) {
-          broadcast({
-            type: 'shoot',
-            x: startX, y: startY, z: startZ,
-            vx, vy, vz, dmg: w.dmg, color: w.color
-          });
+          broadcast({ type: 'shoot', x: sx, y: sy, z: sz, vx, vy, vz, dmg: w.dmg, color: w.color });
         }
       }
     }
 
-    function spawnBullet(ownerId, x, y, z, vx, vy, vz, dmg, color) {
-      const mat = new THREE.MeshBasicMaterial({ color });
-      const mesh = new THREE.Mesh(bulletGeo, mat);
+    function createBullet(ownerId, x, y, z, vx, vy, vz, dmg, color) {
+      const mesh = new THREE.Mesh(bulletGeo, new THREE.MeshBasicMaterial({ color }));
       mesh.position.set(x, y, z);
       scene.add(mesh);
-      bullets.push({ ownerId, mesh, x, y, z, vx, vy, vz, dmg, life: 1.5 });
+      bullets.push({ ownerId, mesh, x, y, z, vx, vy, vz, dmg, life: 1.4 });
     }
 
-    function takeDamage(amount) {
+    function damagePlayer(amount) {
       player.hp = Math.max(0, player.hp - amount);
-      const flash = document.getElementById('hit-flash');
-      flash.style.opacity = '1';
-      setTimeout(() => flash.style.opacity = '0', 120);
+      const vig = document.getElementById('hit-vignette');
+      vig.style.opacity = '1';
+      setTimeout(() => vig.style.opacity = '0', 130);
 
       if (player.hp <= 0) {
         player.hp = player.maxHp;
-        const sp = getSafeSpawn();
+        const sp = getSpawnPoint();
         player.x = sp.x;
         player.z = sp.z;
-        addChat('System', lang === 'ar' ? 'تمت إعادة إحيائك!' : 'Respawned!');
       }
-      updateHUD();
+      refreshHUD();
     }
 
-    // ================= CONTROLS (TOUCH + KEYBOARD) =================
+    // ================= MULTI-TOUCH CONTROLS =================
     let joyVec = { x: 0, y: 0 };
+    let joyId = null;
+    let lookId = null;
+    let lastLX = 0, lastLY = 0;
     let isFiring = false;
     const keys = {};
 
-    // Joystick
-    const joyZone = document.getElementById('joy-zone');
-    const joyStick = document.getElementById('joy-stick');
-    let joyTouchId = null;
+    // 1. Left Joystick
+    const joyBase = document.getElementById('joy-base');
+    const joyKnob = document.getElementById('joy-knob');
 
-    joyZone.addEventListener('touchstart', e => {
+    joyBase.addEventListener('touchstart', e => {
       e.preventDefault();
+      e.stopPropagation();
       const t = e.changedTouches[0];
-      joyTouchId = t.identifier;
-      updateJoystick(t);
+      joyId = t.identifier;
+      moveJoy(t);
     }, { passive: false });
 
-    joyZone.addEventListener('touchmove', e => {
+    joyBase.addEventListener('touchmove', e => {
       e.preventDefault();
+      e.stopPropagation();
       for (const t of e.changedTouches) {
-        if (t.identifier === joyTouchId) updateJoystick(t);
+        if (t.identifier === joyId) moveJoy(t);
       }
     }, { passive: false });
 
-    const resetJoy = e => {
+    const endJoy = e => {
       for (const t of e.changedTouches) {
-        if (t.identifier === joyTouchId) {
-          joyTouchId = null;
+        if (t.identifier === joyId) {
+          joyId = null;
           joyVec = { x: 0, y: 0 };
-          joyStick.style.transform = 'translate(0px, 0px)';
+          joyKnob.style.transform = 'translate(0px, 0px)';
         }
       }
     };
-    joyZone.addEventListener('touchend', resetJoy);
-    joyZone.addEventListener('touchcancel', resetJoy);
+    joyBase.addEventListener('touchend', endJoy);
+    joyBase.addEventListener('touchcancel', endJoy);
 
-    function updateJoystick(touch) {
-      const rect = joyZone.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      let dx = touch.clientX - cx;
-      let dy = touch.clientY - cy;
-      const maxR = 45;
+    function moveJoy(t) {
+      const r = joyBase.getBoundingClientRect();
+      let dx = t.clientX - (r.left + r.width / 2);
+      let dy = t.clientY - (r.top + r.height / 2);
+      const maxR = 42;
       const dist = Math.hypot(dx, dy);
-      if (dist > maxR) {
-        dx = (dx / dist) * maxR;
-        dy = (dy / dist) * maxR;
-      }
-      joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
       joyVec.x = dx / maxR;
       joyVec.y = dy / maxR;
     }
 
-    // Right Screen Touch Look / Aim
-    const lookZone = document.getElementById('look-zone');
-    let lookTouchId = null;
-    let lastLookX = 0, lastLookY = 0;
-
-    lookZone.addEventListener('touchstart', e => {
+    // 2. Right Look / Aim Drag
+    const lookArea = document.getElementById('look-area');
+    lookArea.addEventListener('touchstart', e => {
       const t = e.changedTouches[0];
-      lookTouchId = t.identifier;
-      lastLookX = t.clientX;
-      lastLookY = t.clientY;
+      if (lookId === null) {
+        lookId = t.identifier;
+        lastLX = t.clientX;
+        lastLY = t.clientY;
+      }
     });
 
-    lookZone.addEventListener('touchmove', e => {
+    lookArea.addEventListener('touchmove', e => {
       for (const t of e.changedTouches) {
-        if (t.identifier === lookTouchId) {
-          const dx = t.clientX - lastLookX;
-          const dy = t.clientY - lastLookY;
-          lastLookX = t.clientX;
-          lastLookY = t.clientY;
-
-          player.yaw -= dx * 0.0065;
+        if (t.identifier === lookId) {
+          const dx = t.clientX - lastLX;
+          const dy = t.clientY - lastLY;
+          lastLX = t.clientX;
+          lastLY = t.clientY;
+          player.yaw -= dx * 0.0062;
           if (cameraMode !== 'TOP') {
-            player.pitch = Math.max(-1.1, Math.min(1.1, player.pitch - dy * 0.005));
+            player.pitch = Math.max(-1.05, Math.min(1.05, player.pitch - dy * 0.0048));
           }
         }
       }
     });
 
-    lookZone.addEventListener('touchend', e => {
+    const endLook = e => {
       for (const t of e.changedTouches) {
-        if (t.identifier === lookTouchId) lookTouchId = null;
+        if (t.identifier === lookId) lookId = null;
       }
-    });
+    };
+    lookArea.addEventListener('touchend', endLook);
+    lookArea.addEventListener('touchcancel', endLook);
 
-    // Action Buttons
+    // 3. Independent Multi-Touch Jump Button
+    const btnJump = document.getElementById('btn-jump');
+    function triggerJump() {
+      if (player.grounded) {
+        player.vy = 10.2;
+        player.grounded = false;
+      }
+    }
+    btnJump.addEventListener('touchstart', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      btnJump.classList.add('pressed');
+      triggerJump();
+    }, { passive: false });
+    btnJump.addEventListener('touchend', () => btnJump.classList.remove('pressed'));
+    btnJump.addEventListener('touchcancel', () => btnJump.classList.remove('pressed'));
+    btnJump.addEventListener('mousedown', triggerJump);
+
+    // 4. Independent Multi-Touch Fire Button
     const btnFire = document.getElementById('btn-fire');
-    btnFire.addEventListener('touchstart', e => { e.preventDefault(); isFiring = true; });
-    btnFire.addEventListener('touchend', () => isFiring = false);
+    btnFire.addEventListener('touchstart', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      isFiring = true;
+      btnFire.classList.add('pressed');
+    }, { passive: false });
+    btnFire.addEventListener('touchend', () => { isFiring = false; btnFire.classList.remove('pressed'); });
+    btnFire.addEventListener('touchcancel', () => { isFiring = false; btnFire.classList.remove('pressed'); });
     btnFire.addEventListener('mousedown', () => isFiring = true);
     btnFire.addEventListener('mouseup', () => isFiring = false);
 
-    document.getElementById('btn-jump').onclick = () => {
-      if (player.grounded) {
-        player.vy = 9.5;
-        player.grounded = false;
-      }
+    // 5. Camera Switch Button
+    const btnCamSwitch = document.getElementById('btn-cam-switch');
+    btnCamSwitch.onclick = () => {
+      cameraMode = CAM_LIST[(CAM_LIST.indexOf(cameraMode) + 1) % CAM_LIST.length];
+      btnCamSwitch.textContent = `CAM: ${cameraMode}`;
     };
 
-    document.getElementById('btn-weapon').onclick = () => {
-      player.weaponIdx = (player.weaponIdx + 1) % WEAPONS.length;
-      updateGunVisuals();
-    };
-
-    document.getElementById('btn-cam').onclick = () => {
-      const idx = (CAM_MODES.indexOf(cameraMode) + 1) % CAM_MODES.length;
-      cameraMode = CAM_MODES[idx];
-      document.getElementById('cam-short').textContent = cameraMode;
-      document.getElementById('hud-cam-badge').textContent = cameraMode;
-    };
-
-    // Keyboard Support (PC)
+    // Keyboard Fallback
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
-      if (e.code === 'Space' && player.grounded) { player.vy = 9.5; player.grounded = false; }
-      if (e.code === 'KeyQ') document.getElementById('btn-weapon').click();
-      if (e.code === 'KeyC') document.getElementById('btn-cam').click();
+      if (e.code === 'Space') triggerJump();
+      if (e.code === 'KeyQ') selectWeapon((player.weaponIdx + 1) % WEAPONS.length);
+      if (e.code === 'KeyC') btnCamSwitch.click();
     });
     window.addEventListener('keyup', e => keys[e.code] = false);
 
-    // ================= PEERJS ONLINE MULTIPLAYER =================
-    function genCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let res = '';
-      for (let i = 0; i < 5; i++) res += chars[Math.floor(Math.random() * chars.length)];
-      return res;
+    // ================= MULTIPLAYER (PEERJS) =================
+    function genRoomCode() {
+      const s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return Array.from({ length: 5 }, () => s[Math.floor(Math.random() * s.length)]).join('');
     }
 
-    function setupPeer(idToUse, onReady) {
-      peer = new Peer(idToUse);
-      peer.on('open', id => onReady(id));
+    function initPeer(customId, onOpen) {
+      peer = new Peer(customId);
+      peer.on('open', id => onOpen(id));
       peer.on('connection', conn => {
         connections.push(conn);
-        setupConnEvents(conn);
+        bindConn(conn);
       });
       peer.on('error', err => {
-        document.getElementById('status-msg').textContent = 'Error: ' + err.type;
+        document.getElementById('menu-status').textContent = 'Connection Error: ' + err.type;
       });
     }
 
-    function setupConnEvents(conn) {
+    function bindConn(conn) {
       conn.on('data', data => {
         if (data.type === 'state') {
           if (!remotePlayers[data.id]) {
-            const mesh = buildCharacterMesh(0x00e5ff);
-            scene.add(mesh);
-            remotePlayers[data.id] = { mesh, name: data.name };
-            addChat('VOID', `${data.name} joined!`);
+            const model = createHumanoid(0x00e5ff, 0x9b6bff, true);
+            scene.add(model.root);
+            remotePlayers[data.id] = { model, name: data.name };
+            pushChat('VOID', `${data.name} joined`);
           }
           const rp = remotePlayers[data.id];
-          rp.mesh.position.set(data.x, data.y, data.z);
-          rp.mesh.rotation.y = data.yaw;
+          rp.model.root.position.set(data.x, data.y, data.z);
+          rp.model.root.rotation.y = data.yaw;
+          rp.model.hpFillMesh.parent.lookAt(camera.position);
         } else if (data.type === 'shoot') {
-          spawnBullet(data.id, data.x, data.y, data.z, data.vx, data.vy, data.vz, data.dmg, data.color);
+          createBullet(data.id, data.x, data.y, data.z, data.vx, data.vy, data.vz, data.dmg, data.color);
         } else if (data.type === 'chat') {
-          addChat(data.name, data.text);
+          pushChat(data.name, data.text);
         }
         if (isHost) {
           connections.forEach(c => { if (c !== conn && c.open) c.send(data); });
@@ -1107,155 +1257,153 @@
       });
     }
 
-    function broadcast(payload) {
-      payload.id = peer ? peer.id : 'local';
-      connections.forEach(c => { if (c.open) c.send(payload); });
+    function broadcast(msg) {
+      msg.id = peer ? peer.id : 'local';
+      connections.forEach(c => { if (c.open) c.send(msg); });
     }
 
-    function addChat(sender, text) {
-      const box = document.getElementById('chat-box');
+    // Chat UI
+    const chatToggle = document.getElementById('chat-toggle');
+    const chatPanel = document.getElementById('chat-panel');
+    chatToggle.onclick = () => {
+      chatPanel.style.display = chatPanel.style.display === 'block' ? 'none' : 'block';
+    };
+
+    function pushChat(sender, txt) {
+      const box = document.getElementById('chat-messages');
       const div = document.createElement('div');
-      div.className = 'chat-line';
-      div.innerHTML = `<strong style="color:#b388ff">${sender}:</strong> ${text}`;
+      div.innerHTML = `<strong style="color:#b388ff">${sender}:</strong> ${txt}`;
       box.appendChild(div);
-      if (box.children.length > 4) box.removeChild(box.firstChild);
+      box.scrollTop = box.scrollHeight;
     }
 
-    document.getElementById('btn-send-chat').onclick = () => {
-      const inp = document.getElementById('chat-input');
-      const txt = inp.value.trim();
-      if (!txt) return;
-      addChat(player.name, txt);
-      if (isOnline) broadcast({ type: 'chat', name: player.name, text: txt });
+    document.getElementById('chat-send').onclick = () => {
+      const inp = document.getElementById('chat-inp');
+      const val = inp.value.trim();
+      if (!val) return;
+      pushChat(player.name, val);
+      if (isOnline) broadcast({ type: 'chat', name: player.name, text: val });
       inp.value = '';
     };
 
-    // ================= START / EXIT FLOW =================
-    function startGame(onlineMode, codeLabel) {
-      player.name = document.getElementById('player-name').value.trim() || 'VOID_Player';
-      const sp = getSafeSpawn();
+    // ================= START / EXIT =================
+    function launchMatch(online, code) {
+      player.name = document.getElementById('inp-name').value.trim() || 'VOID_Hunter';
+      const sp = getSpawnPoint();
       player.x = sp.x; player.z = sp.z; player.y = 0;
+      player.vy = 0; player.yaw = 0; player.pitch = 0;
       player.hp = 100; player.kills = 0;
 
-      isOnline = onlineMode;
+      isOnline = online;
       isRunning = true;
 
       document.getElementById('menu-screen').style.display = 'none';
       document.getElementById('hud').style.display = 'block';
-      document.getElementById('cam-short').textContent = cameraMode;
-      document.getElementById('hud-cam-badge').textContent = cameraMode;
-      document.getElementById('room-display').textContent = codeLabel;
-      document.getElementById('btn-copy-code').style.display = onlineMode ? 'inline-block' : 'none';
+      btnCamSwitch.textContent = `CAM: ${cameraMode}`;
 
-      updateGunVisuals();
-      updateHUD();
-
-      if (!onlineMode) {
-        spawnBots(5);
+      const copyBtn = document.getElementById('btn-room-copy');
+      if (online) {
+        copyBtn.style.display = 'inline-block';
+        copyBtn.textContent = `📋 ${code}`;
       } else {
-        spawnBots(isHost ? 3 : 0);
+        copyBtn.style.display = 'none';
       }
+
+      selectWeapon(0);
+      refreshHUD();
+      spawnBots(online ? (isHost ? 3 : 0) : 5);
     }
 
-    document.getElementById('btn-offline').onclick = () => {
-      startGame(false, 'OFFLINE');
-    };
+    document.getElementById('btn-solo').onclick = () => launchMatch(false, '');
 
     document.getElementById('btn-host').onclick = () => {
-      document.getElementById('status-msg').textContent = dict[lang].creating;
-      roomCode = genCode();
+      document.getElementById('menu-status').textContent = i18n[lang].creating;
+      roomCode = genRoomCode();
       isHost = true;
-      setupPeer('VOID3D_' + roomCode, () => {
-        startGame(true, 'ROOM: ' + roomCode);
-      });
+      initPeer('VOID3D_' + roomCode, () => launchMatch(true, roomCode));
     };
 
     document.getElementById('btn-join').onclick = () => {
-      const code = document.getElementById('join-code').value.trim().toUpperCase();
-      if (!code) {
-        document.getElementById('status-msg').textContent = dict[lang].enterCode;
-        return;
-      }
-      document.getElementById('status-msg').textContent = dict[lang].connecting;
+      const c = document.getElementById('inp-code').value.trim().toUpperCase();
+      if (!c) { document.getElementById('menu-status').textContent = i18n[lang].noCode; return; }
+      document.getElementById('menu-status').textContent = i18n[lang].joining;
       isHost = false;
-      roomCode = code;
-      setupPeer(undefined, () => {
+      roomCode = c;
+      initPeer(undefined, () => {
         const conn = peer.connect('VOID3D_' + roomCode);
         conn.on('open', () => {
           connections.push(conn);
-          setupConnEvents(conn);
-          startGame(true, 'ROOM: ' + roomCode);
+          bindConn(conn);
+          launchMatch(true, roomCode);
         });
       });
     };
 
-    document.getElementById('btn-copy-code').onclick = () => {
+    document.getElementById('btn-room-copy').onclick = () => {
       navigator.clipboard.writeText(roomCode);
-      addChat('VOID', dict[lang].copied + ' (' + roomCode + ')');
+      pushChat('VOID', i18n[lang].copied);
+      chatPanel.style.display = 'block';
     };
 
     document.getElementById('btn-exit').onclick = () => {
       isRunning = false;
       if (peer) { peer.destroy(); peer = null; }
       connections = [];
-      Object.values(remotePlayers).forEach(r => scene.remove(r.mesh));
+      Object.values(remotePlayers).forEach(r => scene.remove(r.model.root));
       remotePlayers = {};
       document.getElementById('hud').style.display = 'none';
       document.getElementById('menu-screen').style.display = 'flex';
-      document.getElementById('status-msg').textContent = '';
+      document.getElementById('menu-status').textContent = '';
     };
 
-    function updateHUD() {
-      document.getElementById('hp-fill').style.width = `${(player.hp / player.maxHp) * 100}%`;
-      document.getElementById('hud-hp').textContent = `HP: ${Math.ceil(player.hp)}`;
-      document.getElementById('hud-score').textContent = `Kills: ${player.kills}`;
+    function refreshHUD() {
+      document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
+      document.getElementById('hud-hp').textContent = `HP ${Math.ceil(player.hp)}`;
+      document.getElementById('hud-kills').textContent = `KILLS: ${player.kills}`;
     }
 
-    // ================= MAIN GAME LOOP =================
-    let lastTime = performance.now();
-    let netTick = 0;
+    // ================= GAME LOOP =================
+    let prevTime = performance.now();
+    let syncTimer = 0;
 
-    function animate(now) {
-      requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
 
       if (!isRunning) {
-        // Idle camera rotation on menu
-        camera.position.set(Math.sin(now * 0.0003) * 26, 16, Math.cos(now * 0.0003) * 26);
-        camera.lookAt(0, 1, 0);
+        camera.up.set(0, 1, 0);
+        camera.position.set(Math.sin(now * 0.0003) * 28, 15, Math.cos(now * 0.0003) * 28);
+        camera.lookAt(0, 1.5, 0);
         renderer.render(scene, camera);
         return;
       }
 
-      // Keyboard movement fallback
-      let moveX = joyVec.x;
-      let moveZ = joyVec.y;
-      if (keys['KeyW'] || keys['ArrowUp']) moveZ -= 1;
-      if (keys['KeyS'] || keys['ArrowDown']) moveZ += 1;
-      if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
-      if (keys['KeyE']) player.yaw -= 2.2 * dt;
-      if (keys['KeyR']) player.yaw += 2.2 * dt;
+      // Movement Input
+      let mx = joyVec.x;
+      let mz = joyVec.y;
+      if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
 
-      // Movement relative to camera mode
-      const speed = 11.5;
+      const moveSpeed = 12;
       let vx = 0, vz = 0;
       if (cameraMode === 'TOP') {
-        vx = moveX * speed;
-        vz = moveZ * speed;
+        vx = mx * moveSpeed;
+        vz = mz * moveSpeed;
       } else {
-        const sinY = Math.sin(player.yaw);
-        const cosY = Math.cos(player.yaw);
-        vx = (moveX * cosY + moveZ * sinY) * speed;
-        vz = (-moveX * sinY + moveZ * cosY) * speed;
+        const s = Math.sin(player.yaw);
+        const c = Math.cos(player.yaw);
+        vx = (mx * c + mz * s) * moveSpeed;
+        vz = (-mx * s + mz * c) * moveSpeed;
       }
 
-      if (!checkCollision(player.x + vx * dt, player.z)) player.x += vx * dt;
-      if (!checkCollision(player.x, player.z + vz * dt)) player.z += vz * dt;
+      if (!checkWall(player.x + vx * dt, player.z)) player.x += vx * dt;
+      if (!checkWall(player.x, player.z + vz * dt)) player.z += vz * dt;
 
-      // Gravity & Jump
-      player.vy -= 24 * dt;
+      // Gravity & Jump Physics
+      player.vy -= 26 * dt;
       player.y += player.vy * dt;
       if (player.y <= 0) {
         player.y = 0;
@@ -1263,60 +1411,79 @@
         player.grounded = true;
       }
 
-      // Update Local Character Mesh
-      localCharMesh.position.set(player.x, player.y, player.z);
-      localCharMesh.rotation.y = player.yaw;
-
-      // Camera Mode Positioning
-      if (cameraMode === 'FPS') {
-        localCharMesh.visible = false;
-        fpsGunGroup.visible = true;
-        camera.position.set(player.x, player.y + 1.75, player.z);
-        camera.rotation.order = 'YXZ';
-        camera.rotation.y = player.yaw;
-        camera.rotation.x = player.pitch;
-      } else if (cameraMode === 'TPS') {
-        localCharMesh.visible = true;
-        fpsGunGroup.visible = false;
-        const dist = 5.2;
-        const camX = player.x + Math.sin(player.yaw) * dist;
-        const camZ = player.z + Math.cos(player.yaw) * dist;
-        camera.position.set(camX, player.y + 3.1 - player.pitch * 2, camZ);
-        camera.lookAt(player.x - Math.sin(player.yaw) * 4, player.y + 1.5 + player.pitch * 3, player.z - Math.cos(player.yaw) * 4);
+      // Animate Local Character Legs
+      const speedMag = Math.hypot(vx, vz);
+      if (speedMag > 0.5) {
+        player.walkPhase += dt * 12;
+        localChar.legL.rotation.x = Math.sin(player.walkPhase) * 0.65;
+        localChar.legR.rotation.x = -Math.sin(player.walkPhase) * 0.65;
       } else {
-        // TOP 3D Isometric
-        localCharMesh.visible = true;
-        fpsGunGroup.visible = false;
-        camera.position.set(player.x, player.y + 18, player.z + 12);
+        localChar.legL.rotation.x = 0;
+        localChar.legR.rotation.x = 0;
+      }
+
+      localChar.root.position.set(player.x, player.y, player.z);
+      localChar.root.rotation.y = player.yaw;
+
+      // Upright Stabilized Camera Modes (Zero Roll/Tilt)
+      camera.up.set(0, 1, 0);
+      camera.rotation.order = 'YXZ';
+
+      if (cameraMode === 'FPS') {
+        localChar.root.visible = false;
+        fpsViewModel.visible = true;
+        camera.position.set(player.x, player.y + 1.8, player.z);
+        camera.rotation.set(player.pitch, player.yaw, 0);
+      } else if (cameraMode === 'TPS') {
+        localChar.root.visible = true;
+        fpsViewModel.visible = false;
+        const dist = 5.4;
+        const cx = player.x + Math.sin(player.yaw) * dist;
+        const cz = player.z + Math.cos(player.yaw) * dist;
+        camera.position.set(cx, player.y + 3.0 - player.pitch * 1.8, cz);
+        camera.lookAt(
+          player.x - Math.sin(player.yaw) * 5,
+          player.y + 1.5 + player.pitch * 3.5,
+          player.z - Math.cos(player.yaw) * 5
+        );
+      } else {
+        localChar.root.visible = true;
+        fpsViewModel.visible = false;
+        camera.position.set(player.x, player.y + 19, player.z + 13);
         camera.lookAt(player.x, player.y + 1, player.z);
       }
 
-      // Recover FPS gun recoil
-      fpsGunGroup.position.z += (-0.55 - fpsGunGroup.position.z) * 12 * dt;
+      // Weapon Recoil Recovery
+      fpsViewModel.position.z += (-0.52 - fpsViewModel.position.z) * 14 * dt;
 
-      // Firing
       if (isFiring || keys['KeyF']) fireWeapon();
 
-      // Update Bots AI
+      // Update Bots
       bots.forEach(bot => {
         const dx = player.x - bot.x;
         const dz = player.z - bot.z;
         const dist = Math.hypot(dx, dz);
-        const angle = Math.atan2(-dx, -dz);
-        bot.mesh.rotation.y = angle;
+        const ang = Math.atan2(-dx, -dz);
+        bot.model.root.rotation.y = ang;
 
-        if (dist > 7) {
-          const bvx = -Math.sin(angle) * 5.2 * dt;
-          const bvz = -Math.cos(angle) * 5.2 * dt;
-          if (!checkCollision(bot.x + bvx, bot.z)) bot.x += bvx;
-          if (!checkCollision(bot.x, bot.z + bvz)) bot.z += bvz;
+        // Make floating HP bar always face camera cleanly
+        bot.model.hpFillMesh.parent.lookAt(camera.position);
+
+        if (dist > 7.5) {
+          const bvx = -Math.sin(ang) * 5.4 * dt;
+          const bvz = -Math.cos(ang) * 5.4 * dt;
+          if (!checkWall(bot.x + bvx, bot.z)) bot.x += bvx;
+          if (!checkWall(bot.x, bot.z + bvz)) bot.z += bvz;
+          bot.walkPhase += dt * 10;
+          bot.model.legL.rotation.x = Math.sin(bot.walkPhase) * 0.6;
+          bot.model.legR.rotation.x = -Math.sin(bot.walkPhase) * 0.6;
         }
-        bot.mesh.position.set(bot.x, 0, bot.z);
+        bot.model.root.position.set(bot.x, 0, bot.z);
 
-        if (dist < 26 && now - bot.lastShot > 1250) {
+        if (dist < 28 && now - bot.lastShot > 1300) {
           bot.lastShot = now;
-          const bSpeed = 36;
-          spawnBullet(bot.id, bot.x, 1.5, bot.z, -Math.sin(angle) * bSpeed, 0, -Math.cos(angle) * bSpeed, 10, 0xff3b6b);
+          const spd = 38;
+          createBullet(bot.id, bot.x, 1.5, bot.z, -Math.sin(ang) * spd, 0, -Math.cos(ang) * spd, 10, 0xff3b6b);
         }
       });
 
@@ -1329,30 +1496,35 @@
         b.life -= dt;
         b.mesh.position.set(b.x, b.y, b.z);
 
-        let hit = false;
-        if (b.life <= 0 || b.y <= 0 || checkCollision(b.x, b.z, 0.2)) {
-          hit = true;
-        }
+        let remove = b.life <= 0 || b.y <= 0 || checkWall(b.x, b.z, 0.2);
 
-        // Hit Player
-        if (!hit && b.ownerId !== player.id) {
-          if (Math.hypot(b.x - player.x, b.z - player.z) < 0.8 && Math.abs(b.y - (player.y + 1.2)) < 1.2) {
-            takeDamage(b.dmg);
-            hit = true;
+        if (!remove && b.ownerId !== player.id) {
+          if (Math.hypot(b.x - player.x, b.z - player.z) < 0.75 && Math.abs(b.y - (player.y + 1.2)) < 1.2) {
+            damagePlayer(b.dmg);
+            remove = true;
           }
         }
 
-        // Hit Bots
-        if (!hit && b.ownerId === player.id) {
+        if (!remove && b.ownerId === player.id) {
           for (const bot of bots) {
-            if (Math.hypot(b.x - bot.x, b.z - bot.z) < 0.9 && b.y < 2.4) {
+            if (Math.hypot(b.x - bot.x, b.z - bot.z) < 0.85 && b.y < 2.35) {
               bot.hp -= b.dmg;
-              hit = true;
+              updateBotHealthBar(bot);
+              showDamageNumber(new THREE.Vector3(bot.x, 2.6, bot.z), b.dmg);
+
+              // Flash white on hit
+              bot.model.chest.material.emissive.setHex(0xffffff);
+              setTimeout(() => {
+                if (bot.model) bot.model.chest.material.emissive.setHex(0x000000);
+              }, 80);
+
+              remove = true;
               if (bot.hp <= 0) {
                 player.kills++;
-                updateHUD();
-                bot.hp = 100;
-                const sp = getSafeSpawn();
+                refreshHUD();
+                bot.hp = bot.maxHp;
+                updateBotHealthBar(bot);
+                const sp = getSpawnPoint();
                 bot.x = sp.x; bot.z = sp.z;
               }
               break;
@@ -1360,23 +1532,16 @@
           }
         }
 
-        if (hit) {
+        if (remove) {
           scene.remove(b.mesh);
           bullets.splice(i, 1);
         }
       }
 
-      // Sync Online Position
-      if (isOnline && now - netTick > 50) {
-        netTick = now;
-        broadcast({
-          type: 'state',
-          name: player.name,
-          x: player.x,
-          y: player.y,
-          z: player.z,
-          yaw: player.yaw
-        });
+      // Network Sync
+      if (isOnline && now - syncTimer > 50) {
+        syncTimer = now;
+        broadcast({ type: 'state', name: player.name, x: player.x, y: player.y, z: player.z, yaw: player.yaw });
       }
 
       renderer.render(scene, camera);
@@ -1388,7 +1553,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    requestAnimationFrame(animate);
+    requestAnimationFrame(loop);
   </script>
 </body>
 </html>
