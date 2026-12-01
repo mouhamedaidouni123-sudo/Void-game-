@@ -1,1559 +1,421 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VOID Survival 3D</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-  <style>
-    :root {
-      --bg: #07060b;
-      --card: rgba(15, 13, 24, 0.92);
-      --accent: #9b6bff;
-      --accent-dark: #6b38e8;
-      --cyan: #00e5ff;
-      --danger: #ff3b6b;
-      --success: #00e676;
-      --text: #ffffff;
-      --muted: #a39ec2;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VOID ARENA - قتال الأسلحة</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #0a090d; color: #fff; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; width: 100vw; height: 100vh; }
+  
+  /* واجهة القائمة الرئيسية */
+  #menu { position: absolute; inset: 0; background: radial-gradient(circle at center, #161224 0%, #0a090d 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; z-index: 20; padding: 20px; }
+  h1 { font-size: 2.2rem; color: #9b6bff; text-shadow: 0 0 20px rgba(155, 107, 255, 0.5); letter-spacing: 2px; }
+  .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(155,107,255,0.3); border-radius: 14px; padding: 18px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
+  input, select { background: #121018; border: 1px solid #352b4d; color: #fff; padding: 12px; border-radius: 8px; font-size: 1rem; text-align: center; outline: none; }
+  input:focus { border-color: #9b6bff; }
+  button { background: #9b6bff; color: #0a090d; font-weight: bold; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: 0.2s; }
+  button:active { transform: scale(0.96); }
+  button.secondary { background: transparent; border: 1px solid #9b6bff; color: #9b6bff; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  #status { font-size: 0.85rem; color: #a89ec9; text-align: center; min-height: 20px; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: none;
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    }
+  /* ساحة اللعب */
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud { position: absolute; top: 10px; left: 10px; right: 10px; display: none; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; }
+  .hud-box { background: rgba(10,9,13,0.8); border: 1px solid rgba(155,107,255,0.4); padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; pointer-events: auto; }
+  #room-tag { color: #9b6bff; font-weight: bold; cursor: pointer; }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    #game-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-    }
-
-    /* ================= MENU SCREEN ================= */
-    #menu-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      background: radial-gradient(circle at 50% 30%, rgba(45, 25, 95, 0.78), rgba(7, 6, 11, 0.96));
-      backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .menu-box {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border: 1px solid rgba(155, 107, 255, 0.35);
-      border-radius: 24px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(155, 107, 255, 0.2);
-    }
-
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand h1 {
-      font-size: 1.45rem;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      background: linear-gradient(90deg, #fff, var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .tag-3d {
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 8px;
-    }
-
-    .lang-switch {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .text-input {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(155, 107, 255, 0.35);
-      color: #fff;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      outline: none;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
-    .text-input:focus {
-      border-color: var(--cyan);
-    }
-
-    .cam-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .cam-pill {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--muted);
-      padding: 10px 6px;
-      border-radius: 12px;
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .cam-pill.active {
-      background: rgba(155, 107, 255, 0.25);
-      border-color: var(--accent);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(155, 107, 255, 0.25);
-    }
-
-    .btn-main {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 14px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-play {
-      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
-      color: #fff;
-      box-shadow: 0 8px 24px rgba(155, 107, 255, 0.4);
-    }
-
-    .btn-host {
-      background: rgba(0, 229, 255, 0.14);
-      border: 1px solid rgba(0, 229, 255, 0.4);
-      color: var(--cyan);
-    }
-
-    .join-group {
-      display: flex;
-      gap: 8px;
-    }
-
-    .join-group input {
-      flex: 1;
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-    }
-
-    .join-group button {
-      width: auto;
-      padding: 0 20px;
-      margin-bottom: 0;
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-    }
-
-    #menu-status {
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--cyan);
-      margin-top: 8px;
-      min-height: 18px;
-    }
-
-    /* ================= CLEAN IN-GAME HUD ================= */
-    #hud {
-      position: fixed;
-      inset: 0;
-      z-index: 15;
-      pointer-events: none;
-      display: none;
-    }
-
-    /* Top Bar */
-    .hud-header {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .player-card {
-      background: rgba(12, 10, 20, 0.82);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(155, 107, 255, 0.35);
-      border-radius: 14px;
-      padding: 8px 14px;
-      min-width: 165px;
-    }
-
-    .hp-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      font-weight: 800;
-      margin-bottom: 5px;
-    }
-
-    .hp-track {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    #hp-bar {
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(90deg, #00e676, #00e5ff);
-      transition: width 0.15s;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      pointer-events: auto;
-    }
-
-    .pill-btn {
-      background: rgba(12, 10, 20, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #fff;
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .pill-btn.cam-active {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    .pill-btn.exit-btn {
-      background: rgba(255, 59, 107, 0.25);
-      border-color: var(--danger);
-      color: #ff80ab;
-    }
-
-    /* Weapon Bar (Bottom Center) */
-    .weapon-dock {
-      position: absolute;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-      background: rgba(12, 10, 20, 0.82);
-      padding: 6px;
-      border-radius: 16px;
-      border: 1px solid rgba(155, 107, 255, 0.3);
-      pointer-events: auto;
-      z-index: 20;
-    }
-
-    .w-slot {
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: var(--muted);
-      background: transparent;
-      border: 1px solid transparent;
-    }
-
-    .w-slot.active {
-      background: rgba(155, 107, 255, 0.28);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    /* Crosshair */
-    #crosshair {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 24px;
-      height: 24px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-
-    .ch-dot {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 4px;
-      height: 4px;
-      margin: -2px 0 0 -2px;
-      background: var(--cyan);
-      border-radius: 50%;
-    }
-
-    .ch-ring {
-      position: absolute;
-      inset: 2px;
-      border: 1.5px solid rgba(255, 255, 255, 0.65);
-      border-radius: 50%;
-    }
-
-    /* Touch Zones */
-    #look-area {
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 60%;
-      height: 100%;
-      pointer-events: auto;
-      z-index: 5;
-    }
-
-    #joy-base {
-      position: absolute;
-      bottom: 28px;
-      left: 24px;
-      width: 124px;
-      height: 124px;
-      border-radius: 50%;
-      background: rgba(155, 107, 255, 0.12);
-      border: 2px solid rgba(155, 107, 255, 0.35);
-      pointer-events: auto;
-      z-index: 18;
-    }
-
-    #joy-knob {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 50px;
-      height: 50px;
-      margin: -25px 0 0 -25px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #c4a3ff, #7c4dff);
-      box-shadow: 0 0 15px rgba(155, 107, 255, 0.6);
-    }
-
-    /* Right Action Buttons (Multi-Touch Ready) */
-    #btn-fire {
-      position: absolute;
-      bottom: 32px;
-      right: 26px;
-      width: 82px;
-      height: 82px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ff4081, #c51162);
-      border: 3px solid rgba(255, 255, 255, 0.45);
-      color: #fff;
-      font-weight: 900;
-      font-size: 0.95rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 25px rgba(255, 59, 107, 0.5);
-      pointer-events: auto;
-      z-index: 20;
-    }
-
-    #btn-fire.pressed {
-      transform: scale(0.92);
-      filter: brightness(1.2);
-    }
-
-    #btn-jump {
-      position: absolute;
-      bottom: 128px;
-      right: 34px;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: rgba(15, 13, 28, 0.88);
-      border: 2px solid var(--cyan);
-      color: var(--cyan);
-      font-weight: 800;
-      font-size: 0.85rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-      pointer-events: auto;
-      z-index: 20;
-    }
-
-    #btn-jump.pressed {
-      transform: scale(0.9);
-      background: rgba(0, 229, 255, 0.25);
-    }
-
-    /* Floating Damage Numbers */
-    #dmg-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 16;
-      overflow: hidden;
-    }
-
-    .dmg-num {
-      position: absolute;
-      color: #ffea00;
-      font-weight: 900;
-      font-size: 1.1rem;
-      text-shadow: 0 2px 6px #000;
-      transform: translate(-50%, -50%);
-      animation: floatUp 0.65s ease-out forwards;
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
-      100% { opacity: 0; transform: translate(-50%, -130%) scale(0.85); }
-    }
-
-    /* Chat Drawer */
-    #chat-toggle {
-      position: absolute;
-      top: 66px;
-      left: 12px;
-      pointer-events: auto;
-      z-index: 20;
-    }
-
-    #chat-panel {
-      position: absolute;
-      top: 104px;
-      left: 12px;
-      width: 240px;
-      background: rgba(12, 10, 20, 0.9);
-      border: 1px solid rgba(155, 107, 255, 0.35);
-      border-radius: 14px;
-      padding: 8px;
-      pointer-events: auto;
-      display: none;
-      z-index: 25;
-    }
-
-    #chat-messages {
-      max-height: 90px;
-      overflow-y: auto;
-      font-size: 0.75rem;
-      margin-bottom: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .chat-row {
-      display: flex;
-      gap: 4px;
-    }
-
-    .chat-row input {
-      flex: 1;
-      padding: 6px 8px;
-      font-size: 0.78rem;
-      border-radius: 8px;
-    }
-
-    #hit-vignette {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle, transparent 55%, rgba(255, 23, 68, 0.5) 100%);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s;
-      z-index: 12;
-    }
-  </style>
+  /* أزرار التحكم باللمس */
+  #controls { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 10; }
+  .joy-zone { position: absolute; bottom: 25px; width: 130px; height: 130px; border-radius: 50%; background: rgba(155,107,255,0.08); border: 2px solid rgba(155,107,255,0.25); pointer-events: auto; touch-action: none; }
+  #joy-move { left: 25px; }
+  #joy-aim { right: 25px; }
+  .stick { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: rgba(155,107,255,0.7); top: 40px; left: 40px; pointer-events: none; }
+  #weapons-bar { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; pointer-events: auto; }
+  .w-btn { background: rgba(10,9,13,0.85); border: 1px solid #352b4d; color: #ccc; padding: 8px 10px; border-radius: 8px; font-size: 0.75rem; }
+  .w-btn.active { border-color: #9b6bff; color: #fff; background: rgba(155,107,255,0.25); }
+</style>
 </head>
 <body>
 
-  <canvas id="game-canvas"></canvas>
-  <div id="hit-vignette"></div>
-  <div id="dmg-layer"></div>
-
-  <!-- MAIN MENU -->
-  <div id="menu-screen">
-    <div class="menu-box">
-      <div class="header-row">
-        <div class="brand">
-          <h1>VOID SURVIVAL</h1>
-          <span class="tag-3d">3D</span>
-        </div>
-        <button class="lang-switch" id="btn-lang">EN</button>
-      </div>
-
-      <div class="field">
-        <label class="field-label" data-i18n="lblName">اسم اللاعب</label>
-        <input type="text" class="text-input" id="inp-name" value="VOID_Hunter" maxlength="14" />
-      </div>
-
-      <div class="field">
-        <label class="field-label" data-i18n="lblCam">منظور الكاميرا</label>
-        <div class="cam-pills">
-          <div class="cam-pill active" data-cam="FPS" data-i18n="camFPS">شخص أول</div>
-          <div class="cam-pill" data-cam="TPS" data-i18n="camTPS">شخص ثالث</div>
-          <div class="cam-pill" data-cam="TOP" data-i18n="camTOP">منظور علوي</div>
-        </div>
-      </div>
-
-      <button class="btn-main btn-play" id="btn-solo" data-i18n="btnSolo">ابدأ اللعب (ضد البوتات)</button>
-      <button class="btn-main btn-host" id="btn-host" data-i18n="btnHost">إنشاء غرفة أونلاين</button>
-
-      <div class="join-group">
-        <input type="text" class="text-input" id="inp-code" placeholder="CODE" maxlength="6" />
-        <button class="btn-main" id="btn-join" data-i18n="btnJoin">دخول</button>
-      </div>
-
-      <div id="menu-status"></div>
+<div id="menu">
+  <h1>VOID ARENA</h1>
+  <div class="card">
+    <input type="text" id="playerName" placeholder="اسمك في اللعبة" value="Mouh" maxlength="12">
+    <button onclick="createRoom()">إنشاء غرفة (مضيف)</button>
+    <div class="row">
+      <input type="text" id="joinCode" placeholder="كود الغرفة">
+      <button class="secondary" onclick="joinRoom()">انضمام</button>
     </div>
+    <button class="secondary" onclick="startOffline()">تدريب ضد بوت (أوفلاين)</button>
+    <div id="status">جاهز للاتصال</div>
   </div>
+</div>
 
-  <!-- IN-GAME HUD -->
-  <div id="hud">
-    <div class="hud-header">
-      <div class="player-card">
-        <div class="hp-row">
-          <span id="hud-hp" style="color:#00e676;">HP 100</span>
-          <span id="hud-kills" style="color:#b388ff;">KILLS: 0</span>
-        </div>
-        <div class="hp-track"><div id="hp-bar"></div></div>
-      </div>
+<div id="hud">
+  <div class="hud-box" id="room-tag" onclick="copyRoomId()">الكود: --- (اضغط للنسخ)</div>
+  <div class="hud-box" id="scoreboard">النقاط: 0</div>
+  <button class="hud-box" style="color:#ff5e7e;border-color:#ff5e7e" onclick="location.reload()">خروج</button>
+</div>
 
-      <div class="top-actions">
-        <button class="pill-btn cam-active" id="btn-cam-switch">CAM: FPS</button>
-        <button class="pill-btn" id="btn-room-copy" style="display:none;">CODE</button>
-        <button class="pill-btn exit-btn" id="btn-exit">✕</button>
-      </div>
-    </div>
-
-    <button class="pill-btn" id="chat-toggle">💬</button>
-    <div id="chat-panel">
-      <div id="chat-messages"></div>
-      <div class="chat-row">
-        <input type="text" class="text-input" id="chat-inp" placeholder="..." maxlength="40" />
-        <button class="pill-btn" id="chat-send" style="background:var(--accent);">➤</button>
-      </div>
-    </div>
-
-    <div id="crosshair">
-      <div class="ch-ring"></div>
-      <div class="ch-dot"></div>
-    </div>
-
-    <!-- Touch Look Area -->
-    <div id="look-area"></div>
-
-    <!-- Left Joystick -->
-    <div id="joy-base">
-      <div id="joy-knob"></div>
-    </div>
-
-    <!-- Weapon Selector Dock -->
-    <div class="weapon-dock" id="weapon-dock">
-      <div class="w-slot active" data-w="0">PISTOL</div>
-      <div class="w-slot" data-w="1">SMG</div>
-      <div class="w-slot" data-w="2">SHOTGUN</div>
-      <div class="w-slot" data-w="3">SNIPER</div>
-    </div>
-
-    <!-- Right Action Buttons -->
-    <div id="btn-jump" data-i18n="btnJump">قفز</div>
-    <div id="btn-fire" data-i18n="btnFire">إطلاق</div>
+<div id="controls">
+  <div id="joy-move" class="joy-zone"><div class="stick" id="stick-move"></div></div>
+  <div id="weapons-bar">
+    <button class="w-btn active" onclick="setWeapon(0)">مسدس</button>
+    <button class="w-btn" onclick="setWeapon(1)">رشاش</button>
+    <button class="w-btn" onclick="setWeapon(2)">شوتغن</button>
+    <button class="w-btn" onclick="setWeapon(3)">قناص</button>
   </div>
+  <div id="joy-aim" class="joy-zone"><div class="stick" id="stick-aim"></div></div>
+</div>
 
-  <script>
-    // ================= TRANSLATIONS =================
-    let lang = 'ar';
-    const i18n = {
-      ar: {
-        lblName: 'اسم اللاعب',
-        lblCam: 'منظور الكاميرا',
-        camFPS: 'شخص أول',
-        camTPS: 'شخص ثالث',
-        camTOP: 'منظور علوي',
-        btnSolo: 'ابدأ اللعب (ضد البوتات)',
-        btnHost: 'إنشاء غرفة أونلاين',
-        btnJoin: 'دخول',
-        btnJump: 'قفز',
-        btnFire: 'إطلاق',
-        creating: 'جاري إنشاء الغرفة...',
-        joining: 'جاري الاتصال...',
-        noCode: 'اكتب كود الغرفة أولاً',
-        copied: 'تم نسخ كود الغرفة!'
-      },
-      en: {
-        lblName: 'Player Name',
-        lblCam: 'Camera Perspective',
-        camFPS: '1st Person',
-        camTPS: '3rd Person',
-        camTOP: 'Top-Down',
-        btnSolo: 'Play Solo (vs Bots)',
-        btnHost: 'Create Online Room',
-        btnJoin: 'Join',
-        btnJump: 'JUMP',
-        btnFire: 'FIRE',
-        creating: 'Creating room...',
-        joining: 'Connecting...',
-        noCode: 'Enter room code first',
-        copied: 'Room code copied!'
-      }
-    };
+<canvas id="game"></canvas>
 
-    document.getElementById('btn-lang').onclick = () => {
-      lang = lang === 'ar' ? 'en' : 'ar';
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('btn-lang').textContent = lang === 'ar' ? 'EN' : 'عربي';
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const k = el.getAttribute('data-i18n');
-        if (i18n[lang][k]) el.textContent = i18n[lang][k];
-      });
-    };
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
 
-    // ================= SOUND ENGINE =================
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTone(type) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      const t = audioCtx.currentTime;
+// الأسلحة
+const WEAPONS = [
+  { name: 'مسدس', rate: 300, speed: 11, dmg: 22, count: 1, spread: 0.04, color: '#9b6bff' },
+  { name: 'رشاش', rate: 110, speed: 12, dmg: 11, count: 1, spread: 0.14, color: '#00f0ff' },
+  { name: 'شوتغن', rate: 750, speed: 9, dmg: 15, count: 5, spread: 0.35, color: '#ff9d00' },
+  { name: 'قناص', rate: 1100, speed: 20, dmg: 75, count: 1, spread: 0.0, color: '#ff3366' }
+];
 
-      if (type === 0) {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(540, t);
-        osc.frequency.exponentialRampToValueAtTime(120, t + 0.11);
-        gain.gain.setValueAtTime(0.22, t);
-        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.11);
-        osc.start(t); osc.stop(t + 0.11);
-      } else if (type === 1) {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(700, t);
-        osc.frequency.exponentialRampToValueAtTime(180, t + 0.07);
-        gain.gain.setValueAtTime(0.16, t);
-        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.07);
-        osc.start(t); osc.stop(t + 0.07);
-      } else if (type === 2) {
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(210, t);
-        osc.frequency.exponentialRampToValueAtTime(45, t + 0.24);
-        gain.gain.setValueAtTime(0.32, t);
-        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.24);
-        osc.start(t); osc.stop(t + 0.24);
-      } else {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(980, t);
-        osc.frequency.exponentialRampToValueAtTime(55, t + 0.34);
-        gain.gain.setValueAtTime(0.32, t);
-        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.34);
-        osc.start(t); osc.stop(t + 0.34);
-      }
-    }
+// عوائق الخريطة (نسبية لحجم شاشة موحدة 1200x700)
+const ARENA_W = 1200, ARENA_H = 700;
+const WALLS = [
+  { x: 250, y: 150, w: 60, h: 160 },
+  { x: 890, y: 150, w: 60, h: 160 },
+  { x: 250, y: 390, w: 60, h: 160 },
+  { x: 890, y: 390, w: 60, h: 160 },
+  { x: 540, y: 290, w: 120, h: 120 }
+];
 
-    // ================= WEAPONS =================
-    const WEAPONS = [
-      { name: 'PISTOL', rate: 280, dmg: 30, speed: 75, spread: 0.015, pellets: 1, color: 0x00e5ff },
-      { name: 'SMG', rate: 105, dmg: 16, speed: 80, spread: 0.055, pellets: 1, color: 0xb388ff },
-      { name: 'SHOTGUN', rate: 720, dmg: 20, speed: 62, spread: 0.15, pellets: 5, color: 0xff9100 },
-      { name: 'SNIPER', rate: 1050, dmg: 90, speed: 135, spread: 0.001, pellets: 1, color: 0xff3b6b }
-    ];
+let peer, myId, isHost = false, offlineMode = false;
+let connections = {};
+let players = {};
+let bullets = [];
+let lastShot = 0;
 
-    // ================= STATE =================
-    let cameraMode = 'FPS';
-    const CAM_LIST = ['FPS', 'TPS', 'TOP'];
+// إنشاء لاعب
+function makePlayer(id, name, color) {
+  return {
+    id, name, color,
+    x: 100 + Math.random() * (ARENA_W - 200),
+    y: 100 + Math.random() * (ARENA_H - 200),
+    angle: 0, hp: 100, maxHp: 100, score: 0, weapon: 0
+  };
+}
 
-    document.querySelectorAll('.cam-pill').forEach(p => {
-      p.onclick = () => {
-        document.querySelectorAll('.cam-pill').forEach(x => x.classList.remove('active'));
-        p.classList.add('active');
-        cameraMode = p.getAttribute('data-cam');
-      };
+// إنشاء غرفة (المضيف)
+function createRoom() {
+  const shortCode = 'VOID-' + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('status').innerText = 'جاري إنشاء الغرفة...';
+  peer = new Peer(shortCode);
+
+  peer.on('open', id => {
+    myId = id; isHost = true;
+    players[myId] = makePlayer(myId, getName(), '#9b6bff');
+    startGameUI(id);
+  });
+
+  peer.on('connection', conn => {
+    conn.on('open', () => {
+      connections[conn.peer] = conn;
+      const colors = ['#00f0ff', '#ff5e7e', '#00ff88', '#ffbb00'];
+      const c = colors[Object.keys(players).length % colors.length];
+      players[conn.peer] = makePlayer(conn.peer, 'لاعب', c);
     });
+    conn.on('data', data => handleClientData(conn.peer, data));
+    conn.on('close', () => { delete players[conn.peer]; delete connections[conn.peer]; });
+  });
 
-    let isRunning = false;
-    let isOnline = false;
-    let isHost = false;
-    let peer = null;
-    let connections = [];
-    let roomCode = '';
+  peer.on('error', err => { document.getElementById('status').innerText = 'خطأ: أعد المحاولة'; });
+}
 
-    const player = {
-      id: 'local',
-      name: 'VOID_Hunter',
-      x: 0, y: 0, z: 0,
-      vy: 0,
-      yaw: 0,
-      pitch: 0,
-      hp: 100,
-      maxHp: 100,
-      weaponIdx: 0,
-      lastShot: 0,
-      kills: 0,
-      grounded: true,
-      walkPhase: 0
-    };
+// الانضمام لغرفة
+function joinRoom() {
+  let code = document.getElementById('joinCode').value.trim().toUpperCase();
+  if (!code) return;
+  if (!code.startsWith('VOID-')) code = 'VOID-' + code;
+  document.getElementById('status').innerText = 'جاري الاتصال بالغرفة...';
 
-    let bullets = [];
-    let bots = [];
-    let remotePlayers = {};
-    let obstacles = [];
-
-    // ================= THREE.JS SCENE =================
-    const canvas = document.getElementById('game-canvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x07060b);
-    scene.fog = new THREE.FogExp2(0x07060b, 0.014);
-
-    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 220);
-    camera.up.set(0, 1, 0);
-    camera.rotation.order = 'YXZ';
-
-    // Lighting
-    scene.add(new THREE.HemisphereLight(0xb388ff, 0x151026, 1.1));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-    sun.position.set(25, 45, 25);
-    scene.add(sun);
-
-    // Floor & Grid
-    const ARENA = 74;
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(ARENA, ARENA),
-      new THREE.MeshStandardMaterial({ color: 0x0d0b17, roughness: 0.85 })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    scene.add(floor);
-
-    const grid = new THREE.GridHelper(ARENA, 37, 0x9b6bff, 0x1d1736);
-    grid.position.y = 0.02;
-    scene.add(grid);
-
-    // Arena Walls & Tactical Cover
-    const blockMat = new THREE.MeshStandardMaterial({
-      color: 0x18132b,
-      emissive: 0x35187a,
-      emissiveIntensity: 0.35,
-      roughness: 0.5
+  peer = new Peer();
+  peer.on('open', id => {
+    myId = id;
+    const conn = peer.connect(code);
+    conn.on('open', () => {
+      connections[code] = conn;
+      conn.send({ type: 'init', name: getName() });
+      startGameUI(code);
     });
-
-    function addBlock(x, y, z, w, h, d) {
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const mesh = new THREE.Mesh(geo, blockMat);
-      mesh.position.set(x, y, z);
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geo),
-        new THREE.LineBasicMaterial({ color: 0x9b6bff })
-      );
-      mesh.add(edges);
-      scene.add(mesh);
-      obstacles.push({
-        minX: x - w / 2, maxX: x + w / 2,
-        minZ: z - d / 2, maxZ: z + d / 2
-      });
-    }
-
-    const H = ARENA / 2;
-    addBlock(0, 2.5, -H, ARENA, 5, 1.2);
-    addBlock(0, 2.5, H, ARENA, 5, 1.2);
-    addBlock(-H, 2.5, 0, 1.2, 5, ARENA);
-    addBlock(H, 2.5, 0, 1.2, 5, ARENA);
-
-    // Cover Structures
-    [
-      [0, 1.5, 0, 4, 3, 4],
-      [-15, 1.4, -15, 5, 2.8, 2.5],
-      [15, 1.4, -15, 5, 2.8, 2.5],
-      [-15, 1.4, 15, 5, 2.8, 2.5],
-      [15, 1.4, 15, 5, 2.8, 2.5],
-      [0, 1.2, -22, 6, 2.4, 2],
-      [0, 1.2, 22, 6, 2.4, 2],
-      [-23, 1.5, 0, 2, 3, 7],
-      [23, 1.5, 0, 2, 3, 7]
-    ].forEach(b => addBlock(...b));
-
-    // ================= ARTICULATED 3D HUMANOID CHARACTER =================
-    function createHumanoid(armorHex, visorHex, isEnemy = false) {
-      const root = new THREE.Group();
-      const armorMat = new THREE.MeshStandardMaterial({ color: armorHex, roughness: 0.4, metalness: 0.3 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x161324, roughness: 0.7 });
-      const visorMat = new THREE.MeshBasicMaterial({ color: visorHex });
-
-      // Torso (Chest + Shoulder Pads)
-      const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.28, 0.95, 10), armorMat);
-      chest.position.y = 1.25;
-      root.add(chest);
-
-      const shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), armorMat);
-      shoulderL.position.set(-0.44, 1.62, 0);
-      const shoulderR = shoulderL.clone();
-      shoulderR.position.x = 0.44;
-      root.add(shoulderL, shoulderR);
-
-      // Head & Helmet Visor
-      const headGroup = new THREE.Group();
-      headGroup.position.y = 1.98;
-      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 12), darkMat);
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 0.22), visorMat);
-      visor.position.set(0, 0.02, -0.2);
-      headGroup.add(helmet, visor);
-      root.add(headGroup);
-
-      // Legs (Animated)
-      const legGeo = new THREE.CylinderGeometry(0.12, 0.1, 0.82, 8);
-      const legL = new THREE.Mesh(legGeo, darkMat);
-      legL.position.set(-0.18, 0.42, 0);
-      const legR = new THREE.Mesh(legGeo, darkMat);
-      legR.position.set(0.18, 0.42, 0);
-      root.add(legL, legR);
-
-      // Right Arm + Detailed Rifle
-      const armR = new THREE.Group();
-      armR.position.set(0.42, 1.48, -0.15);
-      const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.55, 8), armorMat);
-      forearm.rotation.x = Math.PI / 2.2;
-      forearm.position.z = -0.22;
-
-      const gunBody = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.72), darkMat);
-      gunBody.position.set(0, -0.02, -0.52);
-      const gunBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 8), visorMat);
-      gunBarrel.rotation.x = Math.PI / 2;
-      gunBarrel.position.set(0, 0.02, -0.92);
-
-      armR.add(forearm, gunBody, gunBarrel);
-      root.add(armR);
-
-      // Left Support Arm
-      const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.58, 8), armorMat);
-      armL.position.set(-0.36, 1.32, -0.25);
-      armL.rotation.set(Math.PI / 2.6, 0, -0.4);
-      root.add(armL);
-
-      // Floating 3D Health Bar above Head (for Bots & Enemies)
-      let hpFillMesh = null;
-      if (isEnemy) {
-        const barBg = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.1, 0.14),
-          new THREE.MeshBasicMaterial({ color: 0x111111, side: THREE.DoubleSide })
-        );
-        barBg.position.y = 2.52;
-        root.add(barBg);
-
-        hpFillMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.04, 0.09),
-          new THREE.MeshBasicMaterial({ color: 0x00e676, side: THREE.DoubleSide })
-        );
-        hpFillMesh.position.set(0, 2.52, 0.01);
-        root.add(hpFillMesh);
-      }
-
-      return { root, legL, legR, armR, hpFillMesh, chest };
-    }
-
-    const localChar = createHumanoid(0x7c4dff, 0x00e5ff, false);
-    scene.add(localChar.root);
-
-    // FPS First-Person Detailed Weapon Viewmodel
-    const fpsViewModel = new THREE.Group();
-    const vmReceiver = new THREE.Mesh(
-      new THREE.BoxGeometry(0.13, 0.16, 0.62),
-      new THREE.MeshStandardMaterial({ color: 0x1a162b, metalness: 0.6, roughness: 0.3 })
-    );
-    const vmNeonStrip = new THREE.Mesh(
-      new THREE.BoxGeometry(0.14, 0.035, 0.48),
-      new THREE.MeshBasicMaterial({ color: 0x00e5ff })
-    );
-    vmNeonStrip.position.y = 0.08;
-    const vmScope = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.035, 0.22, 10),
-      new THREE.MeshStandardMaterial({ color: 0x2c2547 })
-    );
-    vmScope.rotation.x = Math.PI / 2;
-    vmScope.position.set(0, 0.12, -0.05);
-
-    fpsViewModel.add(vmReceiver, vmNeonStrip, vmScope);
-    fpsViewModel.position.set(0.32, -0.26, -0.52);
-    camera.add(fpsViewModel);
-    scene.add(camera);
-
-    function selectWeapon(idx) {
-      player.weaponIdx = idx;
-      const w = WEAPONS[idx];
-      vmNeonStrip.material.color.setHex(w.color);
-      document.querySelectorAll('.w-slot').forEach((s, i) => {
-        s.classList.toggle('active', i === idx);
-      });
-    }
-
-    document.querySelectorAll('.w-slot').forEach(slot => {
-      slot.addEventListener('touchstart', e => {
-        e.preventDefault();
-        selectWeapon(Number(slot.getAttribute('data-w')));
-      }, { passive: false });
-      slot.onclick = () => selectWeapon(Number(slot.getAttribute('data-w')));
+    conn.on('data', data => {
+      if (data.type === 'state') { players = data.players; bullets = data.bullets; }
     });
+    conn.on('close', () => alert('انقطع الاتصال بالمضيف'));
+  });
+  peer.on('error', () => { document.getElementById('status').innerText = 'تأكد من صحة الكود'; });
+}
 
-    // ================= BOTS & COLLISION =================
-    function checkWall(nx, nz, r = 0.6) {
-      for (const ob of obstacles) {
-        if (nx + r > ob.minX && nx - r < ob.maxX && nz + r > ob.minZ && nz - r < ob.maxZ) {
-          return true;
-        }
-      }
-      return false;
+function startOffline() {
+  offlineMode = true; isHost = true; myId = 'me';
+  players['me'] = makePlayer('me', getName(), '#9b6bff');
+  players['bot1'] = makePlayer('bot1', 'بوت 1', '#ff5e7e');
+  players['bot2'] = makePlayer('bot2', 'بوت 2', '#00f0ff');
+  startGameUI('OFFLINE');
+}
+
+function getName() { return document.getElementById('playerName').value.trim() || 'لاعب'; }
+
+function startGameUI(code) {
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('controls').style.display = 'block';
+  document.getElementById('room-tag').innerText = 'الكود: ' + code;
+  requestAnimationFrame(loop);
+}
+
+function copyRoomId() {
+  const txt = document.getElementById('room-tag').innerText.replace('الكود: ', '');
+  navigator.clipboard?.writeText(txt);
+  alert('تم نسخ كود الغرفة: ' + txt);
+}
+
+function setWeapon(idx) {
+  document.querySelectorAll('.w-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  if (players[myId]) players[myId].weapon = idx;
+  if (!isHost && Object.values(connections)[0]) {
+    Object.values(connections)[0].send({ type: 'weapon', weapon: idx });
+  }
+}
+
+// استقبال بيانات اللاعبين عند المضيف
+function handleClientData(peerId, data) {
+  const p = players[peerId];
+  if (!p) return;
+  if (data.type === 'init') p.name = data.name;
+  if (data.type === 'weapon') p.weapon = data.weapon;
+  if (data.type === 'input') {
+    moveEntity(p, data.mx, data.my);
+    if (data.aiming) { p.angle = data.angle; tryShoot(p); }
+  }
+}
+
+// عصا التحكم باللمس
+const input = { mx: 0, my: 0, ax: 0, ay: 0, aiming: false };
+function setupJoy(zoneId, stickId, isAim) {
+  const zone = document.getElementById(zoneId);
+  const stick = document.getElementById(stickId);
+  let touchId = null;
+
+  zone.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    touchId = t.identifier;
+    updateJoy(t);
+  });
+  zone.addEventListener('touchmove', e => {
+    e.preventDefault();
+    for (let t of e.changedTouches) if (t.identifier === touchId) updateJoy(t);
+  });
+  const end = e => {
+    for (let t of e.changedTouches) if (t.identifier === touchId) {
+      touchId = null;
+      stick.style.transform = `translate(0px, 0px)`;
+      if (isAim) input.aiming = false; else { input.mx = 0; input.my = 0; }
     }
+  };
+  zone.addEventListener('touchend', end);
+  zone.addEventListener('touchcancel', end);
 
-    function getSpawnPoint() {
-      for (let i = 0; i < 30; i++) {
-        const x = (Math.random() - 0.5) * (ARENA - 12);
-        const z = (Math.random() - 0.5) * (ARENA - 12);
-        if (!checkWall(x, z, 1.3)) return { x, z };
-      }
-      return { x: 0, z: 14 };
+  function updateJoy(t) {
+    const r = zone.getBoundingClientRect();
+    let dx = t.clientX - (r.left + r.width / 2);
+    let dy = t.clientY - (r.top + r.height / 2);
+    const dist = Math.hypot(dx, dy);
+    const max = 42;
+    if (dist > max) { dx = (dx / dist) * max; dy = (dy / dist) * max; }
+    stick.style.transform = `translate(${dx}px, ${dy}px)`;
+    if (isAim) {
+      input.ax = dx / max; input.ay = dy / max;
+      input.aiming = dist > 10;
+    } else {
+      input.mx = dx / max; input.my = dy / max;
     }
+  }
+}
+setupJoy('joy-move', 'stick-move', false);
+setupJoy('joy-aim', 'stick-aim', true);
 
-    function spawnBots(count) {
-      bots.forEach(b => scene.remove(b.model.root));
-      bots = [];
-      for (let i = 0; i < count; i++) {
-        const model = createHumanoid(0xff2a5f, 0xffea00, true);
-        const sp = getSpawnPoint();
-        model.root.position.set(sp.x, 0, sp.z);
-        scene.add(model.root);
-        bots.push({
-          id: 'bot_' + i,
-          model,
-          x: sp.x,
-          z: sp.z,
-          hp: 100,
-          maxHp: 100,
-          lastShot: 0,
-          walkPhase: Math.random() * 5
-        });
-      }
-    }
+// الحركة والاصطدام بالجدران
+function moveEntity(p, mx, my) {
+  const speed = 4.5;
+  let nx = Math.max(25, Math.min(ARENA_W - 25, p.x + mx * speed));
+  let ny = Math.max(25, Math.min(ARENA_H - 25, p.y + my * speed));
+  if (!hitWall(nx, p.y, 18)) p.x = nx;
+  if (!hitWall(p.x, ny, 18)) p.y = ny;
+}
 
-    function updateBotHealthBar(bot) {
-      const ratio = Math.max(0, bot.hp / bot.maxHp);
-      bot.model.hpFillMesh.scale.x = Math.max(0.001, ratio);
-      bot.model.hpFillMesh.position.x = -(1 - ratio) * 0.52;
-      bot.model.hpFillMesh.material.color.setHex(ratio > 0.45 ? 0x00e676 : 0xff3b6b);
-    }
+function hitWall(x, y, r) {
+  return WALLS.some(w => x + r > w.x && x - r < w.x + w.w && y + r > w.y && y - r < w.y + w.h);
+}
 
-    function showDamageNumber(worldPos, dmg) {
-      const vec = worldPos.clone().project(camera);
-      if (vec.z > 1) return;
-      const sx = (vec.x * 0.5 + 0.5) * window.innerWidth;
-      const sy = (-vec.y * 0.5 + 0.5) * window.innerHeight;
+// إطلاق النار
+const cooldowns = {};
+function tryShoot(p) {
+  const now = Date.now();
+  const w = WEAPONS[p.weapon];
+  if (now - (cooldowns[p.id] || 0) < w.rate) return;
+  cooldowns[p.id] = now;
 
-      const el = document.createElement('div');
-      el.className = 'dmg-num';
-      el.textContent = `-${dmg}`;
-      el.style.left = `${sx}px`;
-      el.style.top = `${sy}px`;
-      document.getElementById('dmg-layer').appendChild(el);
-      setTimeout(() => el.remove(), 650);
-    }
-
-    // ================= SHOOTING =================
-    const bulletGeo = new THREE.SphereGeometry(0.15, 6, 6);
-
-    function fireWeapon() {
-      const now = performance.now();
-      const w = WEAPONS[player.weaponIdx];
-      if (now - player.lastShot < w.rate) return;
-      player.lastShot = now;
-
-      playTone(player.weaponIdx);
-      fpsViewModel.position.z = -0.42;
-
-      const sx = player.x;
-      const sy = player.y + 1.55;
-      const sz = player.z;
-
-      for (let i = 0; i < w.pellets; i++) {
-        const yaw = player.yaw + (Math.random() - 0.5) * w.spread;
-        const pitch = (cameraMode === 'TOP' ? 0 : player.pitch) + (Math.random() - 0.5) * w.spread;
-
-        const vx = -Math.sin(yaw) * Math.cos(pitch) * w.speed;
-        const vy = Math.sin(pitch) * w.speed;
-        const vz = -Math.cos(yaw) * Math.cos(pitch) * w.speed;
-
-        createBullet(player.id, sx, sy, sz, vx, vy, vz, w.dmg, w.color);
-        if (isOnline) {
-          broadcast({ type: 'shoot', x: sx, y: sy, z: sz, vx, vy, vz, dmg: w.dmg, color: w.color });
-        }
-      }
-    }
-
-    function createBullet(ownerId, x, y, z, vx, vy, vz, dmg, color) {
-      const mesh = new THREE.Mesh(bulletGeo, new THREE.MeshBasicMaterial({ color }));
-      mesh.position.set(x, y, z);
-      scene.add(mesh);
-      bullets.push({ ownerId, mesh, x, y, z, vx, vy, vz, dmg, life: 1.4 });
-    }
-
-    function damagePlayer(amount) {
-      player.hp = Math.max(0, player.hp - amount);
-      const vig = document.getElementById('hit-vignette');
-      vig.style.opacity = '1';
-      setTimeout(() => vig.style.opacity = '0', 130);
-
-      if (player.hp <= 0) {
-        player.hp = player.maxHp;
-        const sp = getSpawnPoint();
-        player.x = sp.x;
-        player.z = sp.z;
-      }
-      refreshHUD();
-    }
-
-    // ================= MULTI-TOUCH CONTROLS =================
-    let joyVec = { x: 0, y: 0 };
-    let joyId = null;
-    let lookId = null;
-    let lastLX = 0, lastLY = 0;
-    let isFiring = false;
-    const keys = {};
-
-    // 1. Left Joystick
-    const joyBase = document.getElementById('joy-base');
-    const joyKnob = document.getElementById('joy-knob');
-
-    joyBase.addEventListener('touchstart', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      const t = e.changedTouches[0];
-      joyId = t.identifier;
-      moveJoy(t);
-    }, { passive: false });
-
-    joyBase.addEventListener('touchmove', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      for (const t of e.changedTouches) {
-        if (t.identifier === joyId) moveJoy(t);
-      }
-    }, { passive: false });
-
-    const endJoy = e => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === joyId) {
-          joyId = null;
-          joyVec = { x: 0, y: 0 };
-          joyKnob.style.transform = 'translate(0px, 0px)';
-        }
-      }
-    };
-    joyBase.addEventListener('touchend', endJoy);
-    joyBase.addEventListener('touchcancel', endJoy);
-
-    function moveJoy(t) {
-      const r = joyBase.getBoundingClientRect();
-      let dx = t.clientX - (r.left + r.width / 2);
-      let dy = t.clientY - (r.top + r.height / 2);
-      const maxR = 42;
-      const dist = Math.hypot(dx, dy);
-      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      joyVec.x = dx / maxR;
-      joyVec.y = dy / maxR;
-    }
-
-    // 2. Right Look / Aim Drag
-    const lookArea = document.getElementById('look-area');
-    lookArea.addEventListener('touchstart', e => {
-      const t = e.changedTouches[0];
-      if (lookId === null) {
-        lookId = t.identifier;
-        lastLX = t.clientX;
-        lastLY = t.clientY;
-      }
+  for (let i = 0; i < w.count; i++) {
+    const ang = p.angle + (Math.random() - 0.5) * w.spread;
+    bullets.push({
+      owner: p.id,
+      x: p.x + Math.cos(p.angle) * 24,
+      y: p.y + Math.sin(p.angle) * 24,
+      vx: Math.cos(ang) * w.speed,
+      vy: Math.sin(ang) * w.speed,
+      dmg: w.dmg, color: w.color, life: 70
     });
+  }
+}
 
-    lookArea.addEventListener('touchmove', e => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === lookId) {
-          const dx = t.clientX - lastLX;
-          const dy = t.clientY - lastLY;
-          lastLX = t.clientX;
-          lastLY = t.clientY;
-          player.yaw -= dx * 0.0062;
-          if (cameraMode !== 'TOP') {
-            player.pitch = Math.max(-1.05, Math.min(1.05, player.pitch - dy * 0.0048));
-          }
-        }
-      }
-    });
+// ذكاء اصطناعي بسيط للبوتات في وضع الأوفلاين
+function updateBots() {
+  const me = players['me'];
+  if (!me) return;
+  ['bot1', 'bot2'].forEach((bid, idx) => {
+    const b = players[bid];
+    if (!b) return;
+    const ang = Math.atan2(me.y - b.y, me.x - b.x);
+    b.angle = ang;
+    const dist = Math.hypot(me.x - b.x, me.y - b.y);
+    if (dist > 220) moveEntity(b, Math.cos(ang) * 0.7, Math.sin(ang) * 0.7);
+    else moveEntity(b, Math.cos(ang + (idx ? 1.5 : -1.5)) * 0.6, Math.sin(ang + (idx ? 1.5 : -1.5)) * 0.6);
+    if (dist < 450) tryShoot(b);
+  });
+}
 
-    const endLook = e => {
-      for (const t of e.changedTouches) {
-        if (t.identifier === lookId) lookId = null;
-      }
-    };
-    lookArea.addEventListener('touchend', endLook);
-    lookArea.addEventListener('touchcancel', endLook);
-
-    // 3. Independent Multi-Touch Jump Button
-    const btnJump = document.getElementById('btn-jump');
-    function triggerJump() {
-      if (player.grounded) {
-        player.vy = 10.2;
-        player.grounded = false;
-      }
-    }
-    btnJump.addEventListener('touchstart', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      btnJump.classList.add('pressed');
-      triggerJump();
-    }, { passive: false });
-    btnJump.addEventListener('touchend', () => btnJump.classList.remove('pressed'));
-    btnJump.addEventListener('touchcancel', () => btnJump.classList.remove('pressed'));
-    btnJump.addEventListener('mousedown', triggerJump);
-
-    // 4. Independent Multi-Touch Fire Button
-    const btnFire = document.getElementById('btn-fire');
-    btnFire.addEventListener('touchstart', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      isFiring = true;
-      btnFire.classList.add('pressed');
-    }, { passive: false });
-    btnFire.addEventListener('touchend', () => { isFiring = false; btnFire.classList.remove('pressed'); });
-    btnFire.addEventListener('touchcancel', () => { isFiring = false; btnFire.classList.remove('pressed'); });
-    btnFire.addEventListener('mousedown', () => isFiring = true);
-    btnFire.addEventListener('mouseup', () => isFiring = false);
-
-    // 5. Camera Switch Button
-    const btnCamSwitch = document.getElementById('btn-cam-switch');
-    btnCamSwitch.onclick = () => {
-      cameraMode = CAM_LIST[(CAM_LIST.indexOf(cameraMode) + 1) % CAM_LIST.length];
-      btnCamSwitch.textContent = `CAM: ${cameraMode}`;
-    };
-
-    // Keyboard Fallback
-    window.addEventListener('keydown', e => {
-      keys[e.code] = true;
-      if (e.code === 'Space') triggerJump();
-      if (e.code === 'KeyQ') selectWeapon((player.weaponIdx + 1) % WEAPONS.length);
-      if (e.code === 'KeyC') btnCamSwitch.click();
-    });
-    window.addEventListener('keyup', e => keys[e.code] = false);
-
-    // ================= MULTIPLAYER (PEERJS) =================
-    function genRoomCode() {
-      const s = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      return Array.from({ length: 5 }, () => s[Math.floor(Math.random() * s.length)]).join('');
-    }
-
-    function initPeer(customId, onOpen) {
-      peer = new Peer(customId);
-      peer.on('open', id => onOpen(id));
-      peer.on('connection', conn => {
-        connections.push(conn);
-        bindConn(conn);
-      });
-      peer.on('error', err => {
-        document.getElementById('menu-status').textContent = 'Connection Error: ' + err.type;
+// حلقة التحديث الرئيسية
+function loop() {
+  const me = players[myId];
+  if (me) {
+    const aimAngle = input.aiming ? Math.atan2(input.ay, input.ax) : me.angle;
+    if (isHost) {
+      moveEntity(me, input.mx, input.my);
+      if (input.aiming) { me.angle = aimAngle; tryShoot(me); }
+    } else if (Object.values(connections)[0]) {
+      Object.values(connections)[0].send({
+        type: 'input', mx: input.mx, my: input.my, aiming: input.aiming, angle: aimAngle
       });
     }
+  }
 
-    function bindConn(conn) {
-      conn.on('data', data => {
-        if (data.type === 'state') {
-          if (!remotePlayers[data.id]) {
-            const model = createHumanoid(0x00e5ff, 0x9b6bff, true);
-            scene.add(model.root);
-            remotePlayers[data.id] = { model, name: data.name };
-            pushChat('VOID', `${data.name} joined`);
-          }
-          const rp = remotePlayers[data.id];
-          rp.model.root.position.set(data.x, data.y, data.z);
-          rp.model.root.rotation.y = data.yaw;
-          rp.model.hpFillMesh.parent.lookAt(camera.position);
-        } else if (data.type === 'shoot') {
-          createBullet(data.id, data.x, data.y, data.z, data.vx, data.vy, data.vz, data.dmg, data.color);
-        } else if (data.type === 'chat') {
-          pushChat(data.name, data.text);
-        }
-        if (isHost) {
-          connections.forEach(c => { if (c !== conn && c.open) c.send(data); });
-        }
-      });
-      conn.on('close', () => {
-        connections = connections.filter(c => c !== conn);
-      });
-    }
-
-    function broadcast(msg) {
-      msg.id = peer ? peer.id : 'local';
-      connections.forEach(c => { if (c.open) c.send(msg); });
-    }
-
-    // Chat UI
-    const chatToggle = document.getElementById('chat-toggle');
-    const chatPanel = document.getElementById('chat-panel');
-    chatToggle.onclick = () => {
-      chatPanel.style.display = chatPanel.style.display === 'block' ? 'none' : 'block';
-    };
-
-    function pushChat(sender, txt) {
-      const box = document.getElementById('chat-messages');
-      const div = document.createElement('div');
-      div.innerHTML = `<strong style="color:#b388ff">${sender}:</strong> ${txt}`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    document.getElementById('chat-send').onclick = () => {
-      const inp = document.getElementById('chat-inp');
-      const val = inp.value.trim();
-      if (!val) return;
-      pushChat(player.name, val);
-      if (isOnline) broadcast({ type: 'chat', name: player.name, text: val });
-      inp.value = '';
-    };
-
-    // ================= START / EXIT =================
-    function launchMatch(online, code) {
-      player.name = document.getElementById('inp-name').value.trim() || 'VOID_Hunter';
-      const sp = getSpawnPoint();
-      player.x = sp.x; player.z = sp.z; player.y = 0;
-      player.vy = 0; player.yaw = 0; player.pitch = 0;
-      player.hp = 100; player.kills = 0;
-
-      isOnline = online;
-      isRunning = true;
-
-      document.getElementById('menu-screen').style.display = 'none';
-      document.getElementById('hud').style.display = 'block';
-      btnCamSwitch.textContent = `CAM: ${cameraMode}`;
-
-      const copyBtn = document.getElementById('btn-room-copy');
-      if (online) {
-        copyBtn.style.display = 'inline-block';
-        copyBtn.textContent = `📋 ${code}`;
-      } else {
-        copyBtn.style.display = 'none';
+  if (isHost) {
+    if (offlineMode) updateBots();
+    // تحديث الرصاص
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      b.x += b.vx; b.y += b.vy; b.life--;
+      if (b.life <= 0 || b.x < 0 || b.x > ARENA_W || b.y < 0 || b.y > ARENA_H || hitWall(b.x, b.y, 4)) {
+        bullets.splice(i, 1); continue;
       }
-
-      selectWeapon(0);
-      refreshHUD();
-      spawnBots(online ? (isHost ? 3 : 0) : 5);
-    }
-
-    document.getElementById('btn-solo').onclick = () => launchMatch(false, '');
-
-    document.getElementById('btn-host').onclick = () => {
-      document.getElementById('menu-status').textContent = i18n[lang].creating;
-      roomCode = genRoomCode();
-      isHost = true;
-      initPeer('VOID3D_' + roomCode, () => launchMatch(true, roomCode));
-    };
-
-    document.getElementById('btn-join').onclick = () => {
-      const c = document.getElementById('inp-code').value.trim().toUpperCase();
-      if (!c) { document.getElementById('menu-status').textContent = i18n[lang].noCode; return; }
-      document.getElementById('menu-status').textContent = i18n[lang].joining;
-      isHost = false;
-      roomCode = c;
-      initPeer(undefined, () => {
-        const conn = peer.connect('VOID3D_' + roomCode);
-        conn.on('open', () => {
-          connections.push(conn);
-          bindConn(conn);
-          launchMatch(true, roomCode);
-        });
-      });
-    };
-
-    document.getElementById('btn-room-copy').onclick = () => {
-      navigator.clipboard.writeText(roomCode);
-      pushChat('VOID', i18n[lang].copied);
-      chatPanel.style.display = 'block';
-    };
-
-    document.getElementById('btn-exit').onclick = () => {
-      isRunning = false;
-      if (peer) { peer.destroy(); peer = null; }
-      connections = [];
-      Object.values(remotePlayers).forEach(r => scene.remove(r.model.root));
-      remotePlayers = {};
-      document.getElementById('hud').style.display = 'none';
-      document.getElementById('menu-screen').style.display = 'flex';
-      document.getElementById('menu-status').textContent = '';
-    };
-
-    function refreshHUD() {
-      document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
-      document.getElementById('hud-hp').textContent = `HP ${Math.ceil(player.hp)}`;
-      document.getElementById('hud-kills').textContent = `KILLS: ${player.kills}`;
-    }
-
-    // ================= GAME LOOP =================
-    let prevTime = performance.now();
-    let syncTimer = 0;
-
-    function loop(now) {
-      requestAnimationFrame(loop);
-      const dt = Math.min(0.05, (now - prevTime) / 1000);
-      prevTime = now;
-
-      if (!isRunning) {
-        camera.up.set(0, 1, 0);
-        camera.position.set(Math.sin(now * 0.0003) * 28, 15, Math.cos(now * 0.0003) * 28);
-        camera.lookAt(0, 1.5, 0);
-        renderer.render(scene, camera);
-        return;
-      }
-
-      // Movement Input
-      let mx = joyVec.x;
-      let mz = joyVec.y;
-      if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
-      if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
-      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-
-      const moveSpeed = 12;
-      let vx = 0, vz = 0;
-      if (cameraMode === 'TOP') {
-        vx = mx * moveSpeed;
-        vz = mz * moveSpeed;
-      } else {
-        const s = Math.sin(player.yaw);
-        const c = Math.cos(player.yaw);
-        vx = (mx * c + mz * s) * moveSpeed;
-        vz = (-mx * s + mz * c) * moveSpeed;
-      }
-
-      if (!checkWall(player.x + vx * dt, player.z)) player.x += vx * dt;
-      if (!checkWall(player.x, player.z + vz * dt)) player.z += vz * dt;
-
-      // Gravity & Jump Physics
-      player.vy -= 26 * dt;
-      player.y += player.vy * dt;
-      if (player.y <= 0) {
-        player.y = 0;
-        player.vy = 0;
-        player.grounded = true;
-      }
-
-      // Animate Local Character Legs
-      const speedMag = Math.hypot(vx, vz);
-      if (speedMag > 0.5) {
-        player.walkPhase += dt * 12;
-        localChar.legL.rotation.x = Math.sin(player.walkPhase) * 0.65;
-        localChar.legR.rotation.x = -Math.sin(player.walkPhase) * 0.65;
-      } else {
-        localChar.legL.rotation.x = 0;
-        localChar.legR.rotation.x = 0;
-      }
-
-      localChar.root.position.set(player.x, player.y, player.z);
-      localChar.root.rotation.y = player.yaw;
-
-      // Upright Stabilized Camera Modes (Zero Roll/Tilt)
-      camera.up.set(0, 1, 0);
-      camera.rotation.order = 'YXZ';
-
-      if (cameraMode === 'FPS') {
-        localChar.root.visible = false;
-        fpsViewModel.visible = true;
-        camera.position.set(player.x, player.y + 1.8, player.z);
-        camera.rotation.set(player.pitch, player.yaw, 0);
-      } else if (cameraMode === 'TPS') {
-        localChar.root.visible = true;
-        fpsViewModel.visible = false;
-        const dist = 5.4;
-        const cx = player.x + Math.sin(player.yaw) * dist;
-        const cz = player.z + Math.cos(player.yaw) * dist;
-        camera.position.set(cx, player.y + 3.0 - player.pitch * 1.8, cz);
-        camera.lookAt(
-          player.x - Math.sin(player.yaw) * 5,
-          player.y + 1.5 + player.pitch * 3.5,
-          player.z - Math.cos(player.yaw) * 5
-        );
-      } else {
-        localChar.root.visible = true;
-        fpsViewModel.visible = false;
-        camera.position.set(player.x, player.y + 19, player.z + 13);
-        camera.lookAt(player.x, player.y + 1, player.z);
-      }
-
-      // Weapon Recoil Recovery
-      fpsViewModel.position.z += (-0.52 - fpsViewModel.position.z) * 14 * dt;
-
-      if (isFiring || keys['KeyF']) fireWeapon();
-
-      // Update Bots
-      bots.forEach(bot => {
-        const dx = player.x - bot.x;
-        const dz = player.z - bot.z;
-        const dist = Math.hypot(dx, dz);
-        const ang = Math.atan2(-dx, -dz);
-        bot.model.root.rotation.y = ang;
-
-        // Make floating HP bar always face camera cleanly
-        bot.model.hpFillMesh.parent.lookAt(camera.position);
-
-        if (dist > 7.5) {
-          const bvx = -Math.sin(ang) * 5.4 * dt;
-          const bvz = -Math.cos(ang) * 5.4 * dt;
-          if (!checkWall(bot.x + bvx, bot.z)) bot.x += bvx;
-          if (!checkWall(bot.x, bot.z + bvz)) bot.z += bvz;
-          bot.walkPhase += dt * 10;
-          bot.model.legL.rotation.x = Math.sin(bot.walkPhase) * 0.6;
-          bot.model.legR.rotation.x = -Math.sin(bot.walkPhase) * 0.6;
-        }
-        bot.model.root.position.set(bot.x, 0, bot.z);
-
-        if (dist < 28 && now - bot.lastShot > 1300) {
-          bot.lastShot = now;
-          const spd = 38;
-          createBullet(bot.id, bot.x, 1.5, bot.z, -Math.sin(ang) * spd, 0, -Math.cos(ang) * spd, 10, 0xff3b6b);
-        }
-      });
-
-      // Update Bullets
-      for (let i = bullets.length - 1; i >= 0; i--) {
-        const b = bullets[i];
-        b.x += b.vx * dt;
-        b.y += b.vy * dt;
-        b.z += b.vz * dt;
-        b.life -= dt;
-        b.mesh.position.set(b.x, b.y, b.z);
-
-        let remove = b.life <= 0 || b.y <= 0 || checkWall(b.x, b.z, 0.2);
-
-        if (!remove && b.ownerId !== player.id) {
-          if (Math.hypot(b.x - player.x, b.z - player.z) < 0.75 && Math.abs(b.y - (player.y + 1.2)) < 1.2) {
-            damagePlayer(b.dmg);
-            remove = true;
-          }
-        }
-
-        if (!remove && b.ownerId === player.id) {
-          for (const bot of bots) {
-            if (Math.hypot(b.x - bot.x, b.z - bot.z) < 0.85 && b.y < 2.35) {
-              bot.hp -= b.dmg;
-              updateBotHealthBar(bot);
-              showDamageNumber(new THREE.Vector3(bot.x, 2.6, bot.z), b.dmg);
-
-              // Flash white on hit
-              bot.model.chest.material.emissive.setHex(0xffffff);
-              setTimeout(() => {
-                if (bot.model) bot.model.chest.material.emissive.setHex(0x000000);
-              }, 80);
-
-              remove = true;
-              if (bot.hp <= 0) {
-                player.kills++;
-                refreshHUD();
-                bot.hp = bot.maxHp;
-                updateBotHealthBar(bot);
-                const sp = getSpawnPoint();
-                bot.x = sp.x; bot.z = sp.z;
-              }
-              break;
-            }
-          }
-        }
-
-        if (remove) {
-          scene.remove(b.mesh);
+      for (let pid in players) {
+        const p = players[pid];
+        if (pid !== b.owner && Math.hypot(p.x - b.x, p.y - b.y) < 20) {
+          p.hp -= b.dmg;
           bullets.splice(i, 1);
+          if (p.hp <= 0) {
+            p.hp = 100;
+            p.x = 100 + Math.random() * (ARENA_W - 200);
+            p.y = 100 + Math.random() * (ARENA_H - 200);
+            if (players[b.owner]) players[b.owner].score++;
+          }
+          break;
         }
       }
-
-      // Network Sync
-      if (isOnline && now - syncTimer > 50) {
-        syncTimer = now;
-        broadcast({ type: 'state', name: player.name, x: player.x, y: player.y, z: player.z, yaw: player.yaw });
-      }
-
-      renderer.render(scene, camera);
     }
+    // إرسال الحالة لباقي اللاعبين
+    const state = { type: 'state', players, bullets };
+    for (let cid in connections) connections[cid].send(state);
+  }
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+  draw();
+  requestAnimationFrame(loop);
+}
 
-    requestAnimationFrame(loop);
-  </script>
+// الرسم
+function draw() {
+  ctx.fillStyle = '#0a090d';
+  ctx.fillRect(0, 0, W, H);
+
+  const scale = Math.min(W / ARENA_W, H / ARENA_H);
+  const ox = (W - ARENA_W * scale) / 2;
+  const oy = (H - ARENA_H * scale) / 2;
+
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.scale(scale, scale);
+
+  // حدود الساحة وشبكة الأرضية
+  ctx.strokeStyle = 'rgba(155, 107, 255, 0.25)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(0, 0, ARENA_W, ARENA_H);
+
+  // الجدران
+  ctx.fillStyle = '#1b1629';
+  ctx.strokeStyle = '#9b6bff';
+  ctx.lineWidth = 2;
+  WALLS.forEach(w => { ctx.fillRect(w.x, w.y, w.w, w.h); ctx.strokeRect(w.x, w.y, w.w, w.h); });
+
+  // الرصاص
+  bullets.forEach(b => {
+    ctx.fillStyle = b.color;
+    ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // اللاعبون
+  let scoresTxt = [];
+  for (let pid in players) {
+    const p = players[pid];
+    scoresTxt.push(`${p.name}: ${p.score}`);
+
+    // السلاح
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.fillStyle = '#ddd';
+    ctx.fillRect(10, -4, 22, 8);
+    ctx.restore();
+
+    // الجسم
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, Math.PI * 2); ctx.fill();
+
+    // الاسم وشريط الدم
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.name, p.x, p.y - 32);
+
+    ctx.fillStyle = '#222';
+    ctx.fillRect(p.x - 20, p.y - 26, 40, 5);
+    ctx.fillStyle = '#00ff88';
+    ctx.fillRect(p.x - 20, p.y - 26, 40 * (p.hp / p.maxHp), 5);
+  }
+  ctx.restore();
+
+  document.getElementById('scoreboard').innerText = scoresTxt.join(' | ');
+}
+</script>
 </body>
 </html>
