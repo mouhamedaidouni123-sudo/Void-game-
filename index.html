@@ -990,6 +990,26 @@
       line-height: 1.2;
     }
     .kick-btn:hover { background: rgba(248, 113, 113, 0.3); }
+    .ready-badge {
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--success);
+      font-weight: 700;
+    }
+    .title-badge {
+      font-size: 0.66rem;
+      color: var(--cyan);
+      display: block;
+      margin-top: 1px;
+    }
+    .auto-next-pill {
+      font-size: 0.78rem;
+      color: var(--warning);
+      font-weight: 700;
+      margin-top: 6px;
+    }
 
     .lobby-settings {
       display: grid;
@@ -1097,6 +1117,7 @@
       </div>
       <div class="header-actions">
         <button id="btnToggleSound" class="icon-pill-btn" title="تفعيل أو كتم المؤثرات الصوتية">🔊 صوت</button>
+        <button id="btnOpenStats" class="icon-pill-btn" title="إحصائياتك وألقابك">🏅 إحصائياتي</button>
         <button id="btnOpenUniverse" class="icon-pill-btn" title="بوابة ألعاب الفويد">🌌 الفويد</button>
         <div id="connStatus" class="status-pill">
           <span class="status-dot"></span>
@@ -1161,7 +1182,13 @@
         <span style="color:var(--text-muted);">نصيحة: صاحب الكمبيوتر ينشئ الغرفة لأفضل استقرار</span>
       </div>
 
-      <h2>👥 المتواجدون في الغرفة (<span id="playerCount">1</span>)</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0;">👥 المتواجدون في الغرفة (<span id="playerCount">1</span>)</h2>
+        <div style="display:flex; gap:6px;">
+          <button id="btnReadyToggle" class="btn-secondary" style="padding:6px 11px; font-size:0.78rem;" onclick="toggleReadyState()">✔ أنا جاهز</button>
+          <button id="btnNudgeAll" class="btn-secondary host-only" style="padding:6px 11px; font-size:0.78rem;" onclick="hostNudgePending()">🔔 تنبيه المتأخرين</button>
+        </div>
+      </div>
       <div id="playersList" class="players-grid"></div>
 
       <div id="lobbySettingsBox" class="lobby-settings host-only">
@@ -1199,6 +1226,13 @@
             <option value="fast">سريع</option>
             <option value="normal" selected>عادي</option>
             <option value="long">طويل</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label for="setAutoNext">⏭️ الانتقال التلقائي</label>
+          <select id="setAutoNext" onchange="onSettingChange()">
+            <option value="1" selected>مفعّل (تلقائي)</option>
+            <option value="0">يدوي (بزر المضيف)</option>
           </select>
         </div>
       </div>
@@ -1282,7 +1316,10 @@
       <div id="spyVotingArea">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <h2 style="font-size: 0.95rem; margin:0;">🗳️ صوّت على الجاسوس:</h2>
-          <button class="btn-secondary host-only" style="padding: 5px 10px; font-size: 0.78rem;" onclick="hostForceRevealSpy()">إنهاء التصويت</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-secondary host-only" style="padding: 5px 9px; font-size: 0.76rem;" onclick="hostNudgePending()">🔔 تنبيه</button>
+            <button class="btn-secondary host-only" style="padding: 5px 10px; font-size: 0.78rem;" onclick="hostForceRevealSpy()">إنهاء التصويت</button>
+          </div>
         </div>
         <div id="spyVoteButtons" class="vote-grid"></div>
       </div>
@@ -1342,6 +1379,7 @@
       </div>
       <div id="lieReveal" style="text-align:center; font-weight:800; margin: 6px 0; color: var(--accent-2);"></div>
       <div style="display:flex; justify-content:center; margin-top:8px;">
+        <button class="btn-secondary host-only" style="padding: 8px 12px; font-size: 0.82rem;" onclick="hostNudgePending()">🔔 تنبيه</button>
         <button id="btnLieNext" class="btn-primary host-only" style="padding: 8px 16px; font-size: 0.85rem;"></button>
       </div>
       <div id="lieScores" style="margin-top:10px;"></div>
@@ -1361,6 +1399,7 @@
       </div>
       <div id="wyrResults"></div>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn-secondary host-only" style="padding: 8px 12px; font-size: 0.82rem;" onclick="hostNudgePending()">🔔 تنبيه</button>
         <button id="btnWyrNext" class="btn-primary host-only" style="padding: 8px 16px; font-size: 0.85rem;"></button>
       </div>
       <div id="wyrScores" style="margin-top:10px;"></div>
@@ -1426,8 +1465,12 @@
       </div>
 
       <div id="sportRevealBox" class="hidden" style="margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--accent); text-align: center;">
-        <div id="sportRevealName" style="font-weight: 900; font-size: 1.1rem; color: var(--success); margin-bottom: 8px;"></div>
-        <button class="btn-primary host-only" onclick="startSportRound()">🔄 اللاعب التالي</button>
+        <div id="sportRevealName" style="font-weight: 900; font-size: 1.1rem; color: var(--success); margin-bottom: 6px;"></div>
+        <div id="sportAutoNextMsg" class="auto-next-pill"></div>
+        <div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">
+          <button class="btn-primary host-only" onclick="cancelAutoNext(); startSportRound()">🔄 اللاعب التالي الآن</button>
+          <button id="btnCancelSportAuto" class="btn-secondary host-only hidden" onclick="cancelAutoNext()">⏸️ إيقاف التلقائي</button>
+        </div>
       </div>
 
       <div id="sportScores" style="margin-top: 10px;"></div>
@@ -1478,6 +1521,20 @@
           <button id="btnAddCustomGame" class="btn-primary" style="padding: 9px 14px; font-size: 0.85rem; white-space: nowrap;">إضافة</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Personal Stats Modal -->
+  <div id="statsModal" class="hub-modal-backdrop hidden" onclick="if(event.target===this) closeStatsModal()">
+    <div class="hub-modal">
+      <div class="hub-header">
+        <div>
+          <h2 style="font-size: 1.05rem; color: #fff;">🏅 إحصائياتك وألقابك</h2>
+          <span style="font-size: 0.76rem; color: var(--text-muted);">تُحفظ إنجازاتك محلياً وتظهر كـ لقب بجانب اسمك</span>
+        </div>
+        <button class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="closeStatsModal()">✕ إغلاق</button>
+      </div>
+      <div id="statsContent"></div>
     </div>
   </div>
 
@@ -1558,7 +1615,11 @@
         playTone(220, 0.14, "sawtooth", 0.14, 0);
         playTone(165, 0.2, "sawtooth", 0.14, 0.12);
       },
-      tick: () => playTone(950, 0.04, "sine", 0.07)
+      tick: () => playTone(950, 0.04, "sine", 0.07),
+      nudge: () => {
+        playTone(880, 0.09, "square", 0.12, 0);
+        playTone(1174, 0.14, "square", 0.14, 0.1);
+      }
     };
 
     function updateSoundButton() {
@@ -1704,8 +1765,12 @@
     let heartbeatInterval = null;
     let useRelayFallback = false;
     let localReflexGoAt = 0;
-    let roomSettings = { targetScore: 0, wordCat: "all", sportRegion: "all", roundSpeed: "normal" };
+    let roomSettings = { targetScore: 0, wordCat: "all", sportRegion: "all", roundSpeed: "normal", autoNext: true };
     let podiumShownForScore = false;
+    let autoNextTimer = null;
+    let autoNextCountdownInterval = null;
+    let playerOrder = [];
+    let currentScreenId = "screenHome";
 
     // Game States
     let spyState = {
@@ -1808,6 +1873,7 @@
     }
 
     function showScreen(screenId) {
+      currentScreenId = screenId;
       ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport"].forEach(id => {
         $(id).classList.add("hidden");
       });
@@ -2052,7 +2118,8 @@
         $("btnCreateRoom").disabled = false;
         myId = id;
         if (!players[myId]) {
-          players[myId] = { id: myId, name: myName, isHost: true, score: 0 };
+          players[myId] = { id: myId, name: myName, isHost: true, score: 0, ready: true, title: computeTitleFromStats(getMyStats()) };
+          playerOrder = [myId];
         }
         setConnStatus("connected", "مضيف الغرفة");
         $("displayRoomCode").textContent = code;
@@ -2233,7 +2300,7 @@
 
         setTimeout(() => {
           if (hostConn && hostConn.open) {
-            hostConn.send({ type: "JOIN", name: myName });
+            hostConn.send({ type: "JOIN", name: myName, title: computeTitleFromStats(getMyStats()) });
           }
         }, 250);
       });
@@ -2354,6 +2421,20 @@
       if (!data || !data.type || data.type === "PING") return;
       if (handleExtraHost(senderId, data)) return;
 
+      if (data.type === "TOGGLE_READY") {
+        if (players[senderId]) {
+          players[senderId].ready = !players[senderId].ready;
+          broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
+        }
+        return;
+      }
+      if (data.type === "UPDATE_TITLE") {
+        if (players[senderId] && data.title) {
+          players[senderId].title = String(data.title).slice(0, 24);
+          broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
+        }
+        return;
+      }
       if (data.type === "JOIN") {
         let cleanName = String(data.name || "لاعب").trim().slice(0, 16) || "لاعب";
         const oldKey = Object.keys(players).find(k => players[k].offline && players[k].name === cleanName);
@@ -2368,8 +2449,17 @@
           }
         }
         const isNew = !players[senderId];
-        players[senderId] = { id: senderId, name: cleanName, isHost: false, score: keptScore };
-        broadcast({ type: "PLAYERS_UPDATE", players });
+        players[senderId] = {
+          id: senderId,
+          name: cleanName,
+          isHost: false,
+          score: keptScore,
+          ready: false,
+          title: String(data.title || "✨ عضو جديد").slice(0, 24)
+        };
+        if (!playerOrder.includes(senderId)) playerOrder.push(senderId);
+        playerOrder = playerOrder.filter(id => players[id]);
+        broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
         broadcast({ type: "ROOM_SETTINGS", settings: roomSettings });
         if (isNew) {
           broadcast({ type: "CHAT", sender: "النظام", text: `انضم ${cleanName} إلى الصالة!`, sys: true });
@@ -2414,8 +2504,15 @@
       if (data.type === "PLAYERS_UPDATE") {
         const prevCount = Object.keys(players).length;
         players = data.players;
+        if (Array.isArray(data.playerOrder)) playerOrder = data.playerOrder;
         if (Object.keys(players).length > prevCount) SFX.join();
         renderPlayers();
+      }
+      else if (data.type === "NUDGE") {
+        SFX.nudge();
+        try { navigator.vibrate && navigator.vibrate([80, 50, 80]); } catch (e) {}
+        shakeScreen(document.querySelector(".container"));
+        showToast("🔔 تنبيه من المضيف: دورك الآن!");
       }
       else if (data.type === "CHAT") {
         addChatMessage(data.sender, data.text, data.sys);
@@ -2436,6 +2533,12 @@
         if (!wasRevealed && spyState.revealed) {
           SFX.win();
           launchConfetti(60);
+          const tally = {};
+          Object.values(spyState.votes).forEach(t => { tally[t] = (tally[t] || 0) + 1; });
+          const top = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+          const caught = top.length > 0 && (top.length === 1 || top[0][1] > top[1][1]) && top[0][0] === spyState.spyId;
+          const iWon = (caught && myId !== spyState.spyId) || (!caught && myId === spyState.spyId);
+          recordGameStat(iWon ? "spyWins" : null, iWon);
         }
         renderSpyGame();
         showScreen("screenGameSpy");
@@ -2470,10 +2573,14 @@
         <div class="player-chip ${p.offline ? 'offline' : ''}" data-pid="${escapeHtml(p.id)}">
           <div style="display:flex; align-items:center; gap:7px; min-width:0;">
             <span class="p-avatar" style="background:${avatarColor(p.name || 'V')};">${escapeHtml(initial)}</span>
-            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${crown}${escapeHtml(p.name)}</span>
+            <div style="min-width:0;">
+              <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${crown}${escapeHtml(p.name)}</div>
+              ${p.title ? `<span class="title-badge">${escapeHtml(p.title)}</span>` : ''}
+            </div>
           </div>
           <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
             ${p.isHost ? '<span class="tag">HOST</span>' : ''}
+            ${(!p.isHost && !p.offline && p.ready) ? '<span class="ready-badge">جاهز ✔</span>' : ''}
             ${p.offline ? '<span class="tag">غير متصل</span>' : ''}
             <span class="pscore">${p.score || 0}</span>
             ${(isHost && p.id !== myId) ? `<button type="button" class="kick-btn" title="طرد اللاعب" onclick="event.stopPropagation(); confirmKick('${escapeHtml(p.id)}')">✕</button>` : ''}
@@ -2525,6 +2632,7 @@
         return;
       }
 
+      cancelAutoNext();
       clearTimeout(drawTimer);
       clearTimeout(reflexTimeout);
       drawState.active = false;
@@ -2583,6 +2691,7 @@
 
     function requestReturnLobby() {
       if (!isHost) return;
+      cancelAutoNext();
       clearTimeout(drawTimer);
       clearTimeout(reflexTimeout);
       drawState.active = false;
@@ -2858,6 +2967,137 @@
       if (players[id]) players[id].score = (players[id].score || 0) + n;
     }
 
+    function getMyStats() {
+      try {
+        const raw = localStorage.getItem("void_player_stats_v1");
+        const s = JSON.parse(raw || "{}");
+        return {
+          wins: Number(s.wins) || 0,
+          gamesPlayed: Number(s.gamesPlayed) || 0,
+          spyWins: Number(s.spyWins) || 0,
+          drawWins: Number(s.drawWins) || 0,
+          reflexWins: Number(s.reflexWins) || 0,
+          sportWins: Number(s.sportWins) || 0
+        };
+      } catch (e) {
+        return { wins: 0, gamesPlayed: 0, spyWins: 0, drawWins: 0, reflexWins: 0, sportWins: 0 };
+      }
+    }
+
+    function saveMyStats(s) {
+      localStorage.setItem("void_player_stats_v1", JSON.stringify(s));
+    }
+
+    function computeTitleFromStats(s) {
+      if (s.wins >= 8) return "👑 أسطورة الفويد";
+      if (s.reflexWins >= 3) return "⚡ سريع البرق";
+      if (s.drawWins >= 3) return "🎨 رسام الشلة";
+      if (s.sportWins >= 3) return "⚽ خبير الملاعب";
+      if (s.spyWins >= 3) return "🕵️ الثعلب";
+      if (s.wins >= 2) return "🔥 نجم السهرة";
+      if (s.gamesPlayed >= 3) return "🎮 لاعب نشيط";
+      return "✨ عضو جديد";
+    }
+
+    function recordGameStat(statKey, isWin = false) {
+      const s = getMyStats();
+      s.gamesPlayed += 1;
+      if (isWin) s.wins += 1;
+      if (statKey && typeof s[statKey] === "number") s[statKey] += 1;
+      saveMyStats(s);
+      const newTitle = computeTitleFromStats(s);
+      if (peer && !peer.destroyed && myId) {
+        sendToHost({ type: "UPDATE_TITLE", title: newTitle });
+      }
+    }
+
+    function openStatsModal() {
+      SFX.click();
+      const s = getMyStats();
+      const title = computeTitleFromStats(s);
+      const bestReflex = localStorage.getItem("void_reflex_best");
+      $("statsContent").innerHTML = `
+        <div style="text-align:center; padding:10px; background:var(--bg-elevated); border:1px solid var(--accent); border-radius:14px; margin-bottom:12px;">
+          <div style="font-size:0.8rem; color:var(--text-muted);">لقبك الحالي</div>
+          <div style="font-size:1.3rem; font-weight:900; color:var(--cyan); margin-top:2px;">${escapeHtml(title)}</div>
+        </div>
+        <div class="scoreboard-row"><span>🎮 إجمالي الجولات الملعوبة</span><strong>${s.gamesPlayed}</strong></div>
+        <div class="scoreboard-row"><span>🏆 إجمالي الانتصارات</span><strong style="color:var(--warning);">${s.wins}</strong></div>
+        <div class="scoreboard-row"><span>🕵️ انتصارات الجاسوس</span><strong>${s.spyWins}</strong></div>
+        <div class="scoreboard-row"><span>🎨 نقاط رسم وتخمين</span><strong>${s.drawWins}</strong></div>
+        <div class="scoreboard-row"><span>⚽ إجابات خمن اللاعب</span><strong>${s.sportWins}</strong></div>
+        <div class="scoreboard-row"><span>⚡ انتصارات تحدي البرق</span><strong>${s.reflexWins}</strong></div>
+        <div class="scoreboard-row"><span>⏱️ أسرع رد فعل مسجّل</span><strong style="color:var(--success);">${bestReflex ? bestReflex + " ms" : "لم يُسجل بعد"}</strong></div>
+      `;
+      $("statsModal").classList.remove("hidden");
+    }
+
+    function closeStatsModal() {
+      $("statsModal").classList.add("hidden");
+    }
+    $("btnOpenStats").onclick = openStatsModal;
+
+    function toggleReadyState() {
+      SFX.click();
+      sendToHost({ type: "TOGGLE_READY" });
+    }
+
+    function hostNudgePending() {
+      if (!isHost) return;
+      SFX.click();
+      let targets = [];
+      if (currentScreenId === "screenLobby") {
+        targets = activeIds().filter(id => id !== myId && !players[id]?.ready);
+      } else if (currentScreenId === "screenGameSpy" && !spyState.revealed) {
+        targets = activeIds().filter(id => id !== myId && !spyState.votes[id]);
+      } else if (currentScreenId === "screenGameWyr") {
+        if (wyrState.phase === "vote") targets = activeIds().filter(id => id !== myId && wyrVotes[id] === undefined);
+        else if (wyrState.phase === "guess") targets = activeIds().filter(id => id !== myId && wyrGuesses[id] === undefined);
+      } else if (currentScreenId === "screenGameLie") {
+        if (lieState.phase === "write") targets = activeIds().filter(id => id !== myId && !lieState.subs[id]);
+        else if (lieState.phase === "vote") targets = lieVoters().filter(id => id !== myId && lieState.votes[id] === undefined);
+      }
+      if (!targets.length) {
+        showToast("✅ الجميع تفاعل بالفعل!");
+        return;
+      }
+      targets.forEach(pid => {
+        const conn = guestConns[pid];
+        if (conn && conn.open) {
+          try { conn.send({ type: "NUDGE" }); } catch (e) {}
+        }
+      });
+      showToast(`🔔 تم إرسال تنبيه إلى ${targets.length} لاعب(ين)`);
+    }
+
+    function cancelAutoNext() {
+      clearTimeout(autoNextTimer);
+      clearInterval(autoNextCountdownInterval);
+      autoNextTimer = null;
+      autoNextCountdownInterval = null;
+      const msg = $("sportAutoNextMsg");
+      if (msg) msg.textContent = "";
+      $("btnCancelSportAuto")?.classList.add("hidden");
+    }
+
+    function scheduleAutoNext(labelElId, cancelBtnId, delaySec, callback) {
+      cancelAutoNext();
+      if (!isHost || !roomSettings.autoNext) return;
+      let left = delaySec;
+      const el = $(labelElId);
+      const cbtn = $(cancelBtnId);
+      if (cbtn) cbtn.classList.remove("hidden");
+      if (el) el.textContent = `⏭️ الانتقال التلقائي خلال ${left} ث...`;
+      autoNextCountdownInterval = setInterval(() => {
+        left--;
+        if (el && left > 0) el.textContent = `⏭️ الانتقال التلقائي خلال ${left} ث...`;
+      }, 1000);
+      autoNextTimer = setTimeout(() => {
+        cancelAutoNext();
+        callback();
+      }, delaySec * 1000);
+    }
+
     function checkPodiumWinner() {
       if (!isHost || !roomSettings.targetScore || podiumShownForScore) return;
       const reached = Object.values(players).some(p => (p.score || 0) >= roomSettings.targetScore);
@@ -2881,7 +3121,8 @@
         targetScore: Number($("setTargetScore").value) || 0,
         wordCat: $("setWordCat").value || "all",
         sportRegion: $("setSportRegion").value || "all",
-        roundSpeed: $("setRoundSpeed").value || "normal"
+        roundSpeed: $("setRoundSpeed").value || "normal",
+        autoNext: $("setAutoNext").value === "1"
       };
       podiumShownForScore = false;
       broadcast({ type: "ROOM_SETTINGS", settings: roomSettings });
@@ -2957,7 +3198,9 @@
       const ranked = ids.filter(id => typeof reflexState.results[id] === "number")
         .sort((a, b) => reflexState.results[a] - reflexState.results[b]);
       [3, 2, 1].forEach((p, i) => { if (ranked[i]) addScore(ranked[i], p); });
-      if (ranked[0] === myId) { SFX.win(); launchConfetti(50); }
+      if (ranked[0]) {
+        broadcast({ type: "REFLEX_WINNER", winnerId: ranked[0] });
+      }
       broadcast({ type: "PLAYERS_UPDATE", players });
       broadcast({ type: "REFLEX_UPDATE", reflexState });
       checkPodiumWinner();
@@ -3053,6 +3296,11 @@
       drawState.left = 0;
       broadcast({ type: "CHAT", sender: "النظام", text: `⏰ انتهت الجولة! الكلمة كانت: ${drawState.word}`, sys: true });
       broadcastDrawState();
+      if (!podiumShownForScore) {
+        scheduleAutoNext("drawInfo", null, 5, () => {
+          if (drawState.active && currentScreenId === "screenGameDraw") startDrawRound();
+        });
+      }
     }
 
     function canDraw() { return drawState.active && drawState.phase === "play" && drawState.drawerId === myId; }
@@ -3070,8 +3318,81 @@
       if (drawState.active && drawState.drawerId === pid) endDrawRound();
     }
 
+    function promoteToNewHost(attempt = 1) {
+      if (attempt > 4) {
+        showToast("❌ تعذّر نقل استضافة الغرفة");
+        resetToHome();
+        return;
+      }
+      setConnStatus("reconnecting", "نقل الاستضافة إليك...");
+      const oldPlayers = { ...players };
+      const oldHostId = Object.keys(oldPlayers).find(id => oldPlayers[id].isHost);
+      if (oldHostId) delete oldPlayers[oldHostId];
+
+      try { if (peer) peer.destroy(); } catch (e) {}
+      peer = new Peer(ROOM_PREFIX + roomCode, buildPeerConfig(false));
+
+      peer.on("open", (id) => {
+        isHost = true;
+        myId = id;
+        players = {};
+        if (oldPlayers[myId]) {
+          players[myId] = { ...oldPlayers[myId], id: myId, isHost: true, offline: false };
+        } else {
+          const prevMe = Object.values(oldPlayers).find(p => p.name === myName);
+          players[myId] = { id: myId, name: myName, isHost: true, score: prevMe?.score || 0, ready: true, title: computeTitleFromStats(getMyStats()) };
+        }
+        playerOrder = [myId];
+        guestConns = {};
+        setConnStatus("connected", "مضيف الغرفة الجديد 👑");
+        $("hostHint").textContent = "تم نقل استضافة الغرفة إليك تلقائياً بعد خروج المضيف السابق!";
+        renderPlayers();
+        showScreen("screenLobby");
+        startHeartbeat();
+        SFX.join();
+        addChatMessage("النظام", `👑 أصبحت المضيف الجديد للغرفة ${roomCode}!`, true);
+      });
+
+      peer.on("connection", (conn) => {
+        conn.on("open", () => {
+          guestConns[conn.peer] = conn;
+          conn.send({ type: "PLAYERS_UPDATE", players, playerOrder });
+          conn.send({ type: "ROOM_SETTINGS", settings: roomSettings });
+        });
+        conn.on("data", (data) => {
+          if (!guestConns[conn.peer]) guestConns[conn.peer] = conn;
+          handleHostReceive(conn.peer, data);
+        });
+        conn.on("close", () => {
+          const pid = conn.peer;
+          const p = players[pid];
+          delete guestConns[pid];
+          if (!p) return;
+          p.offline = true;
+          broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
+        });
+      });
+
+      peer.on("error", (err) => {
+        if (err && err.type === "unavailable-id") {
+          setTimeout(() => promoteToNewHost(attempt + 1), 1500);
+        } else {
+          showToast("❌ تعذّر استلام الاستضافة");
+          resetToHome();
+        }
+      });
+    }
+
     function tryRejoin(n) {
       if (isHost || wasKicked) return;
+      if (n === 2) {
+        const candidates = playerOrder.filter(id => players[id] && !players[id].isHost && !players[id].offline);
+        if (candidates.length && candidates[0] === myId) {
+          showToast("👑 انقطع المضيف، جاري نقل الاستضافة إليك...");
+          promoteToNewHost(1);
+          return;
+        }
+      }
       if (n > 5) { showToast("❌ تعذّر العودة إلى الغرفة"); resetToHome(); return; }
       const token = ++rejoinToken;
       setConnStatus("reconnecting", `إعادة الاتصال ${n}/5...`);
@@ -3091,7 +3412,7 @@
             setConnStatus("connected", "متصل (TURN)");
             showToast("✅ عدت إلى الغرفة");
             setTimeout(() => {
-              if (hostConn && hostConn.open) hostConn.send({ type: "JOIN", name: myName });
+              if (hostConn && hostConn.open) hostConn.send({ type: "JOIN", name: myName, title: computeTitleFromStats(getMyStats()) });
             }, 250);
           });
           hostConn.on("data", handleClientReceive);
@@ -3163,6 +3484,15 @@
         case "PODIUM_CLOSE":
           closePodiumModal();
           return true;
+        case "REFLEX_WINNER":
+          if (data.winnerId === myId) {
+            SFX.win();
+            launchConfetti(50);
+            recordGameStat("reflexWins", true);
+          } else {
+            recordGameStat(null, false);
+          }
+          return true;
         case "DRAW_SYNC_IMG":
           if (data.from !== myId) {
             const img = new Image();
@@ -3172,7 +3502,10 @@
           return true;
         case "DRAW_GUESSED":
           SFX.win();
-          if (data.pid === myId) launchConfetti(55);
+          if (data.pid === myId) {
+            launchConfetti(55);
+            recordGameStat("drawWins", true);
+          }
           return true;
         case "WYR_UPDATE": applyWyrState(data.state); return true;
         case "WLT_UPDATE": applyLieState(data.state); return true;
@@ -3943,6 +4276,11 @@
       sportState.left = 0;
       broadcast({ type: "CHAT", sender: "النظام", text: `🏁 انتهت الجولة! اللاعب هو: ${sportState.correctName}`, sys: true });
       broadcastSportState();
+      if (!podiumShownForScore) {
+        scheduleAutoNext("sportAutoNextMsg", "btnCancelSportAuto", 4, () => {
+          if (sportState.active && currentScreenId === "screenGameSport") startSportRound();
+        });
+      }
     }
 
     function applySportState(st) {
@@ -3957,7 +4295,9 @@
       }
       if (st.phase === "end" && prevPhase !== "end") {
         SFX.win();
-        if (sportState.guessed[myId]) launchConfetti(55);
+        const won = !!sportState.guessed[myId];
+        if (won) launchConfetti(55);
+        recordGameStat(won ? "sportWins" : null, won);
       }
       renderSportGame();
       showScreen("screenGameSport");
