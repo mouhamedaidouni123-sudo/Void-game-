@@ -980,6 +980,93 @@
       text-align: center;
       filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
     }
+    .kick-btn {
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      border-radius: 6px;
+      background: rgba(248, 113, 113, 0.16);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      line-height: 1.2;
+    }
+    .kick-btn:hover { background: rgba(248, 113, 113, 0.3); }
+
+    .lobby-settings {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .setting-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .setting-item label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .setting-item select {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .setting-item select:focus { border-color: var(--accent); }
+
+    .chat-box.sticky-guess {
+      position: sticky;
+      bottom: 8px;
+      z-index: 400;
+      background: rgba(19, 17, 26, 0.97);
+      border-color: var(--accent);
+      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.65), 0 0 18px var(--accent-glow);
+      padding: 10px 12px;
+    }
+    .chat-box.sticky-guess .chat-messages {
+      height: 74px;
+    }
+
+    .podium-grid {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0;
+      min-height: 150px;
+    }
+    .podium-col {
+      flex: 1;
+      max-width: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .podium-bar {
+      width: 100%;
+      border-radius: 12px 12px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 6px;
+      font-weight: 900;
+      border: 1px solid var(--border);
+    }
+    .podium-1 { height: 112px; background: linear-gradient(180deg, rgba(251, 191, 36, 0.32), rgba(251, 191, 36, 0.08)); border-color: var(--warning); }
+    .podium-2 { height: 84px; background: linear-gradient(180deg, rgba(203, 213, 225, 0.25), rgba(203, 213, 225, 0.06)); border-color: #cbd5e1; }
+    .podium-3 { height: 66px; background: linear-gradient(180deg, rgba(217, 119, 6, 0.25), rgba(217, 119, 6, 0.06)); border-color: #d97706; }
+
     .react-float small {
       display: block;
       font-size: 0.72rem;
@@ -1060,7 +1147,8 @@
           <div id="displayRoomCode" class="room-code-text">----</div>
         </div>
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button id="btnCopyCode" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;">📋 نسخ</button>
+          <button id="btnCopyCode" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;">📋 الكود</button>
+          <button id="btnCopyLink" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;">🔗 الرابط</button>
           <button id="btnShare" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;">📣 شارك</button>
           <button id="btnResetScores" class="btn-secondary host-only" style="padding: 8px 11px; font-size: 0.82rem;" title="تصفير نقاط الجميع">🏅 تصفير</button>
           <button id="btnReconnect" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;" title="تنشيط الاتصال">🔄 تنشيط</button>
@@ -1075,6 +1163,46 @@
 
       <h2>👥 المتواجدون في الغرفة (<span id="playerCount">1</span>)</h2>
       <div id="playersList" class="players-grid"></div>
+
+      <div id="lobbySettingsBox" class="lobby-settings host-only">
+        <div class="setting-item">
+          <label for="setTargetScore">🏆 هدف الفوز</label>
+          <select id="setTargetScore" onchange="onSettingChange()">
+            <option value="0">لعب حر (بلا حد)</option>
+            <option value="10">10 نقاط</option>
+            <option value="15">15 نقطة</option>
+            <option value="20">20 نقطة</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label for="setWordCat">🗂️ فئة الجاسوس والرسم</label>
+          <select id="setWordCat" onchange="onSettingChange()">
+            <option value="all">كل الفئات</option>
+            <option value="ألعاب">ألعاب</option>
+            <option value="أكل جزائري وعربي">أكل جزائري وعربي</option>
+            <option value="أماكن">أماكن</option>
+            <option value="أنمي وكرتون">أنمي وكرتون</option>
+            <option value="مهن ووظائف">مهن ووظائف</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label for="setSportRegion">⚽ نجوم خمن اللاعب</label>
+          <select id="setSportRegion" onchange="onSettingChange()">
+            <option value="all">الكل (عالمي وعربي)</option>
+            <option value="arab">نجوم الجزائر والعرب</option>
+            <option value="world">نجوم العالم</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label for="setRoundSpeed">⏱️ سرعة الجولة</label>
+          <select id="setRoundSpeed" onchange="onSettingChange()">
+            <option value="fast">سريع</option>
+            <option value="normal" selected>عادي</option>
+            <option value="long">طويل</option>
+          </select>
+        </div>
+      </div>
+      <div id="guestSettingsInfo" style="font-size:0.78rem; color:var(--accent-2); margin-bottom:10px;" class="hidden"></div>
 
       <h2>🎮 اختر لعبة للبدء</h2>
       <p id="hostHint" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
@@ -1262,6 +1390,7 @@
         <button class="brush-btn" data-w="4" onclick="setBrushSize(4)">• رفيع</button>
         <button class="brush-btn sel" data-w="7" onclick="setBrushSize(7)">● وسط</button>
         <button class="brush-btn" data-w="14" onclick="setBrushSize(14)">⬤ عريض</button>
+        <button id="btnDrawFill" class="brush-btn" title="تعبئة مساحة باللون">🪣 تعبئة</button>
         <button id="btnDrawUndo" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;">↩️ تراجع</button>
         <button id="btnDrawClear" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;">🗑️ مسح</button>
         <button id="btnDrawNew" class="btn-primary host-only" style="padding: 6px 12px; font-size: 0.78rem;">🔄 جولة جديدة</button>
@@ -1348,6 +1477,21 @@
           <input id="customGameUrl" type="url" placeholder="https://..." style="padding: 9px 12px; font-size: 0.85rem; direction: ltr; flex:1;" />
           <button id="btnAddCustomGame" class="btn-primary" style="padding: 9px 14px; font-size: 0.85rem; white-space: nowrap;">إضافة</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Podium / Season Winner Modal -->
+  <div id="podiumModal" class="hub-modal-backdrop hidden">
+    <div class="hub-modal" style="text-align:center;">
+      <div style="font-size:2.4rem;">🏆</div>
+      <h2 style="font-size:1.25rem; color:#fff; margin:4px 0;">منصة التتويج — انتهى الموسم!</h2>
+      <div id="podiumSubtitle" style="font-size:0.86rem; color:var(--accent-2); margin-bottom:10px;"></div>
+      <div id="podiumGrid" class="podium-grid"></div>
+      <div id="podiumRest" style="margin-bottom:14px;"></div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button id="btnPodiumNewSeason" class="btn-primary host-only" onclick="startNewSeason()">🔄 موسم جديد (تصفير النقاط)</button>
+        <button class="btn-secondary" onclick="closePodiumModal()">إغلاق</button>
       </div>
     </div>
   </div>
@@ -1558,7 +1702,10 @@
     let players = {};
     let joinTimer = null;
     let heartbeatInterval = null;
-    let useRelayFallback = true;
+    let useRelayFallback = false;
+    let localReflexGoAt = 0;
+    let roomSettings = { targetScore: 0, wordCat: "all", sportRegion: "all", roundSpeed: "normal" };
+    let podiumShownForScore = false;
 
     // Game States
     let spyState = {
@@ -1667,12 +1814,15 @@
       $(screenId).classList.remove("hidden");
       updateQuickNav(screenId);
 
+      const chatSec = $("chatSection");
       if (screenId === "screenHome") {
-        $("chatSection").classList.add("hidden");
+        chatSec.classList.add("hidden");
+        chatSec.classList.remove("sticky-guess");
         $("reactSection").classList.add("hidden");
       } else {
-        $("chatSection").classList.remove("hidden");
+        chatSec.classList.remove("hidden");
         $("reactSection").classList.remove("hidden");
+        chatSec.classList.toggle("sticky-guess", screenId === "screenGameDraw" || screenId === "screenGameSport");
       }
 
       document.querySelectorAll(".host-only").forEach(el => {
@@ -1896,7 +2046,7 @@
       setConnStatus("reconnecting", "جاري إنشاء الغرفة...");
       $("btnCreateRoom").disabled = true;
 
-      peer = new Peer(ROOM_PREFIX + code, buildPeerConfig(true));
+      peer = new Peer(ROOM_PREFIX + code, buildPeerConfig(false));
 
       peer.on("open", (id) => {
         $("btnCreateRoom").disabled = false;
@@ -1990,7 +2140,7 @@
       isHost = false;
       roomCode = code;
       wasKicked = false;
-      useRelayFallback = true;
+      useRelayFallback = false;
       rejoinToken++;
       joinAsGuest(code, false);
     };
@@ -2016,7 +2166,8 @@
       joinTimer = setTimeout(() => {
         if (!hostConn || !hostConn.open) {
           if (!forceRelay && !useRelayFallback) {
-            useRelayFallback = true;
+            useRelayFallback = false;
+      podiumShownForScore = false;
             showToast("🛡️ جاري تفعيل جسر TURN لتجاوز قيود شبكة الجوال...");
             joinAsGuest(code, true);
           } else {
@@ -2137,6 +2288,20 @@
       showToast("📋 تم نسخ كود الغرفة: " + roomCode);
     };
 
+    $("btnCopyLink").onclick = () => {
+      SFX.click();
+      const url = window.location.origin + window.location.pathname + "#" + roomCode;
+      navigator.clipboard?.writeText(url);
+      showToast("🔗 تم نسخ رابط الدعوة المباشر!");
+    };
+
+    window.addEventListener("beforeunload", (e) => {
+      if (isHost && roomCode && Object.keys(players).length > 1) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
     $("btnLeaveRoom").onclick = () => {
       SFX.click();
       resetToHome();
@@ -2190,14 +2355,24 @@
       if (handleExtraHost(senderId, data)) return;
 
       if (data.type === "JOIN") {
-        const oldKey = Object.keys(players).find(k => players[k].offline && players[k].name === data.name);
+        let cleanName = String(data.name || "لاعب").trim().slice(0, 16) || "لاعب";
+        const oldKey = Object.keys(players).find(k => players[k].offline && players[k].name === cleanName);
         let keptScore = 0;
         if (oldKey) { keptScore = players[oldKey].score || 0; delete players[oldKey]; }
+        else {
+          const existingNames = new Set(Object.values(players).filter(p => p.id !== senderId).map(p => p.name.toLowerCase()));
+          if (existingNames.has(cleanName.toLowerCase())) {
+            let suffix = 2;
+            while (existingNames.has((cleanName + " " + suffix).toLowerCase())) suffix++;
+            cleanName = cleanName.slice(0, 13) + " " + suffix;
+          }
+        }
         const isNew = !players[senderId];
-        players[senderId] = { id: senderId, name: data.name, isHost: false, score: keptScore };
+        players[senderId] = { id: senderId, name: cleanName, isHost: false, score: keptScore };
         broadcast({ type: "PLAYERS_UPDATE", players });
+        broadcast({ type: "ROOM_SETTINGS", settings: roomSettings });
         if (isNew) {
-          broadcast({ type: "CHAT", sender: "النظام", text: `انضم ${data.name} إلى الصالة!`, sys: true });
+          broadcast({ type: "CHAT", sender: "النظام", text: `انضم ${cleanName} إلى الصالة!`, sys: true });
         }
       }
       else if (data.type === "CHAT") {
@@ -2221,8 +2396,11 @@
         if (reflexState.phase === "wait") {
           reflexState.results[senderId] = "early";
         } else if (reflexState.phase === "go") {
-          const diff = Date.now() - reflexState.goTimestamp;
-          reflexState.results[senderId] = diff;
+          const fallbackDiff = Date.now() - reflexState.goTimestamp;
+          const clientMs = (typeof data.ms === "number" && data.ms >= 80 && data.ms <= 15000)
+            ? Math.round(data.ms)
+            : Math.max(80, fallbackDiff);
+          reflexState.results[senderId] = clientMs;
         }
         awardReflex(false);
         broadcast({ type: "REFLEX_UPDATE", reflexState });
@@ -2265,6 +2443,7 @@
       else if (data.type === "REFLEX_UPDATE") {
         reflexState = data.reflexState;
         if (reflexState.phase === "go" && lastReflexPhase !== "go") {
+          localReflexGoAt = performance.now();
           SFX.go();
           try { navigator.vibrate && navigator.vibrate(45); } catch (e) {}
         }
@@ -2297,6 +2476,7 @@
             ${p.isHost ? '<span class="tag">HOST</span>' : ''}
             ${p.offline ? '<span class="tag">غير متصل</span>' : ''}
             <span class="pscore">${p.score || 0}</span>
+            ${(isHost && p.id !== myId) ? `<button type="button" class="kick-btn" title="طرد اللاعب" onclick="event.stopPropagation(); confirmKick('${escapeHtml(p.id)}')">✕</button>` : ''}
           </div>
         </div>
       `;
@@ -2374,9 +2554,11 @@
       }
 
       if (gameKey === "spy") {
-        const pack = SPY_WORDS[Math.floor(Math.random() * SPY_WORDS.length)];
+        const pool = getFilteredWordPacks();
+        const pack = pool[Math.floor(Math.random() * pool.length)];
         const word = pack.words[Math.floor(Math.random() * pack.words.length)];
         const spyId = playerIds[Math.floor(Math.random() * playerIds.length)];
+        const spyDur = roomSettings.roundSpeed === "fast" ? 120000 : (roomSettings.roundSpeed === "long" ? 240000 : 180000);
 
         spyState = {
           active: true,
@@ -2385,7 +2567,7 @@
           spyId: spyId,
           votes: {},
           revealed: false,
-          endsAt: Date.now() + 180000
+          endsAt: Date.now() + spyDur
         };
         broadcast({ type: "SPY_UPDATE", spyState });
       }
@@ -2490,6 +2672,9 @@
         const m = Math.floor(sec / 60);
         const s = String(sec % 60).padStart(2, "0");
         badge.textContent = `⏱ ${m}:${s}`;
+        if (sec === 0 && isHost) {
+          hostForceRevealSpy();
+        }
       } else {
         badge.textContent = "";
       }
@@ -2536,7 +2721,10 @@
     function handleReflexTap() {
       if (reflexState.phase === "idle") return;
       if (reflexState.results[myId] !== undefined) return;
-      sendToHost({ type: "REFLEX_TAP" });
+      const ms = reflexState.phase === "go" && localReflexGoAt
+        ? Math.max(80, Math.round(performance.now() - localReflexGoAt))
+        : undefined;
+      sendToHost({ type: "REFLEX_TAP", ms });
     }
 
     function renderReflexGame() {
@@ -2591,7 +2779,7 @@
     const DRAW_MS = 75000;
     let drawState = { active: false, drawerId: "", word: "", hint: "", cat: "", phase: "idle", endsAt: 0, guessed: {}, order: 0, left: 0 };
     let drawTimer = null;
-    let drawing = false, lastPt = null;
+    let drawing = false, lastPt = null, fillMode = false;
     let strokeColor = "#111111", strokeWidth = 7;
     let drawSnapshots = [];
     let rejoinToken = 0, wasKicked = false;
@@ -2666,7 +2854,84 @@
     }
 
     function activeIds() { return Object.keys(players).filter(id => !players[id].offline); }
-    function addScore(id, n) { if (players[id]) players[id].score = (players[id].score || 0) + n; }
+    function addScore(id, n) {
+      if (players[id]) players[id].score = (players[id].score || 0) + n;
+    }
+
+    function checkPodiumWinner() {
+      if (!isHost || !roomSettings.targetScore || podiumShownForScore) return;
+      const reached = Object.values(players).some(p => (p.score || 0) >= roomSettings.targetScore);
+      if (reached) {
+        podiumShownForScore = true;
+        setTimeout(() => {
+          broadcast({ type: "PODIUM_SHOW", players, targetScore: roomSettings.targetScore });
+        }, 900);
+      }
+    }
+
+    function getFilteredWordPacks() {
+      if (!roomSettings.wordCat || roomSettings.wordCat === "all") return SPY_WORDS;
+      const f = SPY_WORDS.filter(p => p.cat === roomSettings.wordCat);
+      return f.length ? f : SPY_WORDS;
+    }
+
+    function onSettingChange() {
+      if (!isHost) return;
+      roomSettings = {
+        targetScore: Number($("setTargetScore").value) || 0,
+        wordCat: $("setWordCat").value || "all",
+        sportRegion: $("setSportRegion").value || "all",
+        roundSpeed: $("setRoundSpeed").value || "normal"
+      };
+      podiumShownForScore = false;
+      broadcast({ type: "ROOM_SETTINGS", settings: roomSettings });
+      showToast("⚙️ تم تحديث إعدادات الغرفة");
+    }
+
+    function renderGuestSettingsInfo() {
+      const box = $("guestSettingsInfo");
+      if (!box) return;
+      if (isHost) { box.classList.add("hidden"); return; }
+      const targetTxt = roomSettings.targetScore ? `🏆 الهدف: ${roomSettings.targetScore} نقطة` : "🏆 لعب حر";
+      const catTxt = roomSettings.wordCat === "all" ? "كل الفئات" : roomSettings.wordCat;
+      const spdTxt = roomSettings.roundSpeed === "fast" ? "سريع" : (roomSettings.roundSpeed === "long" ? "طويل" : "عادي");
+      box.textContent = `⚙️ إعدادات المضيف: ${targetTxt} · الفئة: ${catTxt} · السرعة: ${spdTxt}`;
+      box.classList.remove("hidden");
+    }
+
+    function showPodiumModal(playerMap, target) {
+      const sorted = Object.values(playerMap || players).sort((a, b) => (b.score || 0) - (a.score || 0));
+      const p1 = sorted[0], p2 = sorted[1], p3 = sorted[2];
+      $("podiumSubtitle").textContent = target ? `الهدف: ${target} نقطة` : "الترتيب النهائي";
+      const col = (p, cls, medal) => p ? `
+        <div class="podium-col">
+          <div style="font-weight:800; font-size:0.86rem; color:#fff;">${escapeHtml(p.name)}</div>
+          <div class="podium-bar ${cls}">
+            <span style="font-size:1.3rem;">${medal}</span>
+            <span style="font-size:0.9rem; color:var(--warning);">${p.score || 0}</span>
+          </div>
+        </div>` : "";
+      $("podiumGrid").innerHTML = col(p2, "podium-2", "🥈") + col(p1, "podium-1", "🥇") + col(p3, "podium-3", "🥉");
+      $("podiumRest").innerHTML = sorted.slice(3).map((p, i) =>
+        `<div class="scoreboard-row"><span>#${i + 4} ${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`
+      ).join("");
+      $("podiumModal").classList.remove("hidden");
+      SFX.win();
+      launchConfetti(90);
+    }
+
+    function closePodiumModal() {
+      $("podiumModal").classList.add("hidden");
+    }
+
+    function startNewSeason() {
+      if (!isHost) return;
+      Object.values(players).forEach(p => { p.score = 0; });
+      podiumShownForScore = false;
+      broadcast({ type: "PLAYERS_UPDATE", players });
+      broadcast({ type: "PODIUM_CLOSE" });
+      broadcast({ type: "CHAT", sender: "النظام", text: "🔄 بدأ موسم جديد وتم تصفير النقاط!", sys: true });
+    }
 
     function awardSpy() {
       if (!spyState.revealed || spyState.awarded) return;
@@ -2680,6 +2945,7 @@
         if (!caught && id === spyState.spyId) addScore(id, 3);
       });
       broadcast({ type: "PLAYERS_UPDATE", players });
+      checkPodiumWinner();
     }
 
     function awardReflex(force) {
@@ -2694,21 +2960,48 @@
       if (ranked[0] === myId) { SFX.win(); launchConfetti(50); }
       broadcast({ type: "PLAYERS_UPDATE", players });
       broadcast({ type: "REFLEX_UPDATE", reflexState });
+      checkPodiumWinner();
     }
 
+    let drawHintTimer = null;
+    function getDrawDuration() {
+      return roomSettings.roundSpeed === "fast" ? 45000 : (roomSettings.roundSpeed === "long" ? 100000 : DRAW_MS);
+    }
     function startDrawRound() {
       if (!isHost) return;
       const ids = activeIds();
       if (ids.length < 2) { showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!"); return; }
       clearTimeout(drawTimer);
+      clearTimeout(drawHintTimer);
       const drawerId = ids[Math.floor(Math.random() * ids.length)];
-      const pack = SPY_WORDS[Math.floor(Math.random() * SPY_WORDS.length)];
+      const pool = getFilteredWordPacks();
+      const pack = pool[Math.floor(Math.random() * pool.length)];
       const word = pack.words[Math.floor(Math.random() * pack.words.length)];
+      const dur = getDrawDuration();
       drawState = { active: true, drawerId, word, hint: hintFor(word), cat: pack.cat, phase: "play",
-        endsAt: Date.now() + DRAW_MS, guessed: {}, order: 0, left: DRAW_MS };
+        endsAt: Date.now() + dur, guessed: {}, order: 0, left: dur };
       broadcastDrawState();
       broadcast({ type: "DRAW_CLEAR" });
-      drawTimer = setTimeout(endDrawRound, DRAW_MS);
+      drawTimer = setTimeout(endDrawRound, dur);
+      if (dur > 28000) {
+        drawHintTimer = setTimeout(revealOneDrawHintChar, dur - 25000);
+      }
+    }
+
+    function revealOneDrawHintChar() {
+      if (!isHost || !drawState.active || drawState.phase !== "play") return;
+      const chars = drawState.word.split("");
+      const hintArr = (drawState.hint || hintFor(drawState.word)).split("");
+      const hiddenIdxs = [];
+      for (let i = 0; i < chars.length; i++) {
+        if (chars[i] !== " " && hintArr[i] === "_") hiddenIdxs.push(i);
+      }
+      if (!hiddenIdxs.length) return;
+      const pick = hiddenIdxs[Math.floor(Math.random() * hiddenIdxs.length)];
+      hintArr[pick] = chars[pick];
+      drawState.hint = hintArr.join("");
+      broadcastDrawState();
+      broadcast({ type: "CHAT", sender: "النظام", text: "💡 تم كشف حرف من الكلمة السرية!", sys: true });
     }
 
     function hintFor(word) { return word.replace(/[^ ]/g, "_"); }
@@ -2719,7 +3012,7 @@
       const build = (pid) => ({
         ...drawState,
         word: (pid === drawState.drawerId || drawState.phase === "end") ? drawState.word : "",
-        hint: hintFor(drawState.word),
+        hint: drawState.hint || hintFor(drawState.word),
         left
       });
       Object.entries(guestConns).forEach(([pid, conn]) => {
@@ -2748,6 +3041,7 @@
       broadcast({ type: "DRAW_GUESSED", pid });
       broadcast({ type: "PLAYERS_UPDATE", players });
       broadcastDrawState();
+      checkPodiumWinner();
       const guessers = activeIds().filter(id => id !== drawState.drawerId);
       if (guessers.length && guessers.every(id => drawState.guessed[id])) endDrawRound();
     }
@@ -2833,6 +3127,15 @@
         if (drawState.phase === "play" && senderId === drawState.drawerId) broadcast({ type: "DRAW_CLEAR", from: senderId });
         return true;
       }
+      if (data.type === "DRAW_FILL") {
+        if (drawState.phase === "play" && senderId === drawState.drawerId) {
+          const x = Math.max(0, Math.min(1, Number(data.x) || 0));
+          const y = Math.max(0, Math.min(1, Number(data.y) || 0));
+          const c = /^#[0-9a-fA-F]{6}$/.test(data.c) ? data.c : "#111111";
+          broadcast({ type: "DRAW_FILL", x, y, c, from: senderId });
+        }
+        return true;
+      }
       if (data.type === "DRAW_SYNC_IMG") {
         if (drawState.phase === "play" && senderId === drawState.drawerId && typeof data.img === "string" && data.img.length < 300000) {
           broadcast({ type: "DRAW_SYNC_IMG", img: data.img, from: senderId });
@@ -2849,6 +3152,17 @@
         case "DRAW_UPDATE": applyDrawState(data.state); return true;
         case "DRAW_STROKE": if (data.from !== myId) drawSeg(data.seg); return true;
         case "DRAW_CLEAR": resetDrawCanvas(); drawSnapshots = []; return true;
+        case "DRAW_FILL": if (data.from !== myId) floodFillNormalized(data.x, data.y, data.c); return true;
+        case "ROOM_SETTINGS":
+          roomSettings = data.settings || roomSettings;
+          renderGuestSettingsInfo();
+          return true;
+        case "PODIUM_SHOW":
+          showPodiumModal(data.players, data.targetScore);
+          return true;
+        case "PODIUM_CLOSE":
+          closePodiumModal();
+          return true;
         case "DRAW_SYNC_IMG":
           if (data.from !== myId) {
             const img = new Image();
@@ -2895,9 +3209,10 @@
       } else {
         info.textContent = "في انتظار المضيف لبدء الجولة";
       }
-      document.querySelectorAll(".draw-color, .brush-btn, #btnDrawClear, #btnDrawUndo").forEach(el => {
+      document.querySelectorAll(".draw-color, .brush-btn, #btnDrawClear, #btnDrawUndo, #btnDrawFill").forEach(el => {
         el.style.display = canDraw() ? "" : "none";
       });
+      $("btnDrawFill")?.classList.toggle("sel", fillMode);
       document.querySelectorAll(".draw-color").forEach(el => el.classList.toggle("sel", el.dataset.c === strokeColor));
       const sorted = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
       $("drawScores").innerHTML = sorted.map(p => `<div class="scoreboard-row"><span>${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`).join("");
@@ -2955,11 +3270,61 @@
       const r = drawCanvas.getBoundingClientRect();
       return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
     }
+    function hexToRgb(hex) {
+      const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+      return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [17, 17, 17];
+    }
+
+    function floodFillNormalized(nx, ny, hexColor) {
+      const W = drawCanvas.width, H = drawCanvas.height;
+      const sx = Math.max(0, Math.min(W - 1, Math.floor(nx * W)));
+      const sy = Math.max(0, Math.min(H - 1, Math.floor(ny * H)));
+      const imgData = dctx.getImageData(0, 0, W, H);
+      const data = imgData.data;
+      const startPos = (sy * W + sx) * 4;
+      const sr = data[startPos], sg = data[startPos + 1], sb = data[startPos + 2];
+      const [fr, fg, fb] = hexToRgb(hexColor);
+      if (Math.abs(sr - fr) < 8 && Math.abs(sg - fg) < 8 && Math.abs(sb - fb) < 8) return;
+      const tol = 32;
+      const visited = new Uint8Array(W * H);
+      const stack = [sx, sy];
+      while (stack.length) {
+        const y = stack.pop();
+        const x = stack.pop();
+        if (x < 0 || x >= W || y < 0 || y >= H) continue;
+        const idx = y * W + x;
+        if (visited[idx]) continue;
+        const p = idx * 4;
+        if (Math.abs(data[p] - sr) > tol || Math.abs(data[p + 1] - sg) > tol || Math.abs(data[p + 2] - sb) > tol) continue;
+        visited[idx] = 1;
+        data[p] = fr; data[p + 1] = fg; data[p + 2] = fb; data[p + 3] = 255;
+        stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+      }
+      dctx.putImageData(imgData, 0, 0);
+    }
+
+    $("btnDrawFill").onclick = () => {
+      if (!canDraw()) return;
+      SFX.click();
+      fillMode = !fillMode;
+      $("btnDrawFill").classList.toggle("sel", fillMode);
+    };
+
     drawCanvas.addEventListener("pointerdown", (e) => {
       if (!canDraw()) return;
+      const pt = normPt(e);
+      if (fillMode) {
+        saveDrawSnapshot();
+        floodFillNormalized(pt.x, pt.y, strokeColor);
+        sendToHost({ type: "DRAW_FILL", x: pt.x, y: pt.y, c: strokeColor });
+        fillMode = false;
+        $("btnDrawFill").classList.remove("sel");
+        e.preventDefault();
+        return;
+      }
       saveDrawSnapshot();
       drawing = true;
-      lastPt = normPt(e);
+      lastPt = pt;
       e.preventDefault();
     });
     drawCanvas.addEventListener("pointermove", (e) => {
@@ -3026,13 +3391,10 @@
       }
     };
 
-    $("playersList").onclick = (e) => {
-      const chip = e.target.closest(".player-chip");
-      if (!chip || !isHost) return;
-      const pid = chip.dataset.pid;
-      if (!pid || pid === myId) return;
+    function confirmKick(pid) {
+      if (!isHost || !pid || pid === myId) return;
       if (confirm(`طرد ${players[pid]?.name || "هذا اللاعب"} من الغرفة؟`)) kickPlayer(pid);
-    };
+    }
 
     // =====================================================
     // ===== أيهما تفضّل؟ =====
@@ -3077,6 +3439,7 @@
         awarded: false, counts: null, names: null, guessList: null };
       broadcastWyrState();
       broadcast({ type: "PLAYERS_UPDATE", players });
+      checkPodiumWinner();
     }
 
     function handleWyrHost(senderId, data) {
@@ -3288,6 +3651,7 @@
           else addScore(cur, 1);
         });
         broadcast({ type: "PLAYERS_UPDATE", players });
+        checkPodiumWinner();
       }
       lieState.phase = "reveal";
       broadcastLieState();
@@ -3475,11 +3839,16 @@
         return;
       }
       clearTimeout(sportTimer);
-      if (sportUsedIndices.length >= FOOTBALL_PLAYERS.length) sportUsedIndices = [];
-      let idx;
-      do {
-        idx = Math.floor(Math.random() * FOOTBALL_PLAYERS.length);
-      } while (sportUsedIndices.includes(idx));
+      const arabCountries = ["الجزائر", "مصر", "المغرب"];
+      const matchingIndices = FOOTBALL_PLAYERS.map((p, i) => {
+        if (roomSettings.sportRegion === "arab") return arabCountries.some(c => p.nat.includes(c)) ? i : -1;
+        if (roomSettings.sportRegion === "world") return !arabCountries.some(c => p.nat.includes(c)) ? i : -1;
+        return i;
+      }).filter(i => i !== -1);
+      const poolIndices = matchingIndices.length ? matchingIndices : FOOTBALL_PLAYERS.map((_, i) => i);
+      let avail = poolIndices.filter(i => !sportUsedIndices.includes(i));
+      if (!avail.length) { sportUsedIndices = []; avail = poolIndices; }
+      const idx = avail[Math.floor(Math.random() * avail.length)];
       sportUsedIndices.push(idx);
 
       const target = FOOTBALL_PLAYERS[idx];
@@ -3496,12 +3865,12 @@
         correctName: target.name,
         guessed: {},
         order: 0,
-        endsAt: Date.now() + SPORT_ROUND_MS,
-        left: SPORT_ROUND_MS
+        endsAt: Date.now() + (roomSettings.roundSpeed === "fast" ? 18000 : (roomSettings.roundSpeed === "long" ? 35000 : SPORT_ROUND_MS)),
+        left: roomSettings.roundSpeed === "fast" ? 18000 : (roomSettings.roundSpeed === "long" ? 35000 : SPORT_ROUND_MS)
       };
 
       broadcastSportState();
-      sportTimer = setTimeout(endSportRound, SPORT_ROUND_MS);
+      sportTimer = setTimeout(endSportRound, sportState.left);
 
       if (!sportState.imgUrl) {
         const fetchedUrl = await fetchWikiPlayerImage(target.wiki);
@@ -3555,6 +3924,7 @@
       broadcast({ type: "PLAYERS_UPDATE", players });
       broadcastSportState();
       checkAllSportDone();
+      checkPodiumWinner();
     }
 
     function checkAllSportDone() {
