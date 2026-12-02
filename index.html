@@ -46,7 +46,6 @@
         radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.04), transparent 60%);
     }
 
-    /* Animated subtle grid background */
     body::before {
       content: "";
       position: fixed;
@@ -69,7 +68,6 @@
       gap: 12px;
     }
 
-    /* Confetti / Visual FX Layer */
     #fxCanvas {
       position: fixed;
       inset: 0;
@@ -101,7 +99,6 @@
       animation: shakeAnim 0.36s ease;
     }
 
-    /* Header */
     header {
       display: flex;
       justify-content: space-between;
@@ -197,7 +194,6 @@
       box-shadow: 0 0 8px var(--warning);
     }
 
-    /* Quick Game Switcher Bar */
     .quick-nav {
       display: flex;
       align-items: center;
@@ -247,7 +243,6 @@
       margin: 0 2px;
     }
 
-    /* Void Universe Hub Modal */
     .hub-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -360,7 +355,6 @@
       border: 1px solid rgba(248, 113, 113, 0.35);
     }
 
-    /* Cards & Controls */
     .card {
       background: var(--bg-card);
       backdrop-filter: blur(10px);
@@ -469,7 +463,6 @@
     .btn-full { width: 100%; }
     .hidden { display: none !important; }
 
-    /* Room Code Banner */
     .room-banner {
       display: flex;
       justify-content: space-between;
@@ -492,7 +485,21 @@
       text-shadow: 0 0 12px var(--accent-glow);
     }
 
-    /* Players List with Avatars & Ranks */
+    .net-tip-bar {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .players-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
@@ -549,7 +556,6 @@
       font-size: 0.82rem;
     }
 
-    /* Game Selector Cards */
     .games-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -608,7 +614,6 @@
       line-height: 1.42;
     }
 
-    /* Game Areas */
     .game-topbar {
       display: flex;
       justify-content: space-between;
@@ -618,7 +623,6 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* Spy Game Styles */
     .role-box {
       background: radial-gradient(circle at top, rgba(155, 107, 255, 0.16), var(--bg-elevated));
       border: 1.5px dashed var(--accent);
@@ -676,7 +680,6 @@
       box-shadow: 0 0 14px var(--accent-glow);
     }
 
-    /* Reflex Arena Styles */
     .reflex-pad {
       height: 235px;
       border-radius: 18px;
@@ -728,7 +731,6 @@
       font-size: 0.9rem;
     }
 
-    /* Draw & Guess Tools */
     .draw-wrap {
       position: relative;
       border-radius: 15px;
@@ -778,7 +780,6 @@
       background: var(--accent-glow);
     }
 
-    /* WYR & Lie Enhancements */
     .wyr-opt {
       flex: 1;
       min-height: 96px;
@@ -843,7 +844,6 @@
       color: #fff;
     }
 
-    /* Quick Chat & Reactions */
     .chat-box {
       display: flex;
       flex-direction: column;
@@ -1012,6 +1012,11 @@
           <button id="btnReconnect" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;" title="تنشيط الاتصال">🔄 تنشيط</button>
           <button id="btnLeaveRoom" class="btn-danger" style="padding: 8px 11px; font-size: 0.82rem;">خروج</button>
         </div>
+      </div>
+
+      <div class="net-tip-bar">
+        <span id="iceModeBadge">🛡️ خوادم TURN/STUN مفعّلة لعبور شبكات الجوال 4G/5G</span>
+        <span style="color:var(--text-muted);">نصيحة: صاحب الكمبيوتر ينشئ الغرفة لأفضل استقرار</span>
       </div>
 
       <h2>👥 المتواجدون في الغرفة (<span id="playerCount">1</span>)</h2>
@@ -1254,7 +1259,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ====== WEB AUDIO API SOUND ENGINE (Zero External Files) ======
+    // ====== WEB AUDIO API SOUND ENGINE ======
     let soundEnabled = localStorage.getItem("void_sound_enabled") !== "0";
     let audioCtx = null;
 
@@ -1395,44 +1400,78 @@
       el.classList.add("shake");
     }
 
-    // ====== STATE & NETWORKING (PeerJS Cloud with STUN/TURN) ======
+    // ====== UPGRADED MULTI-PROVIDER TURN/STUN CONFIG FOR 4G/5G NAT TRAVERSAL ======
     const ROOM_PREFIX = "VOID-PARTY-";
-    const peerConfig = {
-      debug: 1,
-      config: {
-        iceServers: [
-          { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:stun1.l.google.com:19302" },
-          { urls: "stun:stun2.l.google.com:19302" },
-          {
-            urls: "turn:openrelay.metered.ca:80",
-            username: "openrelayproject",
-            credential: "openrelayproject"
-          },
-          {
-            urls: "turn:openrelay.metered.ca:443",
-            username: "openrelayproject",
-            credential: "openrelayproject"
-          },
-          {
-            urls: "turn:openrelay.metered.ca:443?transport=tcp",
-            username: "openrelayproject",
-            credential: "openrelayproject"
-          },
-          {
-            urls: "turn:a.relay.metered.ca:80",
-            username: "e8dd65b92f6dde43bc5b031d",
-            credential: "2872578283910426"
-          },
-          {
-            urls: "turn:a.relay.metered.ca:443?transport=tcp",
-            username: "e8dd65b92f6dde43bc5b031d",
-            credential: "2872578283910426"
-          }
-        ],
-        iceTransportPolicy: "all"
+
+    const ICE_SERVERS_POOL = [
+      // Google & Cloudflare STUN
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun2.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" },
+      // Metered Global Relay Cluster 1 (UDP + TCP + TLS 443)
+      {
+        urls: "turn:a.relay.metered.ca:80",
+        username: "e8dd65b92f6dde43bc5b031d",
+        credential: "2872578283910426"
+      },
+      {
+        urls: "turn:a.relay.metered.ca:80?transport=tcp",
+        username: "e8dd65b92f6dde43bc5b031d",
+        credential: "2872578283910426"
+      },
+      {
+        urls: "turn:a.relay.metered.ca:443",
+        username: "e8dd65b92f6dde43bc5b031d",
+        credential: "2872578283910426"
+      },
+      {
+        urls: "turns:a.relay.metered.ca:443?transport=tcp",
+        username: "e8dd65b92f6dde43bc5b031d",
+        credential: "2872578283910426"
+      },
+      // Metered OpenRelay Cluster 2 (UDP + TCP + TLS 443)
+      {
+        urls: "turn:openrelay.metered.ca:80",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+      },
+      {
+        urls: "turn:openrelay.metered.ca:80?transport=tcp",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+      },
+      {
+        urls: "turn:openrelay.metered.ca:443",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+      },
+      {
+        urls: "turns:openrelay.metered.ca:443?transport=tcp",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+      },
+      // ExpressTurn / Numb Viagenie Fallback TURN
+      {
+        urls: "turn:numb.viagenie.ca",
+        username: "webrtc@live.com",
+        credential: "muazkh"
       }
-    };
+    ];
+
+    function buildPeerConfig(forceRelay = false) {
+      return {
+        debug: 1,
+        pingInterval: 5000,
+        config: {
+          iceServers: ICE_SERVERS_POOL,
+          iceCandidatePoolSize: 10,
+          bundlePolicy: "max-bundle",
+          rtcpMuxPolicy: "require",
+          iceTransportPolicy: forceRelay ? "relay" : "all"
+        }
+      };
+    }
 
     let peer = null;
     let isHost = false;
@@ -1444,6 +1483,7 @@
     let players = {};
     let joinTimer = null;
     let heartbeatInterval = null;
+    let useRelayFallback = false;
 
     // Game States
     let spyState = {
@@ -1491,7 +1531,7 @@
       const t = $("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3200);
+      setTimeout(() => t.classList.remove("show"), 3400);
     }
 
     function setConnStatus(state, text) {
@@ -1780,7 +1820,7 @@
       setConnStatus("reconnecting", "جاري إنشاء الغرفة...");
       $("btnCreateRoom").disabled = true;
 
-      peer = new Peer(ROOM_PREFIX + code, peerConfig);
+      peer = new Peer(ROOM_PREFIX + code, buildPeerConfig(false));
 
       peer.on("open", (id) => {
         $("btnCreateRoom").disabled = false;
@@ -1796,7 +1836,7 @@
         showScreen("screenLobby");
         startHeartbeat();
         SFX.join();
-        addChatMessage("النظام", `تم إنشاء الغرفة ${code} بنجاح!`, true);
+        addChatMessage("النظام", `تم إنشاء الغرفة ${code} بنجاح! (خوادم TURN مفعّلة)`, true);
       });
 
       peer.on("disconnected", () => {
@@ -1874,14 +1914,15 @@
       isHost = false;
       roomCode = code;
       wasKicked = false;
+      useRelayFallback = false;
       rejoinToken++;
-      joinAsGuest(code);
+      joinAsGuest(code, false);
     };
 
-    function joinAsGuest(code) {
+    function joinAsGuest(code, forceRelay = false) {
       if (peer) { try { peer.destroy(); } catch (e) {} }
       clearTimeout(joinTimer);
-      setConnStatus("reconnecting", "جاري الانضمام...");
+      setConnStatus("reconnecting", forceRelay ? "اتصال عبر جسر TURN..." : "جاري الانضمام...");
       $("btnJoinRoom").disabled = true;
 
       const failJoin = (msg) => {
@@ -1894,13 +1935,20 @@
         peer = null;
       };
 
-      peer = new Peer(peerConfig);
+      peer = new Peer(buildPeerConfig(forceRelay));
 
+      // Auto-escalate to strict TURN relay if direct/standard ICE takes > 7.5s
       joinTimer = setTimeout(() => {
         if (!hostConn || !hostConn.open) {
-          failJoin("⏳ انتهت مهلة الانضمام. تأكد أن المضيف ما زال داخل الغرفة وأن الكود صحيح.");
+          if (!forceRelay && !useRelayFallback) {
+            useRelayFallback = true;
+            showToast("🛡️ جاري تفعيل جسر TURN لتجاوز قيود شبكة الجوال...");
+            joinAsGuest(code, true);
+          } else {
+            failJoin("⏳ تعذّر الوصول للغرفة. تأكد أن المضيف داخل الصفحة وأن الكود صحيح.");
+          }
         }
-      }, 15000);
+      }, forceRelay ? 12000 : 7500);
 
       peer.on("open", (id) => {
         myId = id;
@@ -1916,8 +1964,13 @@
 
       peer.on("error", (err) => {
         const t = err && err.type;
+        if (!forceRelay && !useRelayFallback && t !== "peer-unavailable") {
+          useRelayFallback = true;
+          joinAsGuest(code, true);
+          return;
+        }
         let msg;
-        if (t === "peer-unavailable") msg = "❌ الغرفة غير موجودة أو المضيف غير متصل. تأكد من الكود.";
+        if (t === "peer-unavailable") msg = "❌ الغرفة غير موجودة أو المضيف أغلق الصفحة. تأكد من الكود.";
         else if (["network", "server-error", "socket-error", "socket-closed"].includes(t)) msg = "❌ تعذر الوصول لخادم الاتصال. تحقق من الإنترنت.";
         else if (t === "browser-incompatible") msg = "❌ متصفحك لا يدعم الاتصال. جرّب Chrome.";
         else msg = "❌ خطأ في الاتصال: " + (t || "غير معروف");
@@ -1931,7 +1984,7 @@
       if (hostConn && !hostConn.closed) {
         try { hostConn.close(); } catch (e) {}
       }
-      setConnStatus("reconnecting", "جاري الدخول...");
+      setConnStatus("reconnecting", useRelayFallback ? "ربط عبر TURN..." : "جاري الدخول...");
 
       hostConn = peer.connect(ROOM_PREFIX + cleanCode, {
         reliable: true,
@@ -1941,9 +1994,12 @@
       hostConn.on("open", () => {
         clearTimeout(joinTimer);
         $("btnJoinRoom").disabled = false;
-        setConnStatus("connected", "متصل بالغرفة");
+        setConnStatus("connected", useRelayFallback ? "متصل (TURN)" : "متصل بالغرفة");
         $("displayRoomCode").textContent = cleanCode;
         $("hostHint").textContent = "في انتظار منشئ الغرفة (Host) لاختيار اللعبة...";
+        if (useRelayFallback) {
+          $("iceModeBadge").textContent = "🛡️ متصل بنجاح عبر جسر TURN المشفّر";
+        }
         window.history.replaceState(null, "", "#" + cleanCode);
         showScreen("screenLobby");
         startHeartbeat();
@@ -2023,6 +2079,7 @@
       players = {};
       isHost = false;
       roomCode = "";
+      useRelayFallback = false;
       $("btnCreateRoom").disabled = false;
       $("btnJoinRoom").disabled = false;
       window.history.replaceState(null, "", window.location.pathname);
@@ -2577,7 +2634,7 @@
       setTimeout(() => {
         if (token !== rejoinToken || wasKicked) return;
         try { if (peer) peer.destroy(); } catch (e) {}
-        peer = new Peer(peerConfig);
+        peer = new Peer(buildPeerConfig(true));
         let opened = false;
         peer.on("open", (id) => {
           if (token !== rejoinToken) return;
@@ -2586,7 +2643,7 @@
           hostConn = peer.connect(ROOM_PREFIX + roomCode, { reliable: true, serialization: "json" });
           hostConn.on("open", () => {
             if (token !== rejoinToken) return;
-            setConnStatus("connected", "متصل بالغرفة");
+            setConnStatus("connected", "متصل (TURN)");
             showToast("✅ عدت إلى الغرفة");
             setTimeout(() => {
               if (hostConn && hostConn.open) hostConn.send({ type: "JOIN", name: myName });
