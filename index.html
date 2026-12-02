@@ -8,17 +8,20 @@
   <style>
     :root {
       --bg-main: #0a090d;
-      --bg-card: #13111a;
+      --bg-card: rgba(19, 17, 26, 0.92);
       --bg-elevated: #1b1826;
+      --bg-elevated-2: #242033;
       --accent: #9b6bff;
+      --accent-2: #c084fc;
       --accent-hover: #834ef7;
-      --accent-glow: rgba(155, 107, 255, 0.28);
+      --accent-glow: rgba(155, 107, 255, 0.32);
       --text-main: #f3f1f8;
       --text-muted: #9892ab;
-      --border: rgba(155, 107, 255, 0.22);
+      --border: rgba(155, 107, 255, 0.24);
       --success: #34d399;
       --danger: #f87171;
       --warning: #fbbf24;
+      --cyan: #38bdf8;
     }
 
     * {
@@ -36,19 +39,66 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      overflow-x: hidden;
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(155, 107, 255, 0.12), transparent 40%),
-        radial-gradient(circle at 85% 85%, rgba(109, 40, 217, 0.1), transparent 45%);
+        radial-gradient(circle at 12% 10%, rgba(155, 107, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(109, 40, 217, 0.14), transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.04), transparent 60%);
+    }
+
+    /* Animated subtle grid background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(155, 107, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(155, 107, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: -1;
     }
 
     .container {
       width: 100%;
-      max-width: 720px;
-      padding: 16px;
+      max-width: 740px;
+      padding: 14px;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
+    }
+
+    /* Confetti / Visual FX Layer */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 950;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px var(--accent-glow); }
+      50% { box-shadow: 0 0 26px rgba(155, 107, 255, 0.55); }
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shakeAnim 0.36s ease;
     }
 
     /* Header */
@@ -56,11 +106,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 11px 14px;
       background: var(--bg-card);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
 
     .brand {
@@ -70,30 +123,54 @@
     }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
       background: linear-gradient(135deg, var(--accent), #5b21b6);
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 18px;
-      box-shadow: 0 0 16px var(--accent-glow);
+      font-size: 19px;
+      color: #fff;
+      animation: pulseGlow 3s infinite ease-in-out;
     }
 
     .brand-title h1 {
-      font-size: 1.1rem;
-      letter-spacing: 0.5px;
+      font-size: 1.08rem;
+      letter-spacing: 0.6px;
+      background: linear-gradient(90deg, #fff, #d8b4fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .brand-title span {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
     }
 
-    .status-pill {
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-pill-btn {
+      padding: 6px 10px;
       font-size: 0.78rem;
-      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .icon-pill-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated-2);
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      padding: 5px 10px;
       border-radius: 999px;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
@@ -127,21 +204,20 @@
       gap: 6px;
       padding: 8px 10px;
       background: var(--bg-card);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 15px;
       overflow-x: auto;
       scrollbar-width: none;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
 
-    .quick-nav::-webkit-scrollbar {
-      display: none;
-    }
+    .quick-nav::-webkit-scrollbar { display: none; }
 
     .qnav-btn {
       flex: 0 0 auto;
       padding: 7px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       color: var(--text-muted);
@@ -157,10 +233,10 @@
     }
 
     .qnav-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      border-color: var(--accent-2);
       color: #fff;
-      box-shadow: 0 2px 12px var(--accent-glow);
+      box-shadow: 0 3px 14px var(--accent-glow);
     }
 
     .qnav-divider {
@@ -175,8 +251,8 @@
     .hub-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 4, 8, 0.82);
-      backdrop-filter: blur(6px);
+      background: rgba(5, 4, 8, 0.84);
+      backdrop-filter: blur(7px);
       z-index: 900;
       display: flex;
       align-items: center;
@@ -189,11 +265,12 @@
       max-width: 560px;
       max-height: 85vh;
       overflow-y: auto;
-      background: var(--bg-card);
+      background: #13111a;
       border: 1px solid var(--accent);
       border-radius: 20px;
       padding: 18px;
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7), 0 0 30px var(--accent-glow);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75), 0 0 32px var(--accent-glow);
+      animation: screenIn 0.22s ease;
     }
 
     .hub-header {
@@ -213,9 +290,7 @@
     }
 
     @media (max-width: 480px) {
-      .hub-grid {
-        grid-template-columns: 1fr;
-      }
+      .hub-grid { grid-template-columns: 1fr; }
     }
 
     .hub-item {
@@ -256,7 +331,7 @@
       padding: 2px 7px;
       border-radius: 999px;
       background: var(--accent-glow);
-      color: var(--accent);
+      color: var(--accent-2);
       font-weight: 700;
     }
 
@@ -270,6 +345,7 @@
       display: flex;
       gap: 8px;
       margin-top: 8px;
+      flex-wrap: wrap;
     }
 
     .hub-del-btn {
@@ -287,10 +363,12 @@
     /* Cards & Controls */
     .card {
       background: var(--bg-card);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 18px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      animation: screenIn 0.25s ease;
     }
 
     .card h2 {
@@ -317,7 +395,7 @@
     input {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: 13px;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
       color: var(--text-main);
@@ -338,36 +416,37 @@
     }
 
     button {
-      padding: 12px 16px;
-      border-radius: 12px;
+      padding: 11px 15px;
+      border-radius: 13px;
       border: none;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
+      transition: transform 0.12s, background 0.2s, box-shadow 0.2s, border-color 0.2s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
     }
 
-    button:active {
-      transform: scale(0.97);
+    button:active:not(:disabled) {
+      transform: scale(0.96);
     }
 
     button:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
       color: #fff;
       box-shadow: 0 4px 16px var(--accent-glow);
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      box-shadow: 0 6px 22px rgba(155, 107, 255, 0.45);
     }
 
     .btn-secondary {
@@ -378,6 +457,7 @@
 
     .btn-secondary:hover:not(:disabled) {
       border-color: var(--accent);
+      background: var(--bg-elevated-2);
     }
 
     .btn-danger {
@@ -386,13 +466,8 @@
       border: 1px solid rgba(248, 113, 113, 0.35);
     }
 
-    .btn-full {
-      width: 100%;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .btn-full { width: 100%; }
+    .hidden { display: none !important; }
 
     /* Room Code Banner */
     .room-banner {
@@ -401,25 +476,26 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      background: linear-gradient(135deg, rgba(155, 107, 255, 0.16), rgba(27, 24, 38, 0.9));
+      background: linear-gradient(135deg, rgba(155, 107, 255, 0.18), rgba(27, 24, 38, 0.95));
       border: 1px solid var(--accent);
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 12px 16px;
       margin-bottom: 14px;
     }
 
     .room-code-text {
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       font-weight: 900;
       letter-spacing: 4px;
-      color: var(--accent);
+      color: var(--accent-2);
       font-family: monospace;
+      text-shadow: 0 0 12px var(--accent-glow);
     }
 
-    /* Players List */
+    /* Players List with Avatars & Ranks */
     .players-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -427,32 +503,50 @@
     .player-chip {
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 13px;
+      padding: 9px 11px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.9rem;
-      cursor: default;
+      gap: 6px;
+      font-size: 0.88rem;
+      transition: transform 0.15s, border-color 0.2s;
     }
 
-    .player-chip.offline {
-      opacity: 0.5;
+    .player-chip:hover {
+      border-color: rgba(155, 107, 255, 0.5);
+    }
+
+    .player-chip.offline { opacity: 0.48; }
+
+    .p-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.78rem;
+      color: #fff;
+      flex-shrink: 0;
     }
 
     .player-chip .tag {
-      font-size: 0.7rem;
-      padding: 2px 6px;
+      font-size: 0.65rem;
+      padding: 2px 5px;
       border-radius: 6px;
       background: var(--accent-glow);
-      color: var(--accent);
+      color: var(--accent-2);
       font-weight: bold;
     }
 
     .player-chip .pscore {
-      font-weight: 800;
-      color: var(--accent);
-      margin-inline-start: 6px;
+      font-weight: 900;
+      color: var(--warning);
+      background: rgba(251, 191, 36, 0.12);
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-size: 0.82rem;
     }
 
     /* Game Selector Cards */
@@ -463,15 +557,13 @@
     }
 
     @media (max-width: 520px) {
-      .games-list {
-        grid-template-columns: 1fr;
-      }
+      .games-list { grid-template-columns: 1fr; }
     }
 
     .game-card {
-      background: var(--bg-elevated);
+      background: linear-gradient(145deg, var(--bg-elevated), #171422);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
       cursor: pointer;
       transition: all 0.2s;
@@ -479,12 +571,20 @@
       flex-direction: column;
       gap: 6px;
       text-align: right;
+      position: relative;
+      overflow: hidden;
     }
 
     .game-card:hover {
       border-color: var(--accent);
       transform: translateY(-2px);
-      box-shadow: 0 6px 18px var(--accent-glow);
+      box-shadow: 0 8px 22px var(--accent-glow);
+    }
+
+    .game-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .game-card .g-title {
@@ -493,10 +593,19 @@
       color: #fff;
     }
 
+    .game-card .g-tag {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(155, 107, 255, 0.16);
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
     .game-card .g-desc {
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.42;
     }
 
     /* Game Areas */
@@ -511,19 +620,38 @@
 
     /* Spy Game Styles */
     .role-box {
-      background: var(--bg-elevated);
-      border: 1px dashed var(--accent);
+      background: radial-gradient(circle at top, rgba(155, 107, 255, 0.16), var(--bg-elevated));
+      border: 1.5px dashed var(--accent);
       border-radius: 16px;
-      padding: 20px;
+      padding: 18px;
       text-align: center;
-      margin: 12px 0;
+      margin: 10px 0;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s;
     }
 
+    .role-box:active { transform: scale(0.98); }
+
     .role-word {
-      font-size: 1.6rem;
+      font-size: 1.65rem;
       font-weight: 900;
       color: var(--accent);
-      margin: 8px 0;
+      margin: 6px 0;
+    }
+
+    .spy-tip-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: #bae6fd;
     }
 
     .vote-grid {
@@ -538,18 +666,19 @@
       border: 1px solid var(--border);
       color: var(--text-main);
       padding: 12px;
-      border-radius: 12px;
+      border-radius: 13px;
       justify-content: space-between;
     }
 
     .vote-btn.voted {
       border-color: var(--accent);
       background: var(--accent-glow);
+      box-shadow: 0 0 14px var(--accent-glow);
     }
 
     /* Reflex Arena Styles */
     .reflex-pad {
-      height: 230px;
+      height: 235px;
       border-radius: 18px;
       display: flex;
       flex-direction: column;
@@ -559,19 +688,22 @@
       padding: 20px;
       cursor: pointer;
       user-select: none;
-      transition: background 0.15s;
+      transition: background 0.12s, transform 0.08s;
       border: 2px solid var(--border);
     }
 
+    .reflex-pad:active { transform: scale(0.985); }
+
     .reflex-pad.wait {
-      background: #271524;
+      background: radial-gradient(circle, #3b1628, #22101a);
       border-color: var(--danger);
+      box-shadow: inset 0 0 30px rgba(248, 113, 113, 0.2);
     }
 
     .reflex-pad.go {
-      background: #0f3b2c;
+      background: radial-gradient(circle, #134e3a, #0b2e22);
       border-color: var(--success);
-      box-shadow: 0 0 30px rgba(52, 211, 153, 0.35);
+      box-shadow: 0 0 34px rgba(52, 211, 153, 0.45), inset 0 0 30px rgba(52, 211, 153, 0.25);
     }
 
     .reflex-pad.idle {
@@ -579,7 +711,7 @@
     }
 
     .reflex-big {
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       font-weight: 900;
       margin-bottom: 6px;
     }
@@ -587,14 +719,131 @@
     .scoreboard-row {
       display: flex;
       justify-content: space-between;
-      padding: 8px 12px;
+      align-items: center;
+      padding: 9px 13px;
       background: var(--bg-elevated);
-      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: 11px;
       margin-top: 6px;
       font-size: 0.9rem;
     }
 
-    /* Quick Chat */
+    /* Draw & Guess Tools */
+    .draw-wrap {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+
+    .draw-tools {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-elevated);
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .draw-color {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+    }
+
+    .draw-color.sel {
+      outline: 3px solid var(--accent-2);
+      transform: scale(1.12);
+    }
+
+    .brush-btn {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    .brush-btn.sel {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* WYR & Lie Enhancements */
+    .wyr-opt {
+      flex: 1;
+      min-height: 96px;
+      padding: 12px;
+      border-radius: 15px;
+      border: 2px solid var(--border);
+      background: linear-gradient(145deg, var(--bg-elevated), #171422);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      line-height: 1.4;
+    }
+
+    .wyr-opt:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .wyr-opt.sel {
+      border-color: var(--accent-2);
+      background: linear-gradient(145deg, rgba(155, 107, 255, 0.25), var(--bg-elevated));
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .wyr-opt:disabled { opacity: 0.8; cursor: default; }
+
+    .wyr-bar-bg {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin: 4px 0 6px;
+    }
+
+    .wyr-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .lie-ideas {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .idea-chip {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .idea-chip:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Quick Chat & Reactions */
     .chat-box {
       display: flex;
       flex-direction: column;
@@ -602,21 +851,29 @@
     }
 
     .chat-messages {
-      height: 115px;
+      height: 120px;
       overflow-y: auto;
       background: var(--bg-elevated);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
     }
 
     .chat-msg span.sender {
-      color: var(--accent);
+      color: var(--accent-2);
       font-weight: 700;
       margin-left: 6px;
+    }
+
+    .chat-msg.sys {
+      color: #cbd5e1;
+      background: rgba(155, 107, 255, 0.08);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.82rem;
     }
 
     .chat-input-row {
@@ -626,40 +883,68 @@
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
-      background: var(--bg-elevated);
+      background: rgba(27, 24, 38, 0.96);
       border: 1px solid var(--accent);
       color: #fff;
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 0.88rem;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      box-shadow: 0 8px 26px rgba(0,0,0,0.65);
       z-index: 999;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
 
     .react-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .react-btn { font-size: 1.4rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; cursor: pointer; }
-    .react-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
-    .react-float { position: absolute; bottom: 10px; font-size: 2rem; animation: reactUp 2s ease-out forwards; text-align: center; }
-    .react-float small { display: block; font-size: .7rem; color: #fff; }
-    @keyframes reactUp { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-70vh); opacity: 0; } }
-    .draw-color { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
-    .draw-color.sel { outline: 3px solid var(--accent); }
-    .wyr-opt { flex: 1; min-height: 90px; padding: 10px; border-radius: 14px; border: 2px solid var(--border); background: var(--bg-elevated); color: #fff; font-weight: 800; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
-    .wyr-opt.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
-    .wyr-opt:disabled { opacity: .75; cursor: default; }
+    .react-btn {
+      font-size: 1.35rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+    .react-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .react-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 940; }
+    .react-float {
+      position: absolute;
+      bottom: 16px;
+      font-size: 2.1rem;
+      animation: reactUp 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      text-align: center;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    }
+    .react-float small {
+      display: block;
+      font-size: 0.72rem;
+      color: #fff;
+      background: rgba(0,0,0,0.55);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    @keyframes reactUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 1; transform: translateY(-10vh) scale(1.1); }
+      100% { transform: translateY(-72vh) scale(0.95); opacity: 0; }
+    }
   </style>
 </head>
 <body>
+  <canvas id="fxCanvas"></canvas>
+
   <div class="container">
     <!-- Top Header -->
     <header>
@@ -670,8 +955,9 @@
           <span>منصة ألعاب الشلة • ديسكورد</span>
         </div>
       </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <button id="btnOpenUniverse" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem; border-radius: 999px;" title="مركز ألعاب الفويد">🌌 ألعاب الفويد</button>
+      <div class="header-actions">
+        <button id="btnToggleSound" class="icon-pill-btn" title="تفعيل أو كتم المؤثرات الصوتية">🔊 صوت</button>
+        <button id="btnOpenUniverse" class="icon-pill-btn" title="بوابة ألعاب الفويد">🌌 الفويد</button>
         <div id="connStatus" class="status-pill">
           <span class="status-dot"></span>
           <span id="connText">غير متصل</span>
@@ -679,7 +965,7 @@
       </div>
     </header>
 
-    <!-- Quick Game Switcher Bar (Visible inside room for instant switching) -->
+    <!-- Quick Game Switcher Bar -->
     <nav id="quickGameNav" class="quick-nav hidden" aria-label="التنقل السريع بين الألعاب">
       <button class="qnav-btn" data-nav="lobby" onclick="quickSwitchGame('lobby')">🏠 الصالة</button>
       <div class="qnav-divider"></div>
@@ -722,7 +1008,8 @@
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button id="btnCopyCode" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;">📋 نسخ</button>
           <button id="btnShare" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;">📣 شارك</button>
-          <button id="btnReconnect" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;" title="تنشيط الاتصال إذا رجعت من ديسكورد">🔄 تنشيط</button>
+          <button id="btnResetScores" class="btn-secondary host-only" style="padding: 8px 11px; font-size: 0.82rem;" title="تصفير نقاط الجميع">🏅 تصفير</button>
+          <button id="btnReconnect" class="btn-secondary" style="padding: 8px 11px; font-size: 0.82rem;" title="تنشيط الاتصال">🔄 تنشيط</button>
           <button id="btnLeaveRoom" class="btn-danger" style="padding: 8px 11px; font-size: 0.82rem;">خروج</button>
         </div>
       </div>
@@ -736,24 +1023,39 @@
       </p>
       <div class="games-list">
         <div class="game-card" onclick="requestStartGame('spy')">
-          <div class="g-title">🕵️ الجاسوس (برا السالفة)</div>
-          <div class="g-desc">الجميع يعرف الكلمة السرية إلا واحد! اسألوا بعضكم في الفويس واكشفوا الجاسوس.</div>
+          <div class="game-card-top">
+            <div class="g-title">🕵️ الجاسوس (برا السالفة)</div>
+            <span class="g-tag">تحقيق وتصويت</span>
+          </div>
+          <div class="g-desc">الجميع يعرف الكلمة السرية إلا واحد! اسألوا بعضكم واكشفوا الجاسوس قبل أن يهرب.</div>
         </div>
         <div class="game-card" onclick="requestStartGame('lie')">
-          <div class="g-title">🤥 الكذبة</div>
-          <div class="g-desc">اكتب جملة عن نفسك، حقيقية أو كاذبة. الباقون يخمّنون، ومن يخدع الجميع يكسب.</div>
+          <div class="game-card-top">
+            <div class="g-title">🤥 الكذبة</div>
+            <span class="g-tag">خداع وذكاء</span>
+          </div>
+          <div class="g-desc">اكتب جملة عن نفسك، حقيقية أو كاذبة، والباقون يخمّنون. من يخدع الجميع يكسب!</div>
         </div>
         <div class="game-card" onclick="requestStartGame('wyr')">
-          <div class="g-title">🤔 أيهما تفضّل؟</div>
-          <div class="g-desc">صوّت سراً ثم توقّع الخيار الأكثر شعبية. الصح يأخذ النقاط، والمختلف يأخذ نقطة.</div>
+          <div class="game-card-top">
+            <div class="g-title">🤔 أيهما تفضّل؟</div>
+            <span class="g-tag">توقعات</span>
+          </div>
+          <div class="g-desc">صوّت سراً ثم توقّع خيار الأغلبية! الصح يربح نقطتين، والمختلف يربح نقطة.</div>
         </div>
         <div class="game-card" onclick="requestStartGame('draw')">
-          <div class="g-title">🎨 رسم وتخمين</div>
-          <div class="g-desc">واحد يرسم الكلمة السرية والباقون يخمّنون. أسرع تخمين يأخذ أعلى النقاط!</div>
+          <div class="game-card-top">
+            <div class="g-title">🎨 رسم وتخمين</div>
+            <span class="g-tag">إبداع وسرعة</span>
+          </div>
+          <div class="g-desc">ارسم الكلمة السرية بألوان وفرش متعددة، وأسرع من يخمّنها في الشات يأخذ أعلى النقاط!</div>
         </div>
         <div class="game-card" onclick="requestStartGame('reflex')">
-          <div class="g-title">⚡ تحدي البرق (سرعة اللمس)</div>
-          <div class="g-desc">انتظر اللون الأخضر واضغط بأسرع جزء من الثانية لهزيمة أصدقائك.</div>
+          <div class="game-card-top">
+            <div class="g-title">⚡ تحدي البرق</div>
+            <span class="g-tag">سرعة لمس</span>
+          </div>
+          <div class="g-desc">انتظر تحول الشاشة للأخضر واضغط بأسرع جزء من الثانية مع تسجيل أسرع رقم قياسي!</div>
         </div>
       </div>
     </section>
@@ -761,26 +1063,37 @@
     <!-- Screen 3: Game 1 - Spy -->
     <section id="screenGameSpy" class="card hidden">
       <div class="game-topbar">
-        <span style="font-weight: 800; color: var(--accent);">🕵️ لعبة الجاسوس</span>
-        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+        <span style="font-weight: 800; color: var(--accent-2);">🕵️ لعبة الجاسوس</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="spyTimerBadge" style="font-size:0.8rem; color:var(--warning); font-weight:800;"></span>
+          <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+        </div>
       </div>
 
       <div style="text-align: center; font-size: 0.88rem; color: var(--text-muted);">
         التصنيف: <strong id="spyCategory" style="color: #fff;">---</strong>
       </div>
 
-      <div class="role-box">
-        <div style="font-size: 0.85rem; color: var(--text-muted);">دورك في هذه الجولة:</div>
+      <div class="role-box" onclick="toggleSpySecretMask()" title="اضغط لإخفاء أو إظهار دورك">
+        <div style="font-size: 0.82rem; color: var(--text-muted);">دورك في هذه الجولة (اضغط للإخفاء السريع 👁️):</div>
         <div id="spyRoleTitle" class="role-word">---</div>
         <div id="spyRoleHint" style="font-size: 0.84rem; color: var(--text-muted);">---</div>
       </div>
 
+      <div class="spy-tip-box">
+        <span id="spySuggestedQ">💡 سؤال مقترح: هل نستخدم هذا الشيء يومياً؟</span>
+        <button class="btn-secondary" style="padding: 4px 9px; font-size: 0.75rem; flex-shrink:0;" onclick="nextSpyQuestion()">سؤال آخر</button>
+      </div>
+
       <div id="spyVotingArea">
-        <h2 style="font-size: 0.95rem;">🗳️ صوّت على الشخص الذي تشك أنه الجاسوس:</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="font-size: 0.95rem; margin:0;">🗳️ صوّت على الجاسوس:</h2>
+          <button class="btn-secondary host-only" style="padding: 5px 10px; font-size: 0.78rem;" onclick="hostForceRevealSpy()">إنهاء التصويت</button>
+        </div>
         <div id="spyVoteButtons" class="vote-grid"></div>
       </div>
 
-      <div id="spyResultBox" class="hidden" style="margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--accent); text-align: center;">
+      <div id="spyResultBox" class="hidden" style="margin-top: 14px; padding: 14px; border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--accent); text-align: center;">
         <div id="spyResultText" style="font-weight: 800; font-size: 1rem; margin-bottom: 10px;"></div>
         <button class="btn-primary host-only" onclick="requestStartGame('spy')">🔄 جولة جديدة</button>
       </div>
@@ -789,11 +1102,14 @@
     <!-- Screen 4: Game 2 - Reflex Arena -->
     <section id="screenGameReflex" class="card hidden">
       <div class="game-topbar">
-        <span style="font-weight: 800; color: var(--accent);">⚡ تحدي البرق</span>
-        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+        <span style="font-weight: 800; color: var(--accent-2);">⚡ تحدي البرق</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="reflexBestRecord" style="font-size:0.78rem; color:var(--success); font-weight:700;"></span>
+          <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+        </div>
       </div>
 
-      <div id="reflexPad" class="reflex-pad idle" onclick="handleReflexTap()">
+      <div id="reflexPad" class="reflex-pad idle" onpointerdown="handleReflexTap()">
         <div id="reflexMainText" class="reflex-big">استعد للجولة...</div>
         <div id="reflexSubText" style="font-size: 0.85rem; color: var(--text-muted);">ينتظر منشئ الغرفة بدء الإشارة</div>
       </div>
@@ -808,26 +1124,31 @@
     <!-- Game 5: Lie -->
     <section id="screenGameLie" class="card hidden">
       <div class="game-topbar">
-        <span style="font-weight: 800; color: var(--accent);">🤥 الكذبة</span>
+        <span style="font-weight: 800; color: var(--accent-2);">🤥 الكذبة</span>
         <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
       </div>
       <div id="lieRound" style="text-align:center; font-size:0.8rem; color:var(--text-muted);"></div>
       <div id="liePhase" style="text-align:center; font-weight:800; margin: 6px 0;"></div>
       <div id="lieForm" style="display:none; margin: 8px 0;">
-        <input id="lieInput" type="text" maxlength="120" placeholder="اكتب جملة عنك..." style="width:100%; margin-bottom:8px;" />
+        <div class="lie-ideas">
+          <button type="button" class="idea-chip" onclick="fillLieIdea('مرة كسرت هاتفي في أول يوم اشتريته')">💡 فكرة 1</button>
+          <button type="button" class="idea-chip" onclick="fillLieIdea('أستطيع التحدث بثلاث لغات بطلاقة')">💡 فكرة 2</button>
+          <button type="button" class="idea-chip" onclick="fillLieIdea('مرة نمت في الامتحان وصحيت بعد نهايته')">💡 فكرة 3</button>
+        </div>
+        <input id="lieInput" type="text" maxlength="120" placeholder="اكتب جملة مثيرة عن نفسك..." style="width:100%; margin-bottom:8px;" />
         <div style="display:flex; gap:8px;">
-          <button id="lieSubmitTrue" class="btn-primary" style="flex:1;">🟢 حقيقة</button>
-          <button id="lieSubmitLie" class="btn-secondary" style="flex:1;">🔴 كذبة</button>
+          <button id="lieSubmitTrue" class="btn-primary" style="flex:1;">🟢 إرسال كـ حقيقة</button>
+          <button id="lieSubmitLie" class="btn-secondary" style="flex:1;">🔴 إرسال كـ كذبة</button>
         </div>
       </div>
-      <div id="lieStatement" style="min-height:70px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:1.1rem; font-weight:800; background: var(--bg-elevated); border-radius: 14px; padding: 12px; margin: 8px 0;"></div>
+      <div id="lieStatement" style="min-height:74px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:1.12rem; font-weight:800; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 15px; padding: 14px; margin: 8px 0;"></div>
       <div id="lieVoteBox" style="display:none; gap:10px; margin: 8px 0;">
         <button id="lieVoteTrue" class="btn-primary" style="flex:1;">✅ صادقة</button>
         <button id="lieVoteLie" class="btn-secondary" style="flex:1;">❌ كاذبة</button>
       </div>
-      <div id="lieReveal" style="text-align:center; font-weight:800; margin: 6px 0;"></div>
+      <div id="lieReveal" style="text-align:center; font-weight:800; margin: 6px 0; color: var(--accent-2);"></div>
       <div style="display:flex; justify-content:center; margin-top:8px;">
-        <button id="btnLieNext" class="btn-primary host-only" style="padding: 8px 14px; font-size: 0.85rem;"></button>
+        <button id="btnLieNext" class="btn-primary host-only" style="padding: 8px 16px; font-size: 0.85rem;"></button>
       </div>
       <div id="lieScores" style="margin-top:10px;"></div>
     </section>
@@ -835,7 +1156,7 @@
     <!-- Game 4: Would You Rather -->
     <section id="screenGameWyr" class="card hidden">
       <div class="game-topbar">
-        <span style="font-weight: 800; color: var(--accent);">🤔 أيهما تفضّل؟</span>
+        <span style="font-weight: 800; color: var(--accent-2);">🤔 أيهما تفضّل؟</span>
         <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
       </div>
       <div id="wyrCat" style="text-align:center; font-size:0.8rem; color: var(--text-muted);"></div>
@@ -846,7 +1167,7 @@
       </div>
       <div id="wyrResults"></div>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
-        <button id="btnWyrNext" class="btn-primary host-only" style="padding: 8px 14px; font-size: 0.85rem;"></button>
+        <button id="btnWyrNext" class="btn-primary host-only" style="padding: 8px 16px; font-size: 0.85rem;"></button>
       </div>
       <div id="wyrScores" style="margin-top:10px;"></div>
     </section>
@@ -854,48 +1175,59 @@
     <!-- Game 3: Draw & Guess -->
     <section id="screenGameDraw" class="card hidden">
       <div class="game-topbar">
-        <span style="font-weight: 800; color: var(--accent);">🎨 رسم وتخمين</span>
-        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+        <span style="font-weight: 800; color: var(--accent-2);">🎨 رسم وتخمين</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="drawTimer" style="color: var(--warning); font-weight: 800; font-size: 0.86rem;"></span>
+          <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+        </div>
       </div>
-      <div id="drawInfo" style="font-weight: 800; text-align: center; margin: 8px 0;"></div>
-      <div id="drawTimer" style="text-align: center; color: var(--text-muted); font-size: 0.85rem;"></div>
-      <canvas id="drawCanvas" width="600" height="400" style="width: 100%; background: #fff; border-radius: 14px; touch-action: none; cursor: crosshair;"></canvas>
-      <div style="display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 8px; flex-wrap: wrap;">
-        <button class="draw-color" data-c="#111111" style="background:#111111;"></button>
-        <button class="draw-color" data-c="#e63946" style="background:#e63946;"></button>
-        <button class="draw-color" data-c="#2a9d8f" style="background:#2a9d8f;"></button>
-        <button class="draw-color" data-c="#1d4ed8" style="background:#1d4ed8;"></button>
-        <button class="draw-color" data-c="#f4a261" style="background:#f4a261;"></button>
-        <button class="draw-color" data-c="#ffffff" style="background:#ffffff;">🧽</button>
-        <button id="btnDrawClear" class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">🗑️ مسح</button>
-        <button id="btnDrawNew" class="btn-primary host-only" style="padding: 6px 12px; font-size: 0.8rem;">🔄 جولة جديدة</button>
+      <div id="drawInfo" style="font-weight: 800; text-align: center; margin-bottom: 8px; font-size: 0.98rem;"></div>
+      <div class="draw-wrap">
+        <canvas id="drawCanvas" width="600" height="390" style="width: 100%; display: block; background: #fff; touch-action: none; cursor: crosshair;"></canvas>
+      </div>
+      <div class="draw-tools">
+        <button class="draw-color" data-c="#111111" style="background:#111111;" title="أسود"></button>
+        <button class="draw-color" data-c="#e63946" style="background:#e63946;" title="أحمر"></button>
+        <button class="draw-color" data-c="#2a9d8f" style="background:#2a9d8f;" title="أخضر"></button>
+        <button class="draw-color" data-c="#1d4ed8" style="background:#1d4ed8;" title="أزرق"></button>
+        <button class="draw-color" data-c="#f4a261" style="background:#f4a261;" title="برتقالي"></button>
+        <button class="draw-color" data-c="#9b5de5" style="background:#9b5de5;" title="بنفسجي"></button>
+        <button class="draw-color" data-c="#ffffff" style="background:#ffffff;" title="ممحاة">🧽</button>
+        <button class="brush-btn" data-w="4" onclick="setBrushSize(4)">• رفيع</button>
+        <button class="brush-btn sel" data-w="7" onclick="setBrushSize(7)">● وسط</button>
+        <button class="brush-btn" data-w="14" onclick="setBrushSize(14)">⬤ عريض</button>
+        <button id="btnDrawUndo" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;">↩️ تراجع</button>
+        <button id="btnDrawClear" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;">🗑️ مسح</button>
+        <button id="btnDrawNew" class="btn-primary host-only" style="padding: 6px 12px; font-size: 0.78rem;">🔄 جولة جديدة</button>
       </div>
       <div id="drawScores" style="margin-top: 10px;"></div>
     </section>
 
-    <section id="reactSection" class="card hidden" style="padding: 10px;">
+    <!-- Reactions Bar -->
+    <section id="reactSection" class="card hidden" style="padding: 9px;">
       <div class="react-bar">
         <button class="react-btn" data-e="🔥">🔥</button>
         <button class="react-btn" data-e="😂">😂</button>
         <button class="react-btn" data-e="👏">👏</button>
         <button class="react-btn" data-e="😱">😱</button>
         <button class="react-btn" data-e="💀">💀</button>
+        <button class="react-btn" data-e="👑">👑</button>
       </div>
     </section>
     <div id="reactLayer" class="react-layer"></div>
 
     <!-- Shared Quick Chat -->
     <section id="chatSection" class="card chat-box hidden">
-      <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">💬 شات الغرفة السريع</div>
+      <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">💬 شات الغرفة والتخمين السريع</div>
       <div id="chatMessages" class="chat-messages"></div>
       <div class="chat-input-row">
-        <input id="chatInput" type="text" maxlength="120" placeholder="اكتب رسالة سريعة للشلة..." />
+        <input id="chatInput" type="text" maxlength="120" placeholder="اكتب رسالة أو تخمينك هنا..." />
         <button id="btnSendChat" class="btn-primary" style="padding: 10px 16px;">إرسال</button>
       </div>
     </section>
   </div>
 
-  <!-- Void Universe Hub Modal (External & Sister Void Games) -->
+  <!-- Void Universe Hub Modal -->
   <div id="universeModal" class="hub-modal-backdrop hidden" onclick="if(event.target===this) closeUniverseHub()">
     <div class="hub-modal">
       <div class="hub-header">
@@ -911,8 +1243,8 @@
       <div style="border-top: 1px solid var(--border); padding-top: 12px;">
         <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px;">➕ إضافة رابط لعبة جديدة للقائمة:</div>
         <div class="hub-custom-row">
-          <input id="customGameName" type="text" maxlength="24" placeholder="اسم اللعبة (مثلاً: VOID 3D)" style="padding: 9px 12px; font-size: 0.85rem;" />
-          <input id="customGameUrl" type="url" placeholder="https://..." style="padding: 9px 12px; font-size: 0.85rem; direction: ltr;" />
+          <input id="customGameName" type="text" maxlength="24" placeholder="اسم اللعبة (مثلاً: VOID 3D)" style="padding: 9px 12px; font-size: 0.85rem; flex:1;" />
+          <input id="customGameUrl" type="url" placeholder="https://..." style="padding: 9px 12px; font-size: 0.85rem; direction: ltr; flex:1;" />
           <button id="btnAddCustomGame" class="btn-primary" style="padding: 9px 14px; font-size: 0.85rem; white-space: nowrap;">إضافة</button>
         </div>
       </div>
@@ -922,7 +1254,148 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ====== STATE & NETWORKING (PeerJS Cloud with STUN/TURN for Mobile + PC) ======
+    // ====== WEB AUDIO API SOUND ENGINE (Zero External Files) ======
+    let soundEnabled = localStorage.getItem("void_sound_enabled") !== "0";
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = "sine", vol = 0.14, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      click: () => playTone(520, 0.06, "triangle", 0.08),
+      join: () => { playTone(440, 0.1, "sine", 0.12, 0); playTone(660, 0.16, "sine", 0.14, 0.09); },
+      chat: () => playTone(780, 0.07, "sine", 0.06),
+      react: () => { playTone(600, 0.08, "sine", 0.09, 0); playTone(900, 0.11, "sine", 0.09, 0.06); },
+      start: () => {
+        playTone(392, 0.1, "triangle", 0.14, 0);
+        playTone(523, 0.1, "triangle", 0.14, 0.09);
+        playTone(784, 0.2, "triangle", 0.16, 0.18);
+      },
+      go: () => {
+        playTone(880, 0.12, "sawtooth", 0.18, 0);
+        playTone(1174, 0.22, "sine", 0.2, 0.06);
+      },
+      win: () => {
+        playTone(523, 0.11, "triangle", 0.15, 0);
+        playTone(659, 0.11, "triangle", 0.15, 0.1);
+        playTone(784, 0.11, "triangle", 0.15, 0.2);
+        playTone(1046, 0.28, "triangle", 0.18, 0.3);
+      },
+      error: () => {
+        playTone(220, 0.14, "sawtooth", 0.14, 0);
+        playTone(165, 0.2, "sawtooth", 0.14, 0.12);
+      },
+      tick: () => playTone(950, 0.04, "sine", 0.07)
+    };
+
+    function updateSoundButton() {
+      const btn = document.getElementById("btnToggleSound");
+      if (btn) btn.textContent = soundEnabled ? "🔊 صوت" : "🔇 صامت";
+    }
+    updateSoundButton();
+
+    document.getElementById("btnToggleSound").onclick = () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("void_sound_enabled", soundEnabled ? "1" : "0");
+      updateSoundButton();
+      if (soundEnabled) SFX.click();
+    };
+
+    document.addEventListener("pointerdown", () => {
+      if (soundEnabled) getAudioCtx();
+    }, { once: true });
+
+    // ====== CONFETTI VISUAL FX ======
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let confettiParticles = [];
+    let fxAnimId = null;
+
+    function resizeFxCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeFxCanvas);
+    resizeFxCanvas();
+
+    function launchConfetti(count = 65) {
+      const colors = ["#9b6bff", "#c084fc", "#34d399", "#fbbf24", "#38bdf8", "#f472b6"];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: fxCanvas.width * (0.2 + Math.random() * 0.6),
+          y: fxCanvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -4 - Math.random() * 8,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 95 + Math.random() * 35
+        });
+      }
+      if (!fxAnimId) runFxLoop();
+    }
+
+    function runFxLoop() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.vx *= 0.99;
+        p.rot += p.vrot;
+        p.life--;
+        fxCtx.save();
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        fxCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < fxCanvas.height + 30);
+      if (confettiParticles.length > 0) {
+        fxAnimId = requestAnimationFrame(runFxLoop);
+      } else {
+        fxAnimId = null;
+      }
+    }
+
+    function shakeScreen(el) {
+      if (!el) return;
+      el.classList.remove("shake");
+      void el.offsetWidth;
+      el.classList.add("shake");
+    }
+
+    // ====== STATE & NETWORKING (PeerJS Cloud with STUN/TURN) ======
     const ROOM_PREFIX = "VOID-PARTY-";
     const peerConfig = {
       debug: 1,
@@ -979,8 +1452,12 @@
       secretWord: "",
       spyId: "",
       votes: {},
-      revealed: false
+      revealed: false,
+      endsAt: 0,
+      left: 0
     };
+    let spyHiddenMask = false;
+    let spyQIndex = 0;
 
     let reflexState = {
       phase: "idle",
@@ -988,12 +1465,23 @@
       results: {}
     };
     let reflexTimeout = null;
+    let lastReflexPhase = "idle";
 
     const SPY_WORDS = [
-      { cat: "ألعاب", words: ["ماين كرافت", "فري فاير", "ببجي", "روبلوكس", "براول ستارز", "فيفا", "أمونغ آس"] },
-      { cat: "أكل جزائري وعربي", words: ["شخشوخة", "كسكس", "بوراك", "محاجب", "شاورما", "بيتزا", "طاكوس"] },
-      { cat: "أماكن", words: ["مستشفى", "مطار", "ملعب كرة قدم", "مدرسة", "شاطئ البحر", "سجن", "مطعم"] },
-      { cat: "أنمي وكرتون", words: ["ناروتو", "سبونج بوب", "لوفي", "غوكو", "توم وجيري", "بن تن", "هنتر x هنتر"] }
+      { cat: "ألعاب", words: ["ماين كرافت", "فري فاير", "ببجي", "روبلوكس", "براول ستارز", "فيفا", "أمونغ آس", "فالورانت", "فورتنايت"] },
+      { cat: "أكل جزائري وعربي", words: ["شخشوخة", "كسكس", "بوراك", "محاجب", "شاورما", "بيتزا", "طاكوس", "زلابية", "بقلاوة"] },
+      { cat: "أماكن", words: ["مستشفى", "مطار", "ملعب كرة قدم", "مدرسة", "شاطئ البحر", "سجن", "مطعم", "محطة قطار", "سينما"] },
+      { cat: "أنمي وكرتون", words: ["ناروتو", "سبونج بوب", "لوفي", "غوكو", "توم وجيري", "بن تن", "هنتر x هنتر", "غامبول", "إيتاتشي"] },
+      { cat: "مهن ووظائف", words: ["طبيب", "طيار", "مبرمج", "شرطي", "طباخ", "لاعب كرة قدم", "إطفائي", "رائد فضاء"] }
+    ];
+
+    const SPY_QUESTIONS = [
+      "هل نستخدم أو نرى هذا الشيء في حياتنا اليومية؟",
+      "هل هو غالي الثمن أم في متناول الجميع؟",
+      "هل يفضله الكبار أم الصغار أكثر؟",
+      "لو وصفته بكلمة واحدة فقط، ماذا ستكون؟",
+      "أين يمكن أن نجد هذا الشيء عادةً؟",
+      "هل يحتاج إلى كهرباء أو إنترنت؟"
     ];
 
     // ====== UI HELPERS ======
@@ -1012,6 +1500,13 @@
       pill.classList.remove("connected", "reconnecting");
       if (state === true || state === "connected") pill.classList.add("connected");
       else if (state === "reconnecting") pill.classList.add("reconnecting");
+    }
+
+    function avatarColor(name) {
+      const palette = ["#8b5cf6", "#ec4899", "#06b6d4", "#10b981", "#f59e0b", "#6366f1", "#ef4444"];
+      let h = 0;
+      for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+      return palette[Math.abs(h) % palette.length];
     }
 
     function updateQuickNav(screenId) {
@@ -1037,6 +1532,7 @@
     }
 
     function quickSwitchGame(target) {
+      SFX.click();
       if (!isHost) {
         showToast("⚠️ فقط منشئ الغرفة (Host) يمكنه تبديل اللعبة للجميع");
         return;
@@ -1083,6 +1579,7 @@
     function getValidName() {
       const val = $("playerNameInput").value.trim();
       if (!val) {
+        SFX.error();
         showToast("⚠️ اكتب اسمك أولاً!");
         $("playerNameInput").focus();
         return null;
@@ -1102,7 +1599,7 @@
       }
     }
 
-    // ====== VOID UNIVERSE HUB (EXTERNAL & SISTER GAMES) ======
+    // ====== VOID UNIVERSE HUB ======
     const DEFAULT_VOID_GAMES = [
       {
         id: "party",
@@ -1177,6 +1674,7 @@
     }
 
     function openUniverseHub() {
+      SFX.click();
       renderUniverseHub();
       $("universeModal").classList.remove("hidden");
     }
@@ -1217,6 +1715,7 @@
       $("customGameName").value = "";
       $("customGameUrl").value = "";
       renderUniverseHub();
+      SFX.win();
       showToast("✅ تمت إضافة اللعبة إلى بوابة الفويد");
     };
 
@@ -1254,6 +1753,7 @@
 
     // ====== ROOM CREATION & JOINING ======
     $("btnShowJoin").onclick = () => {
+      SFX.click();
       $("joinBox").classList.toggle("hidden");
       if (!$("joinBox").classList.contains("hidden")) {
         $("roomCodeInput").focus();
@@ -1261,7 +1761,9 @@
     };
 
     $("btnCreateRoom").onclick = () => {
+      SFX.click();
       if (typeof Peer === "undefined") {
+        SFX.error();
         showToast("❌ تعذّر تحميل مكتبة الاتصال. تحقق من الإنترنت.");
         return;
       }
@@ -1293,7 +1795,8 @@
         renderPlayers();
         showScreen("screenLobby");
         startHeartbeat();
-        addChatMessage("النظام", `تم إنشاء الغرفة ${code} بنجاح!`);
+        SFX.join();
+        addChatMessage("النظام", `تم إنشاء الغرفة ${code} بنجاح!`, true);
       });
 
       peer.on("disconnected", () => {
@@ -1321,13 +1824,13 @@
           if (!p) return;
           p.offline = true;
           broadcast({ type: "PLAYERS_UPDATE", players });
-          broadcast({ type: "CHAT", sender: "النظام", text: `انقطع اتصال ${p.name}، لديه 60 ثانية للعودة.` });
+          broadcast({ type: "CHAT", sender: "النظام", text: `انقطع اتصال ${p.name}، لديه 60 ثانية للعودة.`, sys: true });
           setTimeout(() => {
             if (players[pid] && players[pid].offline) {
               const name = players[pid].name;
               delete players[pid];
               broadcast({ type: "PLAYERS_UPDATE", players });
-              broadcast({ type: "CHAT", sender: "النظام", text: `غادر ${name} الغرفة.` });
+              broadcast({ type: "CHAT", sender: "النظام", text: `غادر ${name} الغرفة.`, sys: true });
             }
           }, 60000);
         });
@@ -1343,6 +1846,7 @@
           roomCode = generateCode();
           initHostPeer(roomCode);
         } else {
+          SFX.error();
           showToast("❌ خطأ في الاتصال: " + (err.type || "غير معروف"));
           setConnStatus(false, "خطأ اتصال");
         }
@@ -1350,7 +1854,9 @@
     }
 
     $("btnJoinRoom").onclick = () => {
+      SFX.click();
       if (typeof Peer === "undefined") {
+        SFX.error();
         showToast("❌ تعذّر تحميل مكتبة الاتصال. تحقق من الإنترنت.");
         return;
       }
@@ -1359,6 +1865,7 @@
       const code = normalizeCode($("roomCodeInput").value);
       $("roomCodeInput").value = code;
       if (code.length < 4) {
+        SFX.error();
         showToast("⚠️ أدخل كود الغرفة الصحيح (4 أحرف/أرقام)");
         return;
       }
@@ -1380,6 +1887,7 @@
       const failJoin = (msg) => {
         clearTimeout(joinTimer);
         $("btnJoinRoom").disabled = false;
+        SFX.error();
         showToast(msg);
         setConnStatus(false, "فشل الانضمام");
         try { if (peer) peer.destroy(); } catch (e) {}
@@ -1439,6 +1947,7 @@
         window.history.replaceState(null, "", "#" + cleanCode);
         showScreen("screenLobby");
         startHeartbeat();
+        SFX.join();
 
         setTimeout(() => {
           if (hostConn && hostConn.open) {
@@ -1450,6 +1959,7 @@
       hostConn.on("error", (err) => {
         clearTimeout(joinTimer);
         $("btnJoinRoom").disabled = false;
+        SFX.error();
         showToast("❌ خطأ في قناة الاتصال: " + ((err && err.type) || err));
         setConnStatus(false, "فشل الانضمام");
       });
@@ -1465,6 +1975,7 @@
     }
 
     $("btnReconnect").onclick = () => {
+      SFX.click();
       if (!peer || peer.destroyed) return;
       showToast("🔄 جاري تنشيط الاتصال...");
       if (peer.disconnected) {
@@ -1481,12 +1992,22 @@
       }
     };
 
+    $("btnResetScores").onclick = () => {
+      if (!isHost) return;
+      Object.values(players).forEach(p => { p.score = 0; });
+      broadcast({ type: "PLAYERS_UPDATE", players });
+      broadcast({ type: "CHAT", sender: "النظام", text: "🏅 تم تصفير نقاط جميع اللاعبين!", sys: true });
+      SFX.click();
+    };
+
     $("btnCopyCode").onclick = () => {
+      SFX.click();
       navigator.clipboard?.writeText(roomCode);
       showToast("📋 تم نسخ كود الغرفة: " + roomCode);
     };
 
     $("btnLeaveRoom").onclick = () => {
+      SFX.click();
       resetToHome();
     };
 
@@ -1543,7 +2064,7 @@
         players[senderId] = { id: senderId, name: data.name, isHost: false, score: keptScore };
         broadcast({ type: "PLAYERS_UPDATE", players });
         if (isNew) {
-          broadcast({ type: "CHAT", sender: "النظام", text: `انضم ${data.name} إلى الصالة!` });
+          broadcast({ type: "CHAT", sender: "النظام", text: `انضم ${data.name} إلى الصالة!`, sys: true });
         }
       }
       else if (data.type === "CHAT") {
@@ -1580,23 +2101,48 @@
       if (handleExtraClient(data)) return;
 
       if (data.type === "PLAYERS_UPDATE") {
+        const prevCount = Object.keys(players).length;
         players = data.players;
+        if (Object.keys(players).length > prevCount) SFX.join();
         renderPlayers();
       }
       else if (data.type === "CHAT") {
-        addChatMessage(data.sender, data.text);
+        addChatMessage(data.sender, data.text, data.sys);
+        if (!data.sys) SFX.chat();
       }
       else if (data.type === "RETURN_LOBBY") {
         clearTimeout(reflexTimeout);
         showScreen("screenLobby");
       }
       else if (data.type === "SPY_UPDATE") {
+        const wasRevealed = spyState.revealed;
+        const wasActive = spyState.active;
         spyState = data.spyState;
+        if (!wasActive && spyState.active) {
+          spyHiddenMask = false;
+          SFX.start();
+        }
+        if (!wasRevealed && spyState.revealed) {
+          SFX.win();
+          launchConfetti(60);
+        }
         renderSpyGame();
         showScreen("screenGameSpy");
       }
       else if (data.type === "REFLEX_UPDATE") {
         reflexState = data.reflexState;
+        if (reflexState.phase === "go" && lastReflexPhase !== "go") {
+          SFX.go();
+          try { navigator.vibrate && navigator.vibrate(45); } catch (e) {}
+        }
+        if (reflexState.results[myId] === "early" && lastReflexPhase === "wait") {
+          SFX.error();
+          shakeScreen($("reflexPad"));
+        }
+        if (typeof reflexState.results[myId] === "number") {
+          updateReflexBest(reflexState.results[myId]);
+        }
+        lastReflexPhase = reflexState.phase;
         renderReflexGame();
         showScreen("screenGameReflex");
       }
@@ -1605,21 +2151,30 @@
     function renderPlayers() {
       const list = Object.values(players).sort((x, y) => (y.score || 0) - (x.score || 0));
       $("playerCount").textContent = list.length;
-      $("playersList").innerHTML = list.map(p => `
+      $("playersList").innerHTML = list.map((p, idx) => {
+        const initial = (p.name || "?").charAt(0).toUpperCase();
+        const crown = (idx === 0 && (p.score || 0) > 0) ? "👑 " : "";
+        return `
         <div class="player-chip ${p.offline ? 'offline' : ''}" data-pid="${escapeHtml(p.id)}">
-          <span>${escapeHtml(p.name)}</span>
-          ${p.isHost ? '<span class="tag">HOST</span>' : ''}
-          ${p.offline ? '<span class="tag">غير متصل</span>' : ''}
-          <span class="pscore">${p.score || 0}</span>
+          <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            <span class="p-avatar" style="background:${avatarColor(p.name || 'V')};">${escapeHtml(initial)}</span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${crown}${escapeHtml(p.name)}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+            ${p.isHost ? '<span class="tag">HOST</span>' : ''}
+            ${p.offline ? '<span class="tag">غير متصل</span>' : ''}
+            <span class="pscore">${p.score || 0}</span>
+          </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     // ====== CHAT ======
-    function addChatMessage(sender, text) {
+    function addChatMessage(sender, text, isSys = false) {
       const box = $("chatMessages");
       const div = document.createElement("div");
-      div.className = "chat-msg";
+      div.className = "chat-msg" + (isSys ? " sys" : "");
       div.innerHTML = `<span class="sender">${escapeHtml(sender)}:</span><span>${escapeHtml(text)}</span>`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
@@ -1645,17 +2200,18 @@
 
     // ====== GAME LAUNCHING (HOST ONLY) ======
     function requestStartGame(gameKey) {
+      SFX.click();
       if (!isHost) {
         showToast("⚠️ فقط منشئ الغرفة يمكنه بدء اللعبة");
         return;
       }
       const playerIds = activeIds();
       if (playerIds.length < 2) {
+        SFX.error();
         showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!");
         return;
       }
 
-      // Clean up active timers when switching between games directly
       clearTimeout(drawTimer);
       clearTimeout(reflexTimeout);
       drawState.active = false;
@@ -1688,7 +2244,8 @@
           secretWord: word,
           spyId: spyId,
           votes: {},
-          revealed: false
+          revealed: false,
+          endsAt: Date.now() + 180000
         };
         broadcast({ type: "SPY_UPDATE", spyState });
       }
@@ -1709,15 +2266,39 @@
       drawState.active = false;
       wyrState.active = false;
       lieState.active = false;
+      spyState.active = false;
       broadcast({ type: "RETURN_LOBBY" });
     }
 
     // ====== GAME 1: SPY LOGIC ======
+    function toggleSpySecretMask() {
+      SFX.click();
+      spyHiddenMask = !spyHiddenMask;
+      renderSpyGame();
+    }
+
+    function nextSpyQuestion() {
+      SFX.click();
+      spyQIndex = (spyQIndex + 1) % SPY_QUESTIONS.length;
+      $("spySuggestedQ").textContent = "💡 سؤال مقترح: " + SPY_QUESTIONS[spyQIndex];
+    }
+
+    function hostForceRevealSpy() {
+      if (!isHost || spyState.revealed) return;
+      spyState.revealed = true;
+      awardSpy();
+      broadcast({ type: "SPY_UPDATE", spyState });
+    }
+
     function renderSpyGame() {
       $("spyCategory").textContent = spyState.category;
       const amISpy = (myId === spyState.spyId);
 
-      if (amISpy) {
+      if (spyHiddenMask && !spyState.revealed) {
+        $("spyRoleTitle").textContent = "🙈 تم إخفاء الدور";
+        $("spyRoleTitle").style.color = "var(--text-muted)";
+        $("spyRoleHint").textContent = "اضغط هنا لإظهار دورك مجدداً";
+      } else if (amISpy) {
         $("spyRoleTitle").textContent = "🕵️ أنت الجاسوس!";
         $("spyRoleTitle").style.color = "var(--danger)";
         $("spyRoleHint").textContent = "حاول معرفة الكلمة السرية من أسئلة أصدقائك دون أن يكشفوك!";
@@ -1739,7 +2320,7 @@
         return `
           <button class="vote-btn ${isSelected ? 'voted' : ''}" onclick="castSpyVote('${p.id}')">
             <span>${escapeHtml(p.name)}</span>
-            <span style="color: var(--accent); font-weight: bold;">${count} صوت</span>
+            <span style="color: var(--accent-2); font-weight: bold;">${count} صوت</span>
           </button>
         `;
       }).join("");
@@ -1755,12 +2336,43 @@
 
     function castSpyVote(targetId) {
       if (spyState.revealed) return;
+      SFX.click();
       sendToHost({ type: "SPY_VOTE", targetId });
     }
 
+    setInterval(() => {
+      const badge = $("spyTimerBadge");
+      if (!badge) return;
+      if (spyState.active && !spyState.revealed && spyState.endsAt) {
+        const sec = Math.max(0, Math.ceil((spyState.endsAt - Date.now()) / 1000));
+        const m = Math.floor(sec / 60);
+        const s = String(sec % 60).padStart(2, "0");
+        badge.textContent = `⏱ ${m}:${s}`;
+      } else {
+        badge.textContent = "";
+      }
+    }, 500);
+
     // ====== GAME 2: REFLEX LOGIC ======
+    function updateReflexBest(ms) {
+      const prev = Number(localStorage.getItem("void_reflex_best") || 0);
+      if (!prev || ms < prev) {
+        localStorage.setItem("void_reflex_best", String(ms));
+        showToast(`⚡ رقم قياسي شخصي جديد: ${ms} ms!`);
+      }
+      renderReflexBest();
+    }
+
+    function renderReflexBest() {
+      const el = $("reflexBestRecord");
+      const best = localStorage.getItem("void_reflex_best");
+      if (el) el.textContent = best ? `🏅 رقمك القياسي: ${best} ms` : "";
+    }
+    renderReflexBest();
+
     function hostTriggerReflex() {
       if (!isHost) return;
+      SFX.click();
       clearTimeout(reflexTimeout);
       reflexState = {
         phase: "wait",
@@ -1833,12 +2445,13 @@
     // =====================================================
     // ===== الميزات الإضافية: نقاط، رسم، ردود فعل، طرد، إعادة اتصال =====
     // =====================================================
-    const REACTIONS = ["🔥", "😂", "👏", "😱", "💀"];
+    const REACTIONS = ["🔥", "😂", "👏", "😱", "💀", "👑"];
     const DRAW_MS = 75000;
     let drawState = { active: false, drawerId: "", word: "", hint: "", cat: "", phase: "idle", endsAt: 0, guessed: {}, order: 0, left: 0 };
     let drawTimer = null;
     let drawing = false, lastPt = null;
-    let strokeColor = "#111111", strokeWidth = 6;
+    let strokeColor = "#111111", strokeWidth = 7;
+    let drawSnapshots = [];
     let rejoinToken = 0, wasKicked = false;
 
     function normAr(str) {
@@ -1871,6 +2484,7 @@
       const ranked = ids.filter(id => typeof reflexState.results[id] === "number")
         .sort((a, b) => reflexState.results[a] - reflexState.results[b]);
       [3, 2, 1].forEach((p, i) => { if (ranked[i]) addScore(ranked[i], p); });
+      if (ranked[0] === myId) { SFX.win(); launchConfetti(50); }
       broadcast({ type: "PLAYERS_UPDATE", players });
       broadcast({ type: "REFLEX_UPDATE", reflexState });
     }
@@ -1922,7 +2536,8 @@
       drawState.guessed[pid] = pts;
       addScore(pid, pts);
       addScore(drawState.drawerId, 1);
-      broadcast({ type: "CHAT", sender: "النظام", text: `🎉 ${players[pid]?.name || "لاعب"} خمّن الكلمة! (+${pts})` });
+      broadcast({ type: "CHAT", sender: "النظام", text: `🎉 ${players[pid]?.name || "لاعب"} خمّن الكلمة الصحيحة! (+${pts})`, sys: true });
+      broadcast({ type: "DRAW_GUESSED", pid });
       broadcast({ type: "PLAYERS_UPDATE", players });
       broadcastDrawState();
       const guessers = activeIds().filter(id => id !== drawState.drawerId);
@@ -1934,7 +2549,7 @@
       if (!isHost || !drawState.active || drawState.phase !== "play") return;
       drawState.phase = "end";
       drawState.left = 0;
-      broadcast({ type: "CHAT", sender: "النظام", text: `⏰ انتهت الجولة! الكلمة كانت: ${drawState.word}` });
+      broadcast({ type: "CHAT", sender: "النظام", text: `⏰ انتهت الجولة! الكلمة كانت: ${drawState.word}`, sys: true });
       broadcastDrawState();
     }
 
@@ -1948,7 +2563,7 @@
       delete guestConns[pid];
       delete players[pid];
       broadcast({ type: "PLAYERS_UPDATE", players });
-      broadcast({ type: "CHAT", sender: "النظام", text: `🚫 تم طرد ${name} من الغرفة.` });
+      broadcast({ type: "CHAT", sender: "النظام", text: `🚫 تم طرد ${name} من الغرفة.`, sys: true });
       setTimeout(() => { try { conn && conn.close(); } catch (e) {} }, 400);
       if (drawState.active && drawState.drawerId === pid) endDrawRound();
     }
@@ -2001,7 +2616,7 @@
         if (drawState.phase === "play" && senderId === drawState.drawerId && data.seg) {
           const c = (x, lo, hi) => Math.max(lo, Math.min(hi, Number(x) || 0));
           const seg = { x0: c(data.seg.x0, 0, 1), y0: c(data.seg.y0, 0, 1), x1: c(data.seg.x1, 0, 1), y1: c(data.seg.y1, 0, 1),
-            c: /^#[0-9a-fA-F]{6}$/.test(data.seg.c) ? data.seg.c : "#111111", w: c(data.seg.w, 1, 20) };
+            c: /^#[0-9a-fA-F]{6}$/.test(data.seg.c) ? data.seg.c : "#111111", w: c(data.seg.w, 1, 24) };
           broadcast({ type: "DRAW_STROKE", seg, from: senderId });
         }
         return true;
@@ -2010,16 +2625,33 @@
         if (drawState.phase === "play" && senderId === drawState.drawerId) broadcast({ type: "DRAW_CLEAR", from: senderId });
         return true;
       }
+      if (data.type === "DRAW_SYNC_IMG") {
+        if (drawState.phase === "play" && senderId === drawState.drawerId && typeof data.img === "string" && data.img.length < 300000) {
+          broadcast({ type: "DRAW_SYNC_IMG", img: data.img, from: senderId });
+        }
+        return true;
+      }
       return false;
     }
 
     function handleExtraClient(data) {
       switch (data.type) {
-        case "REACT": showReaction(data.name, data.e); return true;
-        case "KICKED": wasKicked = true; showToast("🚫 تم طردك من الغرفة"); resetToHome(); return true;
+        case "REACT": showReaction(data.name, data.e); SFX.react(); return true;
+        case "KICKED": wasKicked = true; SFX.error(); showToast("🚫 تم طردك من الغرفة"); resetToHome(); return true;
         case "DRAW_UPDATE": applyDrawState(data.state); return true;
         case "DRAW_STROKE": if (data.from !== myId) drawSeg(data.seg); return true;
-        case "DRAW_CLEAR": if (!canDraw()) resetDrawCanvas(); return true;
+        case "DRAW_CLEAR": resetDrawCanvas(); drawSnapshots = []; return true;
+        case "DRAW_SYNC_IMG":
+          if (data.from !== myId) {
+            const img = new Image();
+            img.onload = () => { dctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height); };
+            img.src = data.img;
+          }
+          return true;
+        case "DRAW_GUESSED":
+          SFX.win();
+          if (data.pid === myId) launchConfetti(55);
+          return true;
         case "WYR_UPDATE": applyWyrState(data.state); return true;
         case "WLT_UPDATE": applyLieState(data.state); return true;
       }
@@ -2027,11 +2659,15 @@
     }
 
     function applyDrawState(st) {
+      const prevPhase = drawState.phase;
       if (!isHost) {
-        const wasActive = drawState.phase;
         drawState = { ...st };
         drawState.endsAt = Date.now() + (typeof st.left === "number" ? st.left : 0);
-        if (st.phase === "play" && wasActive !== "play") { try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
+      }
+      if (st.phase === "play" && prevPhase !== "play") {
+        SFX.start();
+        drawSnapshots = [];
+        try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
       }
       renderDrawGame();
       showScreen("screenGameDraw");
@@ -2042,15 +2678,15 @@
       const drawerName = players[drawState.drawerId]?.name || "لاعب";
       const isDrawer = drawState.drawerId === myId;
       if (drawState.phase === "play") {
-        info.textContent = isDrawer
-          ? `أنت ترسم الآن: ${drawState.word}`
-          : `${drawerName} يرسم الآن · الفئة: ${drawState.cat} · ${(drawState.hint || "").split("").join(" ")}`;
+        info.innerHTML = isDrawer
+          ? `✏️ أنت ترسم الآن: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span>`
+          : `👀 ${escapeHtml(drawerName)} يرسم الآن · الفئة: <span style="color:var(--accent-2);">${escapeHtml(drawState.cat)}</span> · <span style="letter-spacing:3px;">${escapeHtml((drawState.hint || "").split("").join(" "))}</span>`;
       } else if (drawState.phase === "end") {
-        info.textContent = `انتهت الجولة! الكلمة كانت: ${drawState.word}`;
+        info.innerHTML = `⏰ انتهت الجولة! الكلمة كانت: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span>`;
       } else {
         info.textContent = "في انتظار المضيف لبدء الجولة";
       }
-      document.querySelectorAll(".draw-color, #btnDrawClear").forEach(el => {
+      document.querySelectorAll(".draw-color, .brush-btn, #btnDrawClear, #btnDrawUndo").forEach(el => {
         el.style.display = canDraw() ? "" : "none";
       });
       document.querySelectorAll(".draw-color").forEach(el => el.classList.toggle("sel", el.dataset.c === strokeColor));
@@ -2059,14 +2695,23 @@
       renderDrawTimer();
     }
 
+    let lastTickSec = -1;
     function renderDrawTimer() {
       const el = $("drawTimer");
       if (!el) return;
       if (drawState.active && drawState.phase === "play") {
-        el.textContent = `⏱ ${Math.max(0, Math.ceil((drawState.endsAt - Date.now()) / 1000))} ث`;
-      } else el.textContent = "";
+        const sec = Math.max(0, Math.ceil((drawState.endsAt - Date.now()) / 1000));
+        el.textContent = `⏱ ${sec} ث`;
+        if (sec > 0 && sec <= 10 && sec !== lastTickSec) {
+          lastTickSec = sec;
+          SFX.tick();
+        }
+      } else {
+        el.textContent = "";
+        lastTickSec = -1;
+      }
     }
-    setInterval(renderDrawTimer, 500);
+    setInterval(renderDrawTimer, 400);
 
     const drawCanvas = $("drawCanvas");
     const dctx = drawCanvas.getContext("2d");
@@ -2074,12 +2719,24 @@
       dctx.fillStyle = "#ffffff";
       dctx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
     }
+    function saveDrawSnapshot() {
+      try {
+        if (drawSnapshots.length > 15) drawSnapshots.shift();
+        drawSnapshots.push(drawCanvas.toDataURL("image/png"));
+      } catch (e) {}
+    }
+    function setBrushSize(w) {
+      SFX.click();
+      strokeWidth = w;
+      document.querySelectorAll(".brush-btn").forEach(b => b.classList.toggle("sel", Number(b.dataset.w) === w));
+    }
     function drawSeg(seg) {
       if (!seg) return;
       const W = drawCanvas.width, H = drawCanvas.height;
       dctx.strokeStyle = seg.c;
       dctx.lineWidth = seg.w;
       dctx.lineCap = "round";
+      dctx.lineJoin = "round";
       dctx.beginPath();
       dctx.moveTo(seg.x0 * W, seg.y0 * H);
       dctx.lineTo(seg.x1 * W, seg.y1 * H);
@@ -2091,6 +2748,7 @@
     }
     drawCanvas.addEventListener("pointerdown", (e) => {
       if (!canDraw()) return;
+      saveDrawSnapshot();
       drawing = true;
       lastPt = normPt(e);
       e.preventDefault();
@@ -2108,13 +2766,27 @@
 
     document.querySelectorAll(".draw-color").forEach(btn => {
       btn.onclick = () => {
+        SFX.click();
         strokeColor = btn.dataset.c;
-        strokeWidth = strokeColor === "#ffffff" ? 16 : 6;
+        if (strokeColor === "#ffffff" && strokeWidth < 14) strokeWidth = 16;
         renderDrawGame();
       };
     });
+    $("btnDrawUndo").onclick = () => {
+      if (!canDraw() || !drawSnapshots.length) return;
+      SFX.click();
+      const prev = drawSnapshots.pop();
+      const img = new Image();
+      img.onload = () => {
+        dctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+        sendToHost({ type: "DRAW_SYNC_IMG", img: prev });
+      };
+      img.src = prev;
+    };
     $("btnDrawClear").onclick = () => {
       if (!canDraw()) return;
+      SFX.click();
+      saveDrawSnapshot();
       resetDrawCanvas();
       sendToHost({ type: "DRAW_CLEAR" });
     };
@@ -2134,6 +2806,7 @@
     }
 
     $("btnShare").onclick = () => {
+      SFX.click();
       const shareUrl = window.location.origin + window.location.pathname + "#" + roomCode;
       const text = `🎮 انضم لغرفتي في VOID PARTY! الكود: ${roomCode}`;
       if (navigator.share) {
@@ -2272,7 +2945,10 @@
     }
 
     function applyWyrState(st) {
+      const prevPhase = wyrState.phase;
       if (!isHost) wyrState = st;
+      if (st.phase === "vote" && prevPhase !== "vote") SFX.start();
+      if (st.phase === "reveal" && prevPhase !== "reveal") { SFX.win(); launchConfetti(45); }
       renderWyr(st);
       showScreen("screenGameWyr");
     }
@@ -2281,9 +2957,9 @@
       const st = stArg || wyrState;
       $("wyrCat").textContent = st.cat ? `الفئة: ${st.cat}` : "";
       const phaseText = {
-        vote: `صوّت سراً (${st.votedCount ?? 0}/${activeIds().length})`,
-        guess: `توقّع الخيار الأكثر شعبية (${st.guessedCount ?? 0}/${activeIds().length})`,
-        reveal: "النتائج",
+        vote: `1️⃣ صوّت سراً لخيارك (${st.votedCount ?? 0}/${activeIds().length})`,
+        guess: `2️⃣ توقّع الخيار الأكثر شعبية (${st.guessedCount ?? 0}/${activeIds().length})`,
+        reveal: "📊 النتائج النهائية",
         idle: "في انتظار المضيف لبدء الجولة"
       };
       $("wyrPhase").textContent = phaseText[st.phase] || "";
@@ -2296,26 +2972,34 @@
         const mine = st.phase === "vote" ? st.myVote : st.myGuess;
         btn.classList.toggle("sel", mine === i);
         btn.onclick = () => {
+          SFX.click();
           if (st.phase === "vote") sendToHost({ type: "WYR_VOTE", c: i });
           else if (st.phase === "guess") sendToHost({ type: "WYR_GUESS", g: i });
         };
       });
       const res = $("wyrResults");
       if (st.phase === "reveal" && st.counts) {
+        const total = (st.counts[0] + st.counts[1]) || 1;
         const lines = [0, 1].map(i => {
           const label = i === 0 ? st.a : st.b;
+          const pct = Math.round((st.counts[i] / total) * 100);
           const names = (st.names?.[i] || []).map(escapeHtml).join("، ") || "لا أحد";
           const mark = st.majority === i ? " 👑" : "";
-          return `<div class="scoreboard-row"><span>${escapeHtml(label)}${mark}</span><strong>${st.counts[i]}</strong></div><div style="font-size:0.8rem;color:var(--text-muted);padding:0 4px 8px;">${names}</div>`;
+          return `
+            <div class="scoreboard-row"><span>${escapeHtml(label)}${mark}</span><strong>${st.counts[i]} (${pct}%)</strong></div>
+            <div class="wyr-bar-bg"><div class="wyr-bar-fill" style="width:${pct}%;"></div></div>
+            <div style="font-size:0.8rem;color:var(--text-muted);padding:0 4px 8px;">${names}</div>
+          `;
         });
         const guesses = (st.guessList || []).map(g => `${escapeHtml(g.name)}: ${g.g === 0 ? "A" : g.g === 1 ? "B" : "—"}`).join(" · ");
         res.innerHTML = lines.join("") + `<div style="font-size:0.8rem;margin-top:6px;">توقعات الجميع: ${guesses}</div>`;
       } else res.innerHTML = "";
       const btn = $("btnWyrNext");
-      const label = st.phase === "vote" ? "انتقل للتوقّع" : st.phase === "guess" ? "اكشف النتائج" : st.phase === "reveal" ? "سؤال جديد" : "";
+      const label = st.phase === "vote" ? "انتقل للتوقّع ⏭️" : st.phase === "guess" ? "اكشف النتائج 👀" : st.phase === "reveal" ? "سؤال جديد 🔄" : "";
       btn.textContent = label;
       btn.onclick = () => {
         if (!isHost) return;
+        SFX.click();
         if (st.phase === "reveal") startWyrRound();
         else wyrAdvance(true);
       };
@@ -2328,6 +3012,12 @@
     // =====================================================
     let lieState = { active: false, phase: "idle", round: 0, idx: 0, order: [], subs: {}, votes: {}, scored: {} };
     let lieRoundNo = 0, lieView = null;
+
+    function fillLieIdea(txt) {
+      SFX.click();
+      $("lieInput").value = txt;
+      $("lieInput").focus();
+    }
 
     function startLieRound() {
       if (!isHost) return;
@@ -2433,7 +3123,10 @@
     }
 
     function applyLieState(v) {
+      const prevPhase = lieView?.phase;
       if (!isHost) lieView = v;
+      if (v.phase === "write" && prevPhase !== "write") SFX.start();
+      if (v.phase === "reveal" && prevPhase !== "reveal") { SFX.win(); launchConfetti(40); }
       renderLie(isHost ? lieBuild(myId) : v);
       showScreen("screenGameLie");
     }
@@ -2470,9 +3163,9 @@
 
       const next = $("btnLieNext");
       const label = {
-        write: "ابدأ التصويت", vote: "اكشف الجواب",
-        reveal: (v.idx + 1 < v.total) ? "الجملة التالية" : "إنهاء الجولة",
-        end: "جولة جديدة"
+        write: "ابدأ التصويت ⏭️", vote: "اكشف الجواب 👀",
+        reveal: (v.idx + 1 < v.total) ? "الجملة التالية ⏭️" : "إنهاء الجولة 🏁",
+        end: "جولة جديدة 🔄"
       }[v.phase] || "";
       next.textContent = label;
       next.style.display = label ? "" : "none";
@@ -2484,15 +3177,16 @@
     function submitLie(lie) {
       const input = $("lieInput");
       const text = input.value.trim();
-      if (!text) { showToast("⚠️ اكتب الجملة أولاً"); return; }
+      if (!text) { SFX.error(); showToast("⚠️ اكتب الجملة أولاً"); return; }
+      SFX.click();
       input.value = "";
       sendToHost({ type: "WLT_SUBMIT", text, lie });
     }
     $("lieSubmitTrue").onclick = () => submitLie(false);
     $("lieSubmitLie").onclick = () => submitLie(true);
-    $("lieVoteTrue").onclick = () => sendToHost({ type: "WLT_VOTE", v: "t" });
-    $("lieVoteLie").onclick = () => sendToHost({ type: "WLT_VOTE", v: "l" });
-    $("btnLieNext").onclick = () => { if (isHost) lieNext(); };
+    $("lieVoteTrue").onclick = () => { SFX.click(); sendToHost({ type: "WLT_VOTE", v: "t" }); };
+    $("lieVoteLie").onclick = () => { SFX.click(); sendToHost({ type: "WLT_VOTE", v: "l" }); };
+    $("btnLieNext").onclick = () => { if (isHost) { SFX.click(); lieNext(); } };
   </script>
 </body>
 </html>
