@@ -470,6 +470,10 @@
     .player-chip{cursor:default}
     .player-chip.offline{opacity:.5}
     .player-chip .pscore{font-weight:800;color:var(--accent);margin-inline-start:6px}
+  
+    .wyr-opt{flex:1;min-height:90px;padding:10px;border-radius:14px;border:2px solid var(--border);background:var(--bg-elevated);color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;font-family:inherit}
+    .wyr-opt.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+    .wyr-opt:disabled{opacity:.75;cursor:default}
   </style>
 </head>
 <body>
@@ -537,6 +541,10 @@
           <div class="g-title">🕵️ الجاسوس (برا السالفة)</div>
           <div class="g-desc">الجميع يعرف الكلمة السرية إلا واحد! اسألوا بعضكم في الفويس واكشفوا الجاسوس.</div>
         </div>
+        <div class="game-card" onclick="requestStartGame('wyr')">
+          <div class="g-title">🤔 أيهما تفضّل؟</div>
+          <div class="g-desc">صوّت سراً ثم توقّع الخيار الأكثر شعبية. الصح يأخذ النقاط، والمختلف يأخذ نقطة.</div>
+        </div>
         <div class="game-card" onclick="requestStartGame('draw')">
           <div class="g-title">🎨 رسم وتخمين</div>
           <div class="g-desc">واحد يرسم الكلمة السرية والباقون يخمّنون. أسرع تخمين يأخذ أعلى النقاط!</div>
@@ -593,6 +601,25 @@
         <button id="btnStartReflexRound" class="btn-primary host-only" style="padding: 8px 14px; font-size: 0.85rem;" onclick="hostTriggerReflex()">▶️ ابدأ الإشارة</button>
       </div>
       <div id="reflexScores"></div>
+    </section>
+
+    <!-- Game 4: Would You Rather -->
+    <section id="screenGameWyr" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent);">🤔 أيهما تفضّل؟</span>
+        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+      </div>
+      <div id="wyrCat" style="text-align:center; font-size:0.8rem; color: var(--text-muted);"></div>
+      <div id="wyrPhase" style="text-align:center; font-weight:800; margin: 6px 0;"></div>
+      <div style="display:flex; gap:10px; margin: 10px 0;">
+        <button id="wyrA" class="wyr-opt" data-o="0"></button>
+        <button id="wyrB" class="wyr-opt" data-o="1"></button>
+      </div>
+      <div id="wyrResults"></div>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+        <button id="btnWyrNext" class="btn-primary host-only" style="padding: 8px 14px; font-size: 0.85rem;"></button>
+      </div>
+      <div id="wyrScores" style="margin-top:10px;"></div>
     </section>
 
     <!-- Game 3: Draw & Guess -->
@@ -696,7 +723,7 @@
     }
 
     function showScreen(screenId) {
-      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw"].forEach(id => {
+      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr"].forEach(id => {
         $(id).classList.add("hidden");
       });
       $(screenId).classList.remove("hidden");
@@ -994,6 +1021,11 @@
         return;
       }
 
+      if (gameKey === "wyr") {
+        startWyrRound();
+        return;
+      }
+
       if (gameKey === "draw") {
         startDrawRound();
         return;
@@ -1029,6 +1061,7 @@
       clearTimeout(drawTimer);
       clearTimeout(reflexTimeout);
       drawState.active = false;
+      wyrState.active = false;
       broadcast({ type: "RETURN_LOBBY" });
     }
 
@@ -1311,6 +1344,10 @@
 
     // ----- رسائل المضيف الجديدة
     function handleExtraHost(senderId, data) {
+      if (data.type === "WYR_VOTE" || data.type === "WYR_GUESS" || data.type === "WYR_NEXT") {
+        handleWyrHost(senderId, data);
+        return true;
+      }
       if (data.type === "REACT") {
         if (REACTIONS.includes(data.e)) broadcast({ type: "REACT", e: data.e, name: players[senderId]?.name || "لاعب" });
         return true;
@@ -1339,6 +1376,7 @@
         case "DRAW_UPDATE": applyDrawState(data.state); return true;
         case "DRAW_STROKE": if (data.from !== myId) drawSeg(data.seg); return true;
         case "DRAW_CLEAR": if (!canDraw()) resetDrawCanvas(); return true;
+        case "WYR_UPDATE": applyWyrState(data.state); return true;
       }
       return false;
     }
@@ -1473,6 +1511,180 @@
       if (!pid || pid === myId) return;
       if (confirm(`طرد ${players[pid]?.name || "هذا اللاعب"} من الغرفة؟`)) kickPlayer(pid);
     };
+
+    // =====================================================
+    // ===== أيهما تفضّل؟ =====
+    // =====================================================
+    const WYR_BANK = [
+      { cat: "عام", a: "أن تعيش بدون إنترنت شهراً", b: "أن تعيش بدون كهرباء أسبوعاً" },
+      { cat: "عام", a: "أن تكون غنياً ووحيداً", b: "أن تكون فقيراً ومحاطاً بالأصدقاء" },
+      { cat: "عام", a: "أن تعرف المستقبل", b: "أن تغيّر الماضي" },
+      { cat: "عام", a: "أن تعيش في الماضي بلا جوال", b: "أن تعيش في المستقبل بجوال خارق" },
+      { cat: "عام", a: "أن لا تسمع أي صوت أبداً", b: "أن تسمع صوتك في كل مكان" },
+      { cat: "عام", a: "أن يكون عندك زر إلغاء ثانية", b: "أن يكون عندك زر تكرار آخر لحظة" },
+      { cat: "طعام", a: "أن تأكل الشكولاتة كل يوم", b: "أن تأكل الخضار كل يوم" },
+      { cat: "طعام", a: "كسكسي كل يوم", b: "شخشوخة كل يوم" },
+      { cat: "طعام", a: "قهوة كل صباح", b: "شاي بالنعناع كل صباح" },
+      { cat: "ألعاب", a: "أن تلعب ببجي مع غرباء دائماً", b: "أن تلعب فيفا مع الشلة دائماً" },
+      { cat: "ألعاب", a: "أن تملك ماين كرافت بلا حدود", b: "أن تملك روبلوكس بلا حدود" },
+      { cat: "ألعاب", a: "أن تخسر دائماً في الرانكد", b: "أن تفوز دائماً بفريق سيء" },
+      { cat: "أنمي", a: "أن تكون لوفي في ون بيس", b: "أن تكون ناروتو" },
+      { cat: "أنمي", a: "أن تملك قوة غوكو", b: "أن تملك ذكاء ليفي" },
+      { cat: "جزائر", a: "أن تسافر لوهران في الصيف", b: "أن تسافر لتمنراست في الشتاء" },
+      { cat: "جزائر", a: "أن تسمع الشاب خالد كل يوم", b: "أن تسمع سولكينغ كل يوم" },
+      { cat: "رياضة", a: "أن تسجّل هدف النهائي", b: "أن تصد ضربة الجزاء الحاسمة" },
+      { cat: "رياضة", a: "أن تشجّع فريقاً يفوز دائماً", b: "أن تشجّع فريقاً يخسر دائماً ويعشقه الجمهور" },
+      { cat: "عمر", a: "أن تعيش 100 سنة بصحة جيدة", b: "أن تعيش 25 سنة بكل ما تحب" }
+    ];
+    let wyrState = { active: false, phase: "idle", cat: "", a: "", b: "", round: 0, votedCount: 0, guessedCount: 0,
+      myVote: null, myGuess: null, counts: null, names: null, guessList: null, awarded: false };
+    let wyrVotes = {}, wyrGuesses = {}, wyrRound = 0, wyrCurrent = null;
+
+    function wyrRealIds() { return activeIds(); }
+    function wyrPickQuestion() {
+      const q = WYR_BANK[Math.floor(Math.random() * WYR_BANK.length)];
+      return q;
+    }
+
+    function startWyrRound() {
+      if (!isHost) return;
+      if (activeIds().length < 2) { showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!"); return; }
+      wyrRound++;
+      wyrCurrent = wyrPickQuestion();
+      wyrVotes = {}; wyrGuesses = {};
+      wyrState = { active: true, phase: "vote", cat: wyrCurrent.cat, a: wyrCurrent.a, b: wyrCurrent.b, round: wyrRound,
+        awarded: false, counts: null, names: null, guessList: null };
+      broadcastWyrState();
+      broadcast({ type: "PLAYERS_UPDATE", players });
+    }
+
+    function handleWyrHost(senderId, data) {
+      if (!isHost || !wyrState.active) return;
+      if (!wyrRealIds().includes(senderId)) return;
+      if (data.type === "WYR_VOTE" && wyrState.phase === "vote") {
+        if (data.c === 0 || data.c === 1) wyrVotes[senderId] = data.c;
+        if (wyrRealIds().every(id => wyrVotes[id] !== undefined)) wyrAdvance();
+        else broadcastWyrState();
+      } else if (data.type === "WYR_GUESS" && wyrState.phase === "guess") {
+        if (data.g === 0 || data.g === 1) wyrGuesses[senderId] = data.g;
+        if (wyrRealIds().every(id => wyrGuesses[id] !== undefined)) wyrAdvance();
+        else broadcastWyrState();
+      } else if (data.type === "WYR_NEXT" && senderId === myId) {
+        wyrAdvance(true);
+      }
+    }
+
+    // المضيف فقط: ينتقل بين المراحل
+    function wyrAdvance(force) {
+      if (!isHost || !wyrState.active) return;
+      if (wyrState.phase === "vote") {
+        if (!force && wyrRealIds().some(id => wyrVotes[id] === undefined)) return;
+        wyrState.phase = "guess";
+        broadcastWyrState();
+      } else if (wyrState.phase === "guess") {
+        if (!force && wyrRealIds().some(id => wyrGuesses[id] === undefined)) return;
+        wyrReveal();
+      } else if (wyrState.phase === "reveal" && force) {
+        startWyrRound();
+      }
+    }
+
+    function wyrReveal() {
+      const ids = wyrRealIds();
+      const counts = [0, 0];
+      ids.forEach(id => { if (wyrVotes[id] !== undefined) counts[wyrVotes[id]]++; });
+      const majority = counts[0] === counts[1] ? null : (counts[0] > counts[1] ? 0 : 1);
+      if (!wyrState.awarded) {
+        wyrState.awarded = true;
+        ids.forEach(id => {
+          if (majority !== null && wyrGuesses[id] === majority) addScore(id, 2);
+          if (majority === null && wyrGuesses[id] !== undefined) addScore(id, 2);
+          if (majority !== null && wyrVotes[id] !== undefined && wyrVotes[id] !== majority) addScore(id, 1);
+        });
+      }
+      wyrState.phase = "reveal";
+      wyrState.majority = majority;
+      wyrState.counts = counts;
+      wyrState.names = [
+        ids.filter(id => wyrVotes[id] === 0).map(id => players[id]?.name || "لاعب"),
+        ids.filter(id => wyrVotes[id] === 1).map(id => players[id]?.name || "لاعب")
+      ];
+      wyrState.guessList = ids.map(id => ({ name: players[id]?.name || "لاعب", g: wyrGuesses[id] }));
+      broadcastWyrState();
+      broadcast({ type: "PLAYERS_UPDATE", players });
+    }
+
+    // كل لاعب يرى فقط تصويته وتوقعه أثناء الجولة (السرية محفوظة)
+    function wyrBuild(pid) {
+      const ids = wyrRealIds();
+      const st = { ...wyrState,
+        votedCount: ids.filter(id => wyrVotes[id] !== undefined).length,
+        guessedCount: ids.filter(id => wyrGuesses[id] !== undefined).length,
+        myVote: wyrVotes[pid] ?? null,
+        myGuess: wyrGuesses[pid] ?? null };
+      if (wyrState.phase !== "reveal") { st.counts = null; st.names = null; st.guessList = null; st.majority = undefined; }
+      return st;
+    }
+
+    function broadcastWyrState() {
+      if (!isHost) return;
+      Object.entries(guestConns).forEach(([pid, conn]) => {
+        if (conn.open) conn.send({ type: "WYR_UPDATE", state: wyrBuild(pid) });
+      });
+      handleClientReceive({ type: "WYR_UPDATE", state: wyrBuild(myId) });
+    }
+
+    function applyWyrState(st) {
+      if (!isHost) wyrState = st;
+      renderWyr(st);
+      showScreen("screenGameWyr");
+    }
+
+    function renderWyr(stArg) {
+      const st = stArg || wyrState;
+      $("wyrCat").textContent = st.cat ? `الفئة: ${st.cat}` : "";
+      const phaseText = {
+        vote: `صوّت سراً (${st.votedCount ?? 0}/${activeIds().length})`,
+        guess: `توقّع الخيار الأكثر شعبية (${st.guessedCount ?? 0}/${activeIds().length})`,
+        reveal: "النتائج",
+        idle: "في انتظار المضيف لبدء الجولة"
+      };
+      $("wyrPhase").textContent = phaseText[st.phase] || "";
+      const btnA = $("wyrA"), btnB = $("wyrB");
+      btnA.textContent = st.a || "";
+      btnB.textContent = st.b || "";
+      const canAct = st.phase === "vote" || st.phase === "guess";
+      [btnA, btnB].forEach((btn, i) => {
+        btn.disabled = !canAct;
+        const mine = st.phase === "vote" ? st.myVote : st.myGuess;
+        btn.classList.toggle("sel", mine === i);
+        btn.onclick = () => {
+          if (st.phase === "vote") sendToHost({ type: "WYR_VOTE", c: i });
+          else if (st.phase === "guess") sendToHost({ type: "WYR_GUESS", g: i });
+        };
+      });
+      const res = $("wyrResults");
+      if (st.phase === "reveal" && st.counts) {
+        const lines = [0, 1].map(i => {
+          const label = i === 0 ? st.a : st.b;
+          const names = (st.names?.[i] || []).map(escapeHtml).join("، ") || "لا أحد";
+          const mark = st.majority === i ? " 👑" : "";
+          return `<div class="scoreboard-row"><span>${escapeHtml(label)}${mark}</span><strong>${st.counts[i]}</strong></div><div style="font-size:0.8rem;color:var(--text-muted);padding:0 4px 8px;">${names}</div>`;
+        });
+        const guesses = (st.guessList || []).map(g => `${escapeHtml(g.name)}: ${g.g === 0 ? "A" : g.g === 1 ? "B" : "—"}`).join(" · ");
+        res.innerHTML = lines.join("") + `<div style="font-size:0.8rem;margin-top:6px;">توقعات الجميع: ${guesses}</div>`;
+      } else res.innerHTML = "";
+      const btn = $("btnWyrNext");
+      const label = st.phase === "vote" ? "انتقل للتوقّع" : st.phase === "guess" ? "اكشف النتائج" : st.phase === "reveal" ? "سؤال جديد" : "";
+      btn.textContent = label;
+      btn.onclick = () => {
+        if (!isHost) return;
+        if (st.phase === "reveal") startWyrRound();
+        else wyrAdvance(true);
+      };
+      $("wyrScores").innerHTML = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0))
+        .map(p => `<div class="scoreboard-row"><span>${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`).join("");
+    }
   </script>
 </body>
 </html>
