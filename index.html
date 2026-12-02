@@ -1404,58 +1404,38 @@
     const ROOM_PREFIX = "VOID-PARTY-";
 
     const ICE_SERVERS_POOL = [
-      // Google & Cloudflare STUN
+      // Dedicated Metered Global TURN/STUN Servers (voidparty.metered.live)
+      { urls: "stun:stun.relay.metered.ca:80" },
       { urls: "stun:stun.l.google.com:19302" },
-      { urls: "stun:stun1.l.google.com:19302" },
-      { urls: "stun:stun2.l.google.com:19302" },
-      { urls: "stun:stun.cloudflare.com:3478" },
-      // Metered Global Relay Cluster 1 (UDP + TCP + TLS 443)
+      {
+        urls: "turn:global.relay.metered.ca:80",
+        username: "1d967be021ba3f71418994e0",
+        credential: "L9FYzdazzjF3Y1hB"
+      },
+      {
+        urls: "turn:global.relay.metered.ca:80?transport=tcp",
+        username: "1d967be021ba3f71418994e0",
+        credential: "L9FYzdazzjF3Y1hB"
+      },
+      {
+        urls: "turn:global.relay.metered.ca:443",
+        username: "1d967be021ba3f71418994e0",
+        credential: "L9FYzdazzjF3Y1hB"
+      },
+      {
+        urls: "turns:global.relay.metered.ca:443?transport=tcp",
+        username: "1d967be021ba3f71418994e0",
+        credential: "L9FYzdazzjF3Y1hB"
+      },
       {
         urls: "turn:a.relay.metered.ca:80",
-        username: "e8dd65b92f6dde43bc5b031d",
-        credential: "2872578283910426"
+        username: "1d967be021ba3f71418994e0",
+        credential: "L9FYzdazzjF3Y1hB"
       },
       {
-        urls: "turn:a.relay.metered.ca:80?transport=tcp",
-        username: "e8dd65b92f6dde43bc5b031d",
-        credential: "2872578283910426"
-      },
-      {
-        urls: "turn:a.relay.metered.ca:443",
-        username: "e8dd65b92f6dde43bc5b031d",
-        credential: "2872578283910426"
-      },
-      {
-        urls: "turns:a.relay.metered.ca:443?transport=tcp",
-        username: "e8dd65b92f6dde43bc5b031d",
-        credential: "2872578283910426"
-      },
-      // Metered OpenRelay Cluster 2 (UDP + TCP + TLS 443)
-      {
-        urls: "turn:openrelay.metered.ca:80",
-        username: "openrelayproject",
-        credential: "openrelayproject"
-      },
-      {
-        urls: "turn:openrelay.metered.ca:80?transport=tcp",
-        username: "openrelayproject",
-        credential: "openrelayproject"
-      },
-      {
-        urls: "turn:openrelay.metered.ca:443",
-        username: "openrelayproject",
-        credential: "openrelayproject"
-      },
-      {
-        urls: "turns:openrelay.metered.ca:443?transport=tcp",
-        username: "openrelayproject",
-        credential: "openrelayproject"
-      },
-      // ExpressTurn / Numb Viagenie Fallback TURN
-      {
-        urls: "turn:numb.viagenie.ca",
-        username: "webrtc@live.com",
-        credential: "muazkh"
+        urls: "turn:a.relay.metered.ca:443?transport=tcp",
+        username: "1d967be021ba3f71418994e0",
+        credential: "L9FYzdazzjF3Y1hB"
       }
     ];
 
@@ -1483,7 +1463,7 @@
     let players = {};
     let joinTimer = null;
     let heartbeatInterval = null;
-    let useRelayFallback = false;
+    let useRelayFallback = true;
 
     // Game States
     let spyState = {
@@ -1820,7 +1800,7 @@
       setConnStatus("reconnecting", "جاري إنشاء الغرفة...");
       $("btnCreateRoom").disabled = true;
 
-      peer = new Peer(ROOM_PREFIX + code, buildPeerConfig(false));
+      peer = new Peer(ROOM_PREFIX + code, buildPeerConfig(true));
 
       peer.on("open", (id) => {
         $("btnCreateRoom").disabled = false;
@@ -1914,7 +1894,7 @@
       isHost = false;
       roomCode = code;
       wasKicked = false;
-      useRelayFallback = false;
+      useRelayFallback = true;
       rejoinToken++;
       joinAsGuest(code, false);
     };
@@ -2079,7 +2059,7 @@
       players = {};
       isHost = false;
       roomCode = "";
-      useRelayFallback = false;
+      useRelayFallback = true;
       $("btnCreateRoom").disabled = false;
       $("btnJoinRoom").disabled = false;
       window.history.replaceState(null, "", window.location.pathname);
