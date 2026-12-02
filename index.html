@@ -541,6 +541,10 @@
           <div class="g-title">🕵️ الجاسوس (برا السالفة)</div>
           <div class="g-desc">الجميع يعرف الكلمة السرية إلا واحد! اسألوا بعضكم في الفويس واكشفوا الجاسوس.</div>
         </div>
+        <div class="game-card" onclick="requestStartGame('lie')">
+          <div class="g-title">🤥 الكذبة</div>
+          <div class="g-desc">اكتب جملة عن نفسك، حقيقية أو كاذبة. الباقون يخمّنون، ومن يخدع الجميع يكسب.</div>
+        </div>
         <div class="game-card" onclick="requestStartGame('wyr')">
           <div class="g-title">🤔 أيهما تفضّل؟</div>
           <div class="g-desc">صوّت سراً ثم توقّع الخيار الأكثر شعبية. الصح يأخذ النقاط، والمختلف يأخذ نقطة.</div>
@@ -601,6 +605,33 @@
         <button id="btnStartReflexRound" class="btn-primary host-only" style="padding: 8px 14px; font-size: 0.85rem;" onclick="hostTriggerReflex()">▶️ ابدأ الإشارة</button>
       </div>
       <div id="reflexScores"></div>
+    </section>
+
+    <!-- Game 5: Lie -->
+    <section id="screenGameLie" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent);">🤥 الكذبة</span>
+        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+      </div>
+      <div id="lieRound" style="text-align:center; font-size:0.8rem; color: var(--text-muted);"></div>
+      <div id="liePhase" style="text-align:center; font-weight:800; margin: 6px 0;"></div>
+      <div id="lieForm" style="display:none; margin: 8px 0;">
+        <input id="lieInput" type="text" maxlength="120" placeholder="اكتب جملة عنك..." style="width:100%; margin-bottom:8px;" />
+        <div style="display:flex; gap:8px;">
+          <button id="lieSubmitTrue" class="btn-primary" style="flex:1;">🟢 حقيقة</button>
+          <button id="lieSubmitLie" class="btn-secondary" style="flex:1;">🔴 كذبة</button>
+        </div>
+      </div>
+      <div id="lieStatement" style="min-height:70px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:1.1rem; font-weight:800; background: var(--bg-elevated); border-radius: 14px; padding: 12px; margin: 8px 0;"></div>
+      <div id="lieVoteBox" style="display:none; gap:10px; margin: 8px 0;">
+        <button id="lieVoteTrue" class="btn-primary" style="flex:1;">✅ صادقة</button>
+        <button id="lieVoteLie" class="btn-secondary" style="flex:1;">❌ كاذبة</button>
+      </div>
+      <div id="lieReveal" style="text-align:center; font-weight:800; margin: 6px 0;"></div>
+      <div style="display:flex; justify-content:center; margin-top:8px;">
+        <button id="btnLieNext" class="btn-primary host-only" style="padding: 8px 14px; font-size: 0.85rem;"></button>
+      </div>
+      <div id="lieScores" style="margin-top:10px;"></div>
     </section>
 
     <!-- Game 4: Would You Rather -->
@@ -723,7 +754,7 @@
     }
 
     function showScreen(screenId) {
-      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr"].forEach(id => {
+      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie"].forEach(id => {
         $(id).classList.add("hidden");
       });
       $(screenId).classList.remove("hidden");
@@ -1021,6 +1052,11 @@
         return;
       }
 
+      if (gameKey === "lie") {
+        startLieRound();
+        return;
+      }
+
       if (gameKey === "wyr") {
         startWyrRound();
         return;
@@ -1062,6 +1098,7 @@
       clearTimeout(reflexTimeout);
       drawState.active = false;
       wyrState.active = false;
+      lieState.active = false;
       broadcast({ type: "RETURN_LOBBY" });
     }
 
@@ -1344,6 +1381,10 @@
 
     // ----- رسائل المضيف الجديدة
     function handleExtraHost(senderId, data) {
+      if (data.type === "WLT_SUBMIT" || data.type === "WLT_VOTE") {
+        handleLieHost(senderId, data);
+        return true;
+      }
       if (data.type === "WYR_VOTE" || data.type === "WYR_GUESS" || data.type === "WYR_NEXT") {
         handleWyrHost(senderId, data);
         return true;
@@ -1377,6 +1418,7 @@
         case "DRAW_STROKE": if (data.from !== myId) drawSeg(data.seg); return true;
         case "DRAW_CLEAR": if (!canDraw()) resetDrawCanvas(); return true;
         case "WYR_UPDATE": applyWyrState(data.state); return true;
+        case "WLT_UPDATE": applyLieState(data.state); return true;
       }
       return false;
     }
@@ -1685,6 +1727,179 @@
       $("wyrScores").innerHTML = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0))
         .map(p => `<div class="scoreboard-row"><span>${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`).join("");
     }
+
+    // =====================================================
+    // ===== الكذبة =====
+    // =====================================================
+    // الجمل وهوية الكاتب والحقيقة محفوظة عند المضيف فقط
+    let lieState = { active: false, phase: "idle", round: 0, idx: 0, order: [], subs: {}, votes: {}, scored: {} };
+    let lieRoundNo = 0, lieView = null;
+
+    function startLieRound() {
+      if (!isHost) return;
+      if (activeIds().length < 2) { showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!"); return; }
+      lieRoundNo++;
+      lieState = { active: true, phase: "write", round: lieRoundNo, idx: 0, order: [], subs: {}, votes: {}, scored: {} };
+      broadcastLieState();
+    }
+
+    function shuffleArr(a) {
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+
+    function lieStartVote() {
+      if (!Object.keys(lieState.subs).length) { showToast("⚠️ لا توجد جمل بعد"); return; }
+      lieState.order = shuffleArr(Object.keys(lieState.subs));
+      lieState.idx = 0;
+      lieState.votes = {};
+      lieState.phase = "vote";
+      broadcastLieState();
+    }
+
+    function lieVoters() {
+      const cur = lieState.order[lieState.idx];
+      return activeIds().filter(id => id !== cur);
+    }
+
+    function handleLieHost(senderId, data) {
+      if (!isHost || !lieState.active || !activeIds().includes(senderId)) return;
+      if (data.type === "WLT_SUBMIT" && lieState.phase === "write") {
+        const text = String(data.text || "").trim().slice(0, 120);
+        if (!text || lieState.subs[senderId]) return;
+        lieState.subs[senderId] = { text, lie: data.lie === true };
+        if (activeIds().every(id => lieState.subs[id])) lieStartVote();
+        else broadcastLieState();
+      } else if (data.type === "WLT_VOTE" && lieState.phase === "vote") {
+        const cur = lieState.order[lieState.idx];
+        if (!cur || senderId === cur || lieState.votes[senderId] !== undefined) return;
+        if (data.v !== "t" && data.v !== "l") return;
+        lieState.votes[senderId] = data.v;
+        if (lieVoters().every(id => lieState.votes[id] !== undefined)) lieReveal(false);
+        else broadcastLieState();
+      }
+    }
+
+    // المضيف فقط: يحسب النقاط مرة واحدة لكل جملة
+    function lieReveal(force) {
+      if (lieState.phase !== "vote") return;
+      const cur = lieState.order[lieState.idx];
+      const sub = lieState.subs[cur];
+      const truthIsTrue = !sub.lie;
+      if (!lieState.scored[lieState.idx]) {
+        lieState.scored[lieState.idx] = true;
+        lieVoters().forEach(id => {
+          const v = lieState.votes[id];
+          if (v === undefined) return;
+          const saidTrue = v === "t";
+          if (saidTrue === truthIsTrue) addScore(id, 1);        // خمّن صواب
+          else addScore(cur, 1);                                  // خدعه الكاتب
+        });
+        broadcast({ type: "PLAYERS_UPDATE", players });
+      }
+      lieState.phase = "reveal";
+      broadcastLieState();
+    }
+
+    function lieNext() {
+      if (!isHost || !lieState.active) return;
+      if (lieState.phase === "write") lieStartVote();
+      else if (lieState.phase === "vote") lieReveal(true);
+      else if (lieState.phase === "reveal") {
+        lieState.idx++;
+        if (lieState.idx >= lieState.order.length) lieState.phase = "end";
+        else { lieState.votes = {}; lieState.phase = "vote"; }
+        broadcastLieState();
+      } else if (lieState.phase === "end") startLieRound();
+    }
+
+    function lieBuild(pid) {
+      const ids = activeIds();
+      const cur = lieState.order[lieState.idx];
+      const sub = cur ? lieState.subs[cur] : null;
+      const showing = (lieState.phase === "vote" || lieState.phase === "reveal") && sub;
+      return {
+        active: lieState.active, phase: lieState.phase, round: lieState.round, idx: lieState.idx,
+        total: lieState.order.length, submitted: ids.filter(id => lieState.subs[id]).length, playerCount: ids.length,
+        mySub: lieState.subs[pid] ? lieState.subs[pid].text : null,
+        text: showing ? sub.text : "",
+        isMine: !!cur && cur === pid,
+        voted: lieVoters().filter(id => lieState.votes[id] !== undefined).length,
+        voters: lieVoters().length,
+        myVote: lieState.votes[pid] ?? null,
+        reveal: lieState.phase === "reveal" && sub ? { author: players[cur]?.name || "لاعب", lie: sub.lie } : null
+      };
+    }
+
+    function broadcastLieState() {
+      if (!isHost) return;
+      Object.entries(guestConns).forEach(([pid, conn]) => {
+        if (conn.open) conn.send({ type: "WLT_UPDATE", state: lieBuild(pid) });
+      });
+      handleClientReceive({ type: "WLT_UPDATE", state: lieBuild(myId) });
+    }
+
+    function applyLieState(v) {
+      if (!isHost) lieView = v;
+      renderLie(isHost ? lieBuild(myId) : v);
+      showScreen("screenGameLie");
+    }
+
+    function renderLie(v) {
+      $("lieRound").textContent = v.round ? `الجولة ${v.round}` : "";
+      const phaseText = {
+        write: `اكتب جملة عنك واختر: حقيقة أو كذبة (${v.submitted}/${v.playerCount})`,
+        vote: `الجملة ${v.idx + 1} من ${v.total}: صادقة أم كاذبة؟ (${v.voted}/${v.voters})`,
+        reveal: v.reveal ? `كشف: ${v.reveal.author} قال ${v.reveal.lie ? "كذبة 🤥" : "الحقيقة ✅"}` : "",
+        end: "انتهت الجولة",
+        idle: "في انتظار المضيف لبدء الجولة"
+      };
+      $("liePhase").textContent = phaseText[v.phase] || "";
+
+      const form = $("lieForm");
+      form.style.display = (v.phase === "write" && v.mySub === null) ? "block" : "none";
+      const statement = $("lieStatement");
+      if (v.phase === "write" && v.mySub !== null) statement.textContent = `✏️ جملتك: ${v.mySub}`;
+      else if (v.phase === "vote" || v.phase === "reveal") statement.textContent = v.isMine ? `✏️ هذه جملتك: ${v.text}` : v.text;
+      else statement.textContent = "";
+
+      const voteBox = $("lieVoteBox");
+      voteBox.style.display = v.phase === "vote" ? "flex" : "none";
+      const canVote = v.phase === "vote" && !v.isMine && v.myVote === null;
+      $("lieVoteTrue").disabled = !canVote;
+      $("lieVoteLie").disabled = !canVote;
+      $("lieVoteTrue").style.opacity = canVote ? 1 : 0.5;
+      $("lieVoteLie").style.opacity = canVote ? 1 : 0.5;
+      if (v.myVote !== null && v.phase === "vote") $("liePhase").textContent += " · صوّتّ ✔";
+
+      $("lieReveal").textContent = v.phase === "reveal" && v.reveal && !v.isMine
+        ? `" ${v.text} " ← ${v.reveal.lie ? "كذبة" : "حقيقة"}` : "";
+
+      const next = $("btnLieNext");
+      const label = {
+        write: "ابدأ التصويت", vote: "اكشف الجواب",
+        reveal: (v.idx + 1 < v.total) ? "الجملة التالية" : "إنهاء الجولة",
+        end: "جولة جديدة"
+      }[v.phase] || "";
+      next.textContent = label;
+      next.style.display = label ? "" : "none";
+
+      $("lieScores").innerHTML = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0))
+        .map(p => `<div class="scoreboard-row"><span>${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`).join("");
+    }
+
+    function submitLie(lie) {
+      const input = $("lieInput");
+      const text = input.value.trim();
+      if (!text) { showToast("⚠️ اكتب الجملة أولاً"); return; }
+      input.value = "";
+      sendToHost({ type: "WLT_SUBMIT", text, lie });
+    }
+    $("lieSubmitTrue").onclick = () => submitLie(false);
+    $("lieSubmitLie").onclick = () => submitLie(true);
+    $("lieVoteTrue").onclick = () => sendToHost({ type: "WLT_VOTE", v: "t" });
+    $("lieVoteLie").onclick = () => sendToHost({ type: "WLT_VOTE", v: "l" });
+    $("btnLieNext").onclick = () => { if (isHost) lieNext(); };
   </script>
 </body>
 </html>
