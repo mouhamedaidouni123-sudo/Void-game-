@@ -1500,7 +1500,6 @@
     const ROOM_PREFIX = "VOID-PARTY-";
 
     const ICE_SERVERS_POOL = [
-      // Dedicated Metered Global TURN/STUN Servers (voidparty.metered.live)
       { urls: "stun:stun.relay.metered.ca:80" },
       { urls: "stun:stun.l.google.com:19302" },
       {
@@ -2014,7 +2013,6 @@
 
       peer = new Peer(buildPeerConfig(forceRelay));
 
-      // Auto-escalate to strict TURN relay if direct/standard ICE takes > 7.5s
       joinTimer = setTimeout(() => {
         if (!hostConn || !hostConn.open) {
           if (!forceRelay && !useRelayFallback) {
@@ -2598,10 +2596,75 @@
     let drawSnapshots = [];
     let rejoinToken = 0, wasKicked = false;
 
-    function normAr(str) {
-      return String(str || "").replace(/[ً-ٟـ]/g, "").replace(/[أإآٱ]/g, "ا")
-        .replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
+    function normAnswerText(str) {
+      return String(str || "")
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[^\u0600-\u06FFa-zA-Z0-9\s]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
     }
+
+    function normAr(str) {
+      return normAnswerText(str);
+    }
+
+    const ANSWER_STOPWORDS = new Set([
+      "ال", "the", "a", "an", "ابو", "أبو", "abu", "abdel", "عبد", "بن", "ابن", "al", "el"
+    ]);
+
+    function expandAnswerVariants(rawCandidate) {
+      const base = normAnswerText(rawCandidate);
+      if (!base) return [];
+      const set = new Set([base]);
+
+      const parts = base
+        .split(/[\s\/-]+/)
+        .map(p => p.trim())
+        .filter(p => p && p !== "و" && p !== "and");
+
+      if (parts.length > 1) {
+        parts.forEach(part => {
+          if (part.length >= 2 && !ANSWER_STOPWORDS.has(part)) {
+            set.add(part);
+          }
+        });
+      }
+
+      if (base.startsWith("ال") && base.length > 3) {
+        set.add(base.slice(2));
+      } else if (base.startsWith("the ") && base.length > 5) {
+        set.add(base.slice(4));
+      }
+
+      return Array.from(set);
+    }
+
+    function isAnswerMatch(userText, acceptedAnswers) {
+      const guessNorm = normAnswerText(userText);
+      if (!guessNorm) return false;
+
+      const guessVariants = expandAnswerVariants(guessNorm);
+      const list = Array.isArray(acceptedAnswers) ? acceptedAnswers : [acceptedAnswers];
+
+      for (const ans of list) {
+        const targetVariants = expandAnswerVariants(ans);
+        for (const g of guessVariants) {
+          for (const t of targetVariants) {
+            if (!g || !t) continue;
+            if (g === t) return true;
+            if (t.length >= 3 && g === t) return true;
+          }
+        }
+      }
+      return false;
+    }
+
     function activeIds() { return Object.keys(players).filter(id => !players[id].offline); }
     function addScore(id, n) { if (players[id]) players[id].score = (players[id].score || 0) + n; }
 
@@ -2668,7 +2731,7 @@
     function handleGuessChat(senderId, text) {
       if (handleSportChatGuess(senderId, text)) return true;
       if (!isHost || !drawState.active || drawState.phase !== "play") return false;
-      const isCorrect = normAr(text) === normAr(drawState.word);
+      const isCorrect = isAnswerMatch(text, [drawState.word]);
       if (senderId === drawState.drawerId) return isCorrect;
       if (!isCorrect) return false;
       if (!drawState.guessed[senderId]) handleCorrectGuess(senderId);
@@ -3335,39 +3398,39 @@
     $("btnLieNext").onclick = () => { if (isHost) { SFX.click(); lieNext(); } };
 
     // =====================================================
-    // ===== خمن اللاعب (صور حقيقية من ويكيبيديا + اختيارات + شات) =====
+    // ===== خمن اللاعب (صور حقيقية من ويكيبيديا + عربي وإنجليزي + شطر واحد) =====
     // =====================================================
     const FOOTBALL_PLAYERS = [
-      { name: "ليونيل ميسي", aliases: ["ميسي", "messi", "lionel messi"], wiki: "Lionel_Messi", nat: "🇦🇷 الأرجنتين", club: "إنتر ميامي", pos: "مهاجم" },
-      { name: "كريستيانو رونالدو", aliases: ["رونالدو", "كريستيانو", "ronaldo", "cristiano", "cr7"], wiki: "Cristiano_Ronaldo", nat: "🇵🇹 البرتغال", club: "النصر", pos: "مهاجم" },
-      { name: "رياض محرز", aliases: ["محرز", "mahrez", "riyad mahrez"], wiki: "Riyad_Mahrez", nat: "🇩🇿 الجزائر", club: "الأهلي", pos: "جناح" },
-      { name: "محمد صلاح", aliases: ["صلاح", "salah", "mohamed salah"], wiki: "Mohamed_Salah", nat: "🇪🇬 مصر", club: "ليفربول", pos: "جناح" },
-      { name: "كيليان مبابي", aliases: ["مبابي", "mbappe", "kylian mbappe"], wiki: "Kylian_Mbappé", nat: "🇫🇷 فرنسا", club: "ريال مدريد", pos: "مهاجم" },
-      { name: "لامين يامال", aliases: ["يامال", "لامين", "yamal", "lamine yamal"], wiki: "Lamine_Yamal", nat: "🇪🇸 إسبانيا", club: "برشلونة", pos: "جناح" },
-      { name: "نيمار", aliases: ["نيمار جونيور", "neymar"], wiki: "Neymar", nat: "🇧🇷 البرازيل", club: "سانتوس", pos: "مهاجم" },
-      { name: "إيرلينغ هالاند", aliases: ["هالاند", "haaland", "erling haaland"], wiki: "Erling_Haaland", nat: "🇳🇴 النرويج", club: "مانشستر سيتي", pos: "مهاجم" },
-      { name: "فينيسيوس جونيور", aliases: ["فينيسيوس", "فيني", "vinicius", "vini"], wiki: "Vinícius_Júnior", nat: "🇧🇷 البرازيل", club: "ريال مدريد", pos: "جناح" },
-      { name: "جود بيلينغهام", aliases: ["بيلينغهام", "بيلينجهام", "bellingham"], wiki: "Jude_Bellingham", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "ريال مدريد", pos: "وسط" },
-      { name: "كريم بنزيما", aliases: ["بنزيما", "بنزيمة", "benzema"], wiki: "Karim_Benzema", nat: "🇫🇷 فرنسا", club: "الاتحاد", pos: "مهاجم" },
-      { name: "لوكا مودريتش", aliases: ["مودريتش", "modric", "luka modric"], wiki: "Luka_Modrić", nat: "🇭🇷 كرواتيا", club: "ريال مدريد", pos: "وسط" },
-      { name: "كيفين دي بروين", aliases: ["دي بروين", "de bruyne", "kdb"], wiki: "Kevin_De_Bruyne", nat: "🇧🇪 بلجيكا", club: "مانشستر سيتي", pos: "وسط" },
-      { name: "روبرت ليفاندوفسكي", aliases: ["ليفاندوفسكي", "ليفا", "lewandowski"], wiki: "Robert_Lewandowski", nat: "🇵🇱 بولندا", club: "برشلونة", pos: "مهاجم" },
-      { name: "أشرف حكيمي", aliases: ["حكيمي", "hakimi", "achraf hakimi"], wiki: "Achraf_Hakimi", nat: "🇲🇦 المغرب", club: "باريس سان جيرمان", pos: "ظهير" },
-      { name: "يوسف بلايلي", aliases: ["بلايلي", "belaili", "youcef belaili"], wiki: "Youcef_Belaïli", nat: "🇩🇿 الجزائر", club: "الترجي", pos: "جناح" },
-      { name: "إسلام سليماني", aliases: ["سليماني", "slimani", "islam slimani"], wiki: "Islam_Slimani", nat: "🇩🇿 الجزائر", club: "المنتخب الجزائري", pos: "مهاجم" },
-      { name: "بغداد بونجاح", aliases: ["بونجاح", "bounedjah"], wiki: "Baghdad_Bounedjah", nat: "🇩🇿 الجزائر", club: "الشمال", pos: "مهاجم" },
-      { name: "إسماعيل بن ناصر", aliases: ["بن ناصر", "bennacer"], wiki: "Ismaël_Bennacer", nat: "🇩🇿 الجزائر", club: "ميلان / مارسيليا", pos: "وسط" },
-      { name: "محمد الأمين عمورة", aliases: ["عمورة", "amoura"], wiki: "Mohamed_Amoura", nat: "🇩🇿 الجزائر", club: "فولفسبورغ", pos: "مهاجم" },
-      { name: "ريان آيت نوري", aliases: ["آيت نوري", "ايت نوري", "ait nouri"], wiki: "Rayan_Aït-Nouri", nat: "🇩🇿 الجزائر", club: "وولفرهامبتون", pos: "ظهير" },
-      { name: "سيرجيو راموس", aliases: ["راموس", "ramos", "sergio ramos"], wiki: "Sergio_Ramos", nat: "🇪🇸 إسبانيا", club: "أسطورة الدفاع", pos: "مدافع" },
-      { name: "زين الدين زيدان", aliases: ["زيدان", "زيزو", "zidane", "zizou"], wiki: "Zinedine_Zidane", nat: "🇫🇷 فرنسا", club: "أسطورة ريال مدريد", pos: "وسط" },
-      { name: "رونالدينيو", aliases: ["ronaldinho"], wiki: "Ronaldinho", nat: "🇧🇷 البرازيل", club: "أسطورة برشلونة", pos: "صانع ألعاب" },
-      { name: "بيدري", aliases: ["pedri"], wiki: "Pedri", nat: "🇪🇸 إسبانيا", club: "برشلونة", pos: "وسط" },
-      { name: "رافينيا", aliases: ["raphinha"], wiki: "Raphinha", nat: "🇧🇷 البرازيل", club: "برشلونة", pos: "جناح" },
-      { name: "فيل فودين", aliases: ["فودين", "foden", "phil foden"], wiki: "Phil_Foden", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "مانشستر سيتي", pos: "وسط" },
-      { name: "هاري كين", aliases: ["كين", "kane", "harry kane"], wiki: "Harry_Kane", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "بايرن ميونخ", pos: "مهاجم" },
-      { name: "أنطوان غريزمان", aliases: ["غريزمان", "جريزمان", "griezmann"], wiki: "Antoine_Griezmann", nat: "🇫🇷 فرنسا", club: "أتلتيكو مدريد", pos: "مهاجم" },
-      { name: "أنخيل دي ماريا", aliases: ["دي ماريا", "di maria"], wiki: "Ángel_Di_María", nat: "🇦🇷 الأرجنتين", club: "بنفيكا", pos: "جناح" }
+      { name: "ليونيل ميسي", aliases: ["ليونيل", "ميسي", "lionel", "messi", "lionel messi", "leo messi", "ليو ميسي"], wiki: "Lionel_Messi", nat: "🇦🇷 الأرجنتين", club: "إنتر ميامي", pos: "مهاجم" },
+      { name: "كريستيانو رونالدو", aliases: ["كريستيانو", "رونالدو", "cristiano", "ronaldo", "cristiano ronaldo", "cr7"], wiki: "Cristiano_Ronaldo", nat: "🇵🇹 البرتغال", club: "النصر", pos: "مهاجم" },
+      { name: "رياض محرز", aliases: ["رياض", "محرز", "riyad", "mahrez", "riyad mahrez"], wiki: "Riyad_Mahrez", nat: "🇩🇿 الجزائر", club: "الأهلي", pos: "جناح" },
+      { name: "محمد صلاح", aliases: ["محمد", "صلاح", "mohamed", "muhammad", "salah", "mohamed salah", "mo salah"], wiki: "Mohamed_Salah", nat: "🇪🇬 مصر", club: "ليفربول", pos: "جناح" },
+      { name: "كيليان مبابي", aliases: ["كيليان", "مبابي", "kylian", "mbappe", "mbappé", "kylian mbappe"], wiki: "Kylian_Mbappé", nat: "🇫🇷 فرنسا", club: "ريال مدريد", pos: "مهاجم" },
+      { name: "لامين يامال", aliases: ["لامين", "يامال", "lamine", "yamal", "lamine yamal"], wiki: "Lamine_Yamal", nat: "🇪🇸 إسبانيا", club: "برشلونة", pos: "جناح" },
+      { name: "نيمار", aliases: ["نيمار جونيور", "neymar", "neymar jr"], wiki: "Neymar", nat: "🇧🇷 البرازيل", club: "سانتوس", pos: "مهاجم" },
+      { name: "إيرلينغ هالاند", aliases: ["هالاند", "إيرلينغ", "erling", "haaland", "erling haaland"], wiki: "Erling_Haaland", nat: "🇳🇴 النرويج", club: "مانشستر سيتي", pos: "مهاجم" },
+      { name: "فينيسيوس جونيور", aliases: ["فينيسيوس", "فيني", "vinicius", "vini", "vinicius junior"], wiki: "Vinícius_Júnior", nat: "🇧🇷 البرازيل", club: "ريال مدريد", pos: "جناح" },
+      { name: "جود بيلينغهام", aliases: ["بيلينغهام", "بيلينجهام", "جود", "jude", "bellingham", "jude bellingham"], wiki: "Jude_Bellingham", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "ريال مدريد", pos: "وسط" },
+      { name: "كريم بنزيما", aliases: ["بنزيما", "بنزيمة", "كريم", "karim", "benzema", "karim benzema"], wiki: "Karim_Benzema", nat: "🇫🇷 فرنسا", club: "الاتحاد", pos: "مهاجم" },
+      { name: "لوكا مودريتش", aliases: ["مودريتش", "لوكا", "luka", "modric", "modrić", "luka modric"], wiki: "Luka_Modrić", nat: "🇭🇷 كرواتيا", club: "ريال مدريد", pos: "وسط" },
+      { name: "كيفين دي بروين", aliases: ["دي بروين", "كيفين", "kevin", "de bruyne", "bruyne", "kdb"], wiki: "Kevin_De_Bruyne", nat: "🇧🇪 بلجيكا", club: "مانشستر سيتي", pos: "وسط" },
+      { name: "روبرت ليفاندوفسكي", aliases: ["ليفاندوفسكي", "ليفا", "روبرت", "robert", "lewandowski", "robert lewandowski"], wiki: "Robert_Lewandowski", nat: "🇵🇱 بولندا", club: "برشلونة", pos: "مهاجم" },
+      { name: "أشرف حكيمي", aliases: ["حكيمي", "أشرف", "achraf", "hakimi", "achraf hakimi"], wiki: "Achraf_Hakimi", nat: "🇲🇦 المغرب", club: "باريس سان جيرمان", pos: "ظهير" },
+      { name: "يوسف بلايلي", aliases: ["بلايلي", "يوسف", "youcef", "belaili", "belaïli", "youcef belaili"], wiki: "Youcef_Belaïli", nat: "🇩🇿 الجزائر", club: "الترجي", pos: "جناح" },
+      { name: "إسلام سليماني", aliases: ["سليماني", "إسلام", "islam", "slimani", "islam slimani"], wiki: "Islam_Slimani", nat: "🇩🇿 الجزائر", club: "المنتخب الجزائري", pos: "مهاجم" },
+      { name: "بغداد بونجاح", aliases: ["بونجاح", "بغداد", "baghdad", "bounedjah", "baghdad bounedjah"], wiki: "Baghdad_Bounedjah", nat: "🇩🇿 الجزائر", club: "الشمال", pos: "مهاجم" },
+      { name: "إسماعيل بن ناصر", aliases: ["بن ناصر", "إسماعيل", "ismael", "bennacer", "ismael bennacer"], wiki: "Ismaël_Bennacer", nat: "🇩🇿 الجزائر", club: "ميلان / مارسيليا", pos: "وسط" },
+      { name: "محمد الأمين عمورة", aliases: ["عمورة", "الأمين", "mohamed amoura", "amoura"], wiki: "Mohamed_Amoura", nat: "🇩🇿 الجزائر", club: "فولفسبورغ", pos: "مهاجم" },
+      { name: "ريان آيت نوري", aliases: ["آيت نوري", "ايت نوري", "ريان", "rayan", "ait nouri", "nouri"], wiki: "Rayan_Aït-Nouri", nat: "🇩🇿 الجزائر", club: "وولفرهامبتون", pos: "ظهير" },
+      { name: "سيرجيو راموس", aliases: ["راموس", "سيرجيو", "sergio", "ramos", "sergio ramos"], wiki: "Sergio_Ramos", nat: "🇪🇸 إسبانيا", club: "أسطورة الدفاع", pos: "مدافع" },
+      { name: "زين الدين زيدان", aliases: ["زيدان", "زيزو", "زين الدين", "zinedine", "zidane", "zizou", "zinedine zidane"], wiki: "Zinedine_Zidane", nat: "🇫🇷 فرنسا", club: "أسطورة ريال مدريد", pos: "وسط" },
+      { name: "رونالدينيو", aliases: ["ronaldinho", "رونالدينهو"], wiki: "Ronaldinho", nat: "🇧🇷 البرازيل", club: "أسطورة برشلونة", pos: "صانع ألعاب" },
+      { name: "بيدري", aliases: ["pedri", "بيدري غونزاليس"], wiki: "Pedri", nat: "🇪🇸 إسبانيا", club: "برشلونة", pos: "وسط" },
+      { name: "رافينيا", aliases: ["raphinha", "رافينيا دياز"], wiki: "Raphinha", nat: "🇧🇷 البرازيل", club: "برشلونة", pos: "جناح" },
+      { name: "فيل فودين", aliases: ["فودين", "فيل", "phil", "foden", "phil foden"], wiki: "Phil_Foden", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "مانشستر سيتي", pos: "وسط" },
+      { name: "هاري كين", aliases: ["كين", "هاري", "harry", "kane", "harry kane"], wiki: "Harry_Kane", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "بايرن ميونخ", pos: "مهاجم" },
+      { name: "أنطوان غريزمان", aliases: ["غريزمان", "جريزمان", "أنطوان", "antoine", "griezmann", "antoine griezmann"], wiki: "Antoine_Griezmann", nat: "🇫🇷 فرنسا", club: "أتلتيكو مدريد", pos: "مهاجم" },
+      { name: "أنخيل دي ماريا", aliases: ["دي ماريا", "أنخيل", "angel", "di maria", "maria", "angel di maria"], wiki: "Ángel_Di_María", nat: "🇦🇷 الأرجنتين", club: "بنفيكا", pos: "جناح" }
     ];
 
     const SPORT_ROUND_MS = 25000;
@@ -3460,15 +3523,22 @@
       broadcast({ type: "SPORT_UPDATE", state: payload });
     }
 
-
+    function getPlayerAcceptedAnswers(target) {
+      if (!target) return [];
+      const fromSlug = target.wiki ? target.wiki.replace(/_/g, " ") : "";
+      return [
+        target.name,
+        fromSlug,
+        ...(Array.isArray(target.aliases) ? target.aliases : [])
+      ].filter(Boolean);
+    }
 
     function handleSportChatGuess(senderId, text) {
       if (!isHost || !sportState.active || sportState.phase !== "play") return false;
       const target = FOOTBALL_PLAYERS[sportState.playerIdx];
       if (!target) return false;
-      const guess = normAr(text);
-      const validNames = [target.name, ...(target.aliases || [])].map(normAr);
-      const isMatch = validNames.some(v => v && (guess === v || (v.length >= 4 && guess.includes(v))));
+      const accepted = getPlayerAcceptedAnswers(target);
+      const isMatch = isAnswerMatch(text, accepted);
       if (!isMatch) return false;
       if (!sportState.guessed[senderId]) {
         awardSportPlayer(senderId);
@@ -3540,14 +3610,13 @@
         if (myPts) {
           statusEl.innerHTML = `<span style="color:var(--success);">✅ إجابة صحيحة! ربحت +${myPts} نقاط</span>`;
         } else {
-          statusEl.textContent = "🔍 من هو هذا اللاعب؟ اكتب اسمه في الشات قبل الجميع!";
+          statusEl.textContent = "🔍 من هو هذا اللاعب؟ اكتب اسمه بالعربية أو الإنجليزية (أو شطراً واحداً) في الشات!";
         }
       } else if (sportState.phase === "end") {
         chatPrompt.classList.add("hidden");
         statusEl.textContent = "🏆 انتهت الجولة!";
       }
 
-      // Load image directly on client if host hasn't synced URL yet
       let imgSrc = sportState.imgUrl;
       if (!imgSrc && sportState.wikiSlug) {
         imgSrc = await fetchWikiPlayerImage(sportState.wikiSlug);
@@ -3577,7 +3646,6 @@
         fallbackTxt.textContent = "اعتماد التلميحات لتخمين اللاعب:";
       }
 
-      // Progressive blur effect during play
       updateSportBlur();
 
       hintsEl.innerHTML = `
@@ -3585,8 +3653,6 @@
         <span class="sport-hint-pill">🏟️ ${escapeHtml(sportState.club)}</span>
         <span class="sport-hint-pill">📌 ${escapeHtml(sportState.pos)}</span>
       `;
-
-
 
       if (sportState.phase === "end") {
         revealBox.classList.remove("hidden");
