@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VOID PARTY — ألعاب الفويد الجماعية</title>
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <script src="./void-network.js"></script>
   <style>
     :root {
       --bg-main: #0a090d;
@@ -720,7 +721,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ====== STATE & NETWORKING (PeerJS with Multi-TURN Relay for 4G <-> PC) ======
+    // ====== STATE & NETWORKING (VOID central Socket.IO transport) ====== (PeerJS with Multi-TURN Relay for 4G <-> PC) ======
     const ROOM_PREFIX = "VOID-PARTY-";
     const peerConfig = {
       debug: 2,
