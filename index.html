@@ -4,128 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VOID PARTY — ألعاب الفويد الجماعية</title>
-  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-  <script>
-  (() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const fromUrl = params.get('voidServer');
-      const saved = localStorage.getItem('VOID_SERVER_URL');
-      const candidate = fromUrl || saved || window.location.origin;
-      const parsed = new URL(candidate);
-      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Invalid server URL');
-      window.VOID_SERVER_URL = parsed.origin;
-      if (fromUrl) localStorage.setItem('VOID_SERVER_URL', parsed.origin);
-    } catch (error) {
-      console.warn('VOID server URL configuration:', error);
-      window.VOID_SERVER_URL = window.location.origin;
-    }
-  })();
-</script>
-
-  <script>
-/* VOID multiplayer transport adapter.
- * Keeps the existing PeerJS-like API used by index.html while relaying room data
- * through the centrally hosted Socket.IO server in server.js.
- */
-(() => {
-  'use strict';
-  const SOCKET_URL = window.VOID_SERVER_URL || window.location.origin;
-  class MiniEmitter {
-    constructor() { this.events = Object.create(null); }
-    on(name, fn) { (this.events[name] ||= []).push(fn); return this; }
-    emit(name, value) { for (const fn of [...(this.events[name] || [])]) { try { fn(value); } catch (e) { console.error(e); } } }
-  }
-  class VoidConnection extends MiniEmitter {
-    constructor(peer, role, remoteId) {
-      super(); this.owner = peer; this.role = role; this.peer = remoteId; this.peerId = remoteId;
-      this.open = false; this.closed = false;
-    }
-    _open() { if (this.closed || this.open) return; this.open = true; this.emit('open'); }
-    _data(data) { if (!this.closed) this.emit('data', data); }
-    send(data) {
-      if (!this.open || this.closed) throw new Error('Connection is not open');
-      if (this.role === 'guest') this.owner.socket.emit('void:guest-data', { data });
-      else this.owner.socket.emit('void:host-data', { target: this.peerId, data });
-    }
-    close() {
-      if (this.closed) return; this.closed = true; this.open = false;
-      if (this.role === 'guest') this.owner.socket.emit('void:guest-close');
-      else this.owner.socket.emit('void:host-close-guest', { target: this.peerId });
-      this.emit('close');
-    }
-  }
-  class Peer extends MiniEmitter {
-    constructor(idOrOptions, options) {
-      super();
-      this.host = typeof idOrOptions === 'string';
-      this.requestedId = this.host ? idOrOptions : '';
-      this.options = this.host ? (options || {}) : (idOrOptions || {});
-      this.destroyed = false; this.disconnected = false;
-      this.connections = Object.create(null); this.socket = null;
-      this._connectSocket();
-    }
-    _connectSocket() {
-      if (this.destroyed) return;
-      if (typeof window.io !== 'function') {
-        this.emit('error', { type: 'socket-error', message: 'Socket.IO client missing' }); return;
-      }
-      this.socket = window.io(SOCKET_URL, { transports: ['websocket', 'polling'], reconnection: true, reconnectionAttempts: 8, timeout: 12000 });
-      this.socket.on('connect', () => {
-        this.disconnected = false;
-        if (this.host) {
-          this.socket.emit('void:host-register', { roomId: this.requestedId }, (res) => {
-            if (!res || !res.ok) { this.emit('error', { type: res?.code === 'ROOM_EXISTS' ? 'unavailable-id' : 'server-error' }); return; }
-            this.id = this.requestedId; this.emit('open', this.id);
-          });
-        } else {
-          this.id = this.socket.id; this.emit('open', this.id);
-        }
-      });
-      this.socket.on('disconnect', () => {
-        this.disconnected = true;
-        for (const conn of Object.values(this.connections)) { if (!conn.closed) { conn.closed = true; conn.open = false; conn.emit('close'); } }
-        if (this._guestConn && !this._guestConn.closed) { this._guestConn.closed = true; this._guestConn.open = false; this._guestConn.emit('close'); }
-        this.emit('disconnected');
-      });
-      this.socket.on('connect_error', () => this.emit('error', { type: 'network' }));
-      this.socket.on('void:guest-connected', ({ guestId }) => {
-        if (!this.host || !guestId) return;
-        const conn = new VoidConnection(this, 'host', guestId);
-        this.connections[guestId] = conn; this.emit('connection', conn); conn._open();
-      });
-      this.socket.on('void:host-data', ({ data }) => {
-        const conn = this._guestConn; if (conn) conn._data(data);
-      });
-      this.socket.on('void:guest-data', ({ guestId, data }) => {
-        const conn = this.connections[guestId]; if (conn) conn._data(data);
-      });
-      this.socket.on('void:guest-left', ({ guestId }) => {
-        const conn = this.connections[guestId]; if (conn && !conn.closed) { conn.closed = true; conn.open = false; conn.emit('close'); }
-      });
-      this.socket.on('void:room-closed', () => this.emit('error', { type: 'peer-unavailable' }));
-    }
-    connect(peerId) {
-      const conn = new VoidConnection(this, 'guest', peerId); this._guestConn = conn;
-      const roomId = String(peerId || '');
-      this.socket.emit('void:room-join', { roomId }, (res) => {
-        if (!res || !res.ok) { this.emit('error', { type: res?.code === 'ROOM_NOT_FOUND' ? 'peer-unavailable' : 'server-error' }); return; }
-        conn.peerId = roomId; conn._open();
-      });
-      return conn;
-    }
-    reconnect() { if (this.socket && !this.socket.connected) this.socket.connect(); }
-    destroy() {
-      if (this.destroyed) return; this.destroyed = true;
-      if (this.socket) { this.socket.emit('void:leave'); this.socket.disconnect(); }
-      Object.values(this.connections).forEach(c => { c.closed = true; c.open = false; c.emit('close'); });
-      if (this._guestConn) { this._guestConn.closed = true; this._guestConn.open = false; this._guestConn.emit('close'); }
-    }
-  }
-  window.Peer = Peer;
-})();
-
-  </script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg-main: #0a090d;
@@ -292,7 +171,7 @@
       margin: 0 2px;
     }
 
-    /* Void Universe Hub Modal / Drawer */
+    /* Void Universe Hub Modal */
     .hub-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1043,14 +922,15 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ====== STATE & NETWORKING (VOID central Socket.IO transport) ======
+    // ====== STATE & NETWORKING (PeerJS Cloud with STUN/TURN for Mobile + PC) ======
     const ROOM_PREFIX = "VOID-PARTY-";
     const peerConfig = {
-      debug: 2,
+      debug: 1,
       config: {
         iceServers: [
           { urls: "stun:stun.l.google.com:19302" },
           { urls: "stun:stun1.l.google.com:19302" },
+          { urls: "stun:stun2.l.google.com:19302" },
           {
             urls: "turn:openrelay.metered.ca:80",
             username: "openrelayproject",
@@ -1510,7 +1390,7 @@
 
       joinTimer = setTimeout(() => {
         if (!hostConn || !hostConn.open) {
-          failJoin("⏳ انتهت مهلة الانضمام. تأكد أن المضيف ما زال داخل الغرفة وأنكما تستخدمان نفس خادم VOID ونفس الكود.");
+          failJoin("⏳ انتهت مهلة الانضمام. تأكد أن المضيف ما زال داخل الغرفة وأن الكود صحيح.");
         }
       }, 15000);
 
