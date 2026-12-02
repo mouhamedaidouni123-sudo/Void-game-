@@ -1,1044 +1,1074 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>صائد الثعبان العملاق - تصميم Kenney</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap');
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VOID PARTY — ألعاب الفويد الجماعية</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0a090d;
+      --bg-card: #13111a;
+      --bg-elevated: #1b1826;
+      --accent: #9b6bff;
+      --accent-hover: #834ef7;
+      --accent-glow: rgba(155, 107, 255, 0.28);
+      --text-main: #f3f1f8;
+      --text-muted: #9892ab;
+      --border: rgba(155, 107, 255, 0.22);
+      --success: #34d399;
+      --danger: #f87171;
+      --warning: #fbbf24;
+    }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  body {
-    background: #2b2623;
-    color: #fff8eb;
-    font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
-    overflow: hidden;
-    width: 100vw;
-    height: 100vh;
-    touch-action: none;
-  }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(155, 107, 255, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(109, 40, 217, 0.1), transparent 45%);
+    }
 
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-  /* Kenney-inspired UI Panels & Chunky Arcade Buttons */
-  .kenney-panel {
-    background: #f4e6c8;
-    color: #3d2b1f;
-    border: 4px solid #3d2b1f;
-    border-radius: 16px;
-    box-shadow: 0 6px 0 #3d2b1f, inset 0 4px 0 #fff7e6;
-  }
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
 
-  .kenney-badge {
-    background: #f4e6c8;
-    color: #3d2b1f;
-    border: 3.5px solid #3d2b1f;
-    border-radius: 14px;
-    padding: 6px 14px;
-    font-size: 14px;
-    font-weight: 800;
-    box-shadow: 0 4px 0 #3d2b1f, inset 0 3px 0 #fff7e6;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  .kenney-badge span {
-    color: #c93b2b;
-    font-weight: 900;
-  }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #5b21b6);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
 
-  #ui-top {
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    right: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    pointer-events: none;
-    z-index: 10;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+    .brand-title h1 {
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+    }
 
-  #controls-bar {
-    position: fixed;
-    bottom: 14px;
-    left: 14px;
-    z-index: 10;
-    display: flex;
-    gap: 8px;
-  }
+    .brand-title span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
 
-  .kenney-btn {
-    font-family: 'Cairo', sans-serif;
-    border: 3.5px solid #3d2b1f;
-    border-radius: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
-    outline: none;
-  }
+    .status-pill {
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-  .kenney-btn:active {
-    transform: translateY(4px);
-  }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
 
-  .btn-toggle {
-    background: #d9c5a0;
-    color: #3d2b1f;
-    padding: 8px 14px;
-    font-size: 13px;
-    box-shadow: 0 4px 0 #3d2b1f, inset 0 3px 0 #efe0c2;
-  }
+    .status-pill.connected .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
 
-  .btn-toggle:active {
-    box-shadow: 0 0 0 #3d2b1f, inset 0 2px 0 #cbb48b;
-  }
+    /* Cards & Controls */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
 
-  .btn-toggle.active {
-    background: #6cc24a;
-    color: #1f3314;
-    box-shadow: 0 4px 0 #3d2b1f, inset 0 3px 0 #9be07d;
-  }
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-  .btn-toggle.active:active {
-    box-shadow: 0 0 0 #3d2b1f, inset 0 2px 0 #57a637;
-  }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
 
-  .overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(25, 22, 20, 0.82);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 20;
-    padding: 20px;
-    text-align: center;
-  }
+    label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
 
-  .hidden { display: none !important; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
 
-  .modal-box {
-    max-width: 520px;
-    width: 100%;
-    padding: 24px 20px;
-  }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
 
-  h1 {
-    font-size: 28px;
-    font-weight: 900;
-    color: #d94e32;
-    margin-bottom: 10px;
-    text-shadow: 0 2px 0 #fff7e6;
-  }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
 
-  p {
-    color: #4a3525;
-    font-weight: 700;
-    line-height: 1.65;
-    margin-bottom: 20px;
-    font-size: 15px;
-  }
+    button {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
 
-  .btn-main {
-    background: #f5b82e;
-    color: #3d2b1f;
-    border-width: 4px;
-    padding: 12px 30px;
-    font-size: 18px;
-    font-weight: 900;
-    box-shadow: 0 5px 0 #3d2b1f, inset 0 3px 0 #ffe082;
-  }
+    button:active {
+      transform: scale(0.97);
+    }
 
-  .btn-main:active {
-    box-shadow: 0 1px 0 #3d2b1f, inset 0 2px 0 #e0a31b;
-  }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
 
-  .upgrades-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 12px;
-    width: 100%;
-    margin-top: 8px;
-  }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
 
-  .upgrade-card {
-    background: #fff7e6;
-    border: 3.5px solid #3d2b1f;
-    border-radius: 14px;
-    padding: 14px 10px;
-    cursor: pointer;
-    box-shadow: 0 4px 0 #3d2b1f;
-    transition: transform 0.1s ease, background 0.1s ease;
-  }
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
 
-  .upgrade-card:hover {
-    background: #ffe9b8;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 0 #3d2b1f;
-  }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
 
-  .upgrade-card:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 #3d2b1f;
-  }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
 
-  .upgrade-card h3 {
-    color: #2b7a9b;
-    font-size: 15px;
-    font-weight: 900;
-    margin-bottom: 6px;
-  }
+    .btn-full {
+      width: 100%;
+    }
 
-  .upgrade-card span {
-    font-size: 12px;
-    font-weight: 700;
-    color: #4a3525;
-    display: block;
-  }
+    .hidden {
+      display: none !important;
+    }
 
-  .hero-row { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:10px 0 14px; max-height:150px; overflow-y:auto; }
-  .hero-btn { width:48px; height:48px; border-radius:10px; border:3px solid #3d2b1f; background-color:#f4e6c8; background-repeat:no-repeat; image-rendering:pixelated; cursor:pointer; padding:0; box-shadow:0 3px 0 #3d2b1f; }
-  .hero-btn.sel { border-color:#f5b82e; background-color:#ffe49a; transform:translateY(-2px); }
-  .hero-credit { font-size:11px; opacity:.7; margin-top:6px; }
-</style>
+    /* Room Code Banner */
+    .room-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(155, 107, 255, 0.16), rgba(27, 24, 38, 0.9));
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .room-code-text {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: var(--accent);
+      font-family: monospace;
+    }
+
+    /* Players List */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .player-chip {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+    }
+
+    .player-chip .tag {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    /* Game Selector Cards */
+    .games-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .games-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: right;
+    }
+
+    .game-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .game-card .g-title {
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fff;
+    }
+
+    .game-card .g-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Game Areas */
+    .game-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Spy Game Styles */
+    .role-box {
+      background: var(--bg-elevated);
+      border: 1px dashed var(--accent);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .role-word {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 8px 0;
+    }
+
+    .vote-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .vote-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px;
+      border-radius: 12px;
+      justify-content: space-between;
+    }
+
+    .vote-btn.voted {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    /* Reflex Arena Styles */
+    .reflex-pad {
+      height: 230px;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s;
+      border: 2px solid var(--border);
+    }
+
+    .reflex-pad.wait {
+      background: #271524;
+      border-color: var(--danger);
+    }
+
+    .reflex-pad.go {
+      background: #0f3b2c;
+      border-color: var(--success);
+      box-shadow: 0 0 30px rgba(52, 211, 153, 0.35);
+    }
+
+    .reflex-pad.idle {
+      background: var(--bg-elevated);
+    }
+
+    .reflex-big {
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .scoreboard-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+
+    /* Quick Chat */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-messages {
+      height: 115px;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .chat-msg span.sender {
+      color: var(--accent);
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <!-- Top Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-logo">V</div>
+        <div class="brand-title">
+          <h1>VOID PARTY</h1>
+          <span>منصة ألعاب الشلة • ديسكورد</span>
+        </div>
+      </div>
+      <div id="connStatus" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="connText">غير متصل</span>
+      </div>
+    </header>
 
-<div id="ui-top">
-  <div class="kenney-badge">الموجة: <span id="wave-val">1</span></div>
-  <div class="kenney-badge">النقاط: <span id="score-val">0</span></div>
-  <div class="kenney-badge">أجزاء الثعبان: <span id="parts-val">0</span></div>
-</div>
+    <!-- Screen 1: Welcome / Connect -->
+    <section id="screenHome" class="card">
+      <h2>⚡ الدخول إلى صالة الفويد</h2>
+      <div class="input-group">
+        <label for="playerNameInput">اسمك في الجلسة</label>
+        <input id="playerNameInput" type="text" maxlength="16" placeholder="اكتب اسمك (مثلاً: ice)" />
+      </div>
 
-<div id="controls-bar">
-  <button id="auto-fire-btn" class="kenney-btn btn-toggle active">إطلاق تلقائي: مفعل</button>
-  <button id="sound-btn" class="kenney-btn btn-toggle active">الصوت: مفعل</button>
-    <button id="pause-btn" class="kenney-btn btn-toggle">⏸ إيقاف مؤقت</button>
-</div>
+      <div class="btn-row" style="margin-bottom: 14px;">
+        <button id="btnCreateRoom" class="btn-primary">➕ إنشاء غرفة جديدة</button>
+        <button id="btnShowJoin" class="btn-secondary">🔑 دخول بكود غرفة</button>
+      </div>
 
-<div id="start-screen" class="overlay">
-  <div class="kenney-panel modal-box">
-    <h1>🐍 صائد الثعبان العملاق</h1>
-    <p>الثعبان العملاق يزحف على المسار! كل جزء من جسمه يحمل نقاط دم خاصة به. عند تدمير أي جزء، يتراجع الثعبان للخلف بمقدار المسافة المكسورة تماماً!</p>
-    <p style="margin-bottom:4px">اختر شخصيتك:</p>
-    <div class="hero-row" id="hero-row"></div>
-    <p id="best-line" style="margin-top:6px;font-weight:800"></p>
-    <p class="hero-credit">شخصيات: Kenney (CC0)</p>
-    <button id="start-btn" class="kenney-btn btn-main">ابدأ المعركة</button>
+      <div id="joinBox" class="hidden" style="border-top: 1px solid var(--border); padding-top: 12px;">
+        <div class="input-group">
+          <label for="roomCodeInput">كود الغرفة (4 أحرف/أرقام)</label>
+          <input id="roomCodeInput" type="text" maxlength="6" placeholder="مثلاً: V7K2" style="text-transform: uppercase; letter-spacing: 3px; text-align: center; font-weight: bold;" />
+        </div>
+        <button id="btnJoinRoom" class="btn-primary btn-full">🚀 انضمام الآن</button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Lobby -->
+    <section id="screenLobby" class="card hidden">
+      <div class="room-banner">
+        <div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);">كود الغرفة (شاركه في ديسكورد)</div>
+          <div id="displayRoomCode" class="room-code-text">----</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button id="btnCopyCode" class="btn-secondary" style="padding: 8px 12px; font-size: 0.85rem;">📋 نسخ</button>
+          <button id="btnLeaveRoom" class="btn-danger" style="padding: 8px 12px; font-size: 0.85rem;">خروج</button>
+        </div>
+      </div>
+
+      <h2>👥 المتواجدون في الغرفة (<span id="playerCount">1</span>)</h2>
+      <div id="playersList" class="players-grid"></div>
+
+      <h2>🎮 اختر لعبة للبدء</h2>
+      <p id="hostHint" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+        فقط منشئ الغرفة (Host) يمكنه تشغيل اللعبة للجميع.
+      </p>
+      <div class="games-list">
+        <div class="game-card" onclick="requestStartGame('spy')">
+          <div class="g-title">🕵️ الجاسوس (برا السالفة)</div>
+          <div class="g-desc">الجميع يعرف الكلمة السرية إلا واحد! اسألوا بعضكم في الفويس واكشفوا الجاسوس.</div>
+        </div>
+        <div class="game-card" onclick="requestStartGame('reflex')">
+          <div class="g-title">⚡ تحدي البرق (سرعة اللمس)</div>
+          <div class="g-desc">انتظر اللون الأخضر واضغط بأسرع جزء من الثانية لهزيمة أصدقائك.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Game 1 - Spy (برا السالفة) -->
+    <section id="screenGameSpy" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent);">🕵️ لعبة الجاسوس</span>
+        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+      </div>
+
+      <div style="text-align: center; font-size: 0.88rem; color: var(--text-muted);">
+        التصنيف: <strong id="spyCategory" style="color: #fff;">---</strong>
+      </div>
+
+      <div class="role-box">
+        <div style="font-size: 0.85rem; color: var(--text-muted);">دورك في هذه الجولة:</div>
+        <div id="spyRoleTitle" class="role-word">---</div>
+        <div id="spyRoleHint" style="font-size: 0.84rem; color: var(--text-muted);">---</div>
+      </div>
+
+      <div id="spyVotingArea">
+        <h2 style="font-size: 0.95rem;">🗳️ صوّت على الشخص الذي تشك أنه الجاسوس:</h2>
+        <div id="spyVoteButtons" class="vote-grid"></div>
+      </div>
+
+      <div id="spyResultBox" class="hidden" style="margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--accent); text-align: center;">
+        <div id="spyResultText" style="font-weight: 800; font-size: 1rem; margin-bottom: 10px;"></div>
+        <button class="btn-primary host-only" onclick="requestStartGame('spy')">🔄 جولة جديدة</button>
+      </div>
+    </section>
+
+    <!-- Screen 4: Game 2 - Reflex Arena -->
+    <section id="screenGameReflex" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent);">⚡ تحدي البرق</span>
+        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+      </div>
+
+      <div id="reflexPad" class="reflex-pad idle" onclick="handleReflexTap()">
+        <div id="reflexMainText" class="reflex-big">استعد للجولة...</div>
+        <div id="reflexSubText" style="font-size: 0.85rem; color: var(--text-muted);">ينتظر منشئ الغرفة بدء الإشارة</div>
+      </div>
+
+      <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: 700; font-size: 0.92rem;">🏆 نتائج الجولة:</span>
+        <button id="btnStartReflexRound" class="btn-primary host-only" style="padding: 8px 14px; font-size: 0.85rem;" onclick="hostTriggerReflex()">▶️ ابدأ الإشارة</button>
+      </div>
+      <div id="reflexScores"></div>
+    </section>
+
+    <!-- Shared Quick Chat (Visible in Lobby & Games) -->
+    <section id="chatSection" class="card chat-box hidden">
+      <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">💬 شات الغرفة السريع</div>
+      <div id="chatMessages" class="chat-messages"></div>
+      <div class="chat-input-row">
+        <input id="chatInput" type="text" maxlength="120" placeholder="اكتب رسالة سريعة للشلة..." />
+        <button id="btnSendChat" class="btn-primary" style="padding: 10px 16px;">إرسال</button>
+      </div>
+    </section>
   </div>
-</div>
 
-<div id="pause-screen" class="overlay hidden">
-  <div class="kenney-panel modal-box">
-    <h1>⏸ متوقف مؤقتاً</h1>
-    <p>اضغط Esc أو P للمتابعة</p>
-    <button id="resume-btn" class="kenney-btn btn-main">متابعة</button>
-  </div>
-</div>
+  <div id="toast" class="toast"></div>
 
-<div id="upgrade-screen" class="overlay hidden">
-  <div class="kenney-panel modal-box">
-    <h1>🎉 تم إسقاط الثعبان!</h1>
-    <p>اختر ترقية لمدفعك قبل الموجة التالية:</p>
-    <div class="upgrades-grid" id="upgrades-list"></div>
-  </div>
-</div>
+  <script>
+    // ====== STATE & NETWORKING (PeerJS) ======
+    const ROOM_PREFIX = "VOID-PARTY-";
+    let peer = null;
+    let isHost = false;
+    let myId = "";
+    let myName = "";
+    let roomCode = "";
+    let hostConn = null; // For guests
+    let guestConns = {}; // For host: peerId -> DataConnection
+    let players = {};    // peerId -> { id, name, isHost }
 
-<div id="gameover-screen" class="overlay hidden">
-  <div class="kenney-panel modal-box">
-    <h1 style="color:#c93b2b;">💀 وصل الثعبان للقاعدة!</h1>
-    <p>وصلت إلى الموجة <span id="final-wave" style="color:#c93b2b;font-weight:900;">1</span> وحققت <span id="final-score" style="color:#2b7a9b;font-weight:900;">0</span> نقطة.</p>
-    <p id="best-msg" style="font-weight:800;margin:6px 0"></p>
-    <button id="restart-btn" class="kenney-btn btn-main">العب مجدداً</button>
-  </div>
-</div>
-
-<canvas id="gameCanvas"></canvas>
-
-<script>
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-
-let width, height;
-function resize() {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
-}
-window.addEventListener('resize', resize);
-resize();
-
-// Kenney-style crisp retro arcade synth audio
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audioCtx = null;
-let soundEnabled = true;
-
-function playSound(freq, type, duration, vol = 0.08) {
-  if (!soundEnabled) return;
-  if (!audioCtx) audioCtx = new AudioCtx();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(Math.max(45, freq * 0.45), audioCtx.currentTime + duration);
-  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration);
-}
-
-// Game State
-let gameState = 'START';
-let wave = 1;
-let score = 0;
-let autoFire = true;
-let isPointerDown = false;
-let pointerPos = { x: width / 2, y: height / 3 };
-
-// Player Turret (Kenney Top-Down / Arcade style)
-const player = {
-  x: width / 2,
-  y: height - 70,
-  angle: -Math.PI / 2,
-  radius: 26,
-  damage: 12,
-  fireRate: 140,
-  lastShot: 0,
-  bulletSpeed: 14,
-  multiShot: 1,
-  pushMultiplier: 1.0,
-  recoil: 0
-};
-
-// Path & Snake
-let pathPoints = [];
-let totalPathLength = 0;
-let snakeSegments = [];
-let headDistance = 0;
-let snakeSpeed = 54;
-const SEGMENT_SPACING = 36;
-
-let bullets = [];
-let particles = [];
-let floatingTexts = [];
-let shockwaves = [];
-let screenShake = 0;
-
-// Kenney Palette
-const PALETTE = {
-  groundBase: '#739e46',
-  groundAlt: '#68913e',
-  gridLine: 'rgba(61, 43, 31, 0.14)',
-  pathBorder: '#523b28',
-  pathFill: '#d8be8a',
-  pathInner: '#e6cfa0',
-  outline: '#3d2b1f',
-  headMain: '#e04836',
-  headHighlight: '#ff7866',
-  armorMain: '#f5b82e',
-  armorHighlight: '#ffe07d',
-  bodyMain: '#3898c9',
-  bodyHighlight: '#74c6f0',
-  bulletCore: '#fff799',
-  bulletOuter: '#f5b82e'
-};
-
-function buildPath() {
-  player.x = width / 2;
-  player.y = height - 68;
-
-  pathPoints = [];
-  const marginX = Math.max(46, width * 0.11);
-  const topY = 86;
-  const bottomY = player.y - 58;
-  const rows = Math.max(4, Math.floor((bottomY - topY) / 86));
-  const stepY = (bottomY - topY) / rows;
-
-  pathPoints.push({ x: marginX, y: -65 });
-
-  for (let r = 0; r <= rows; r++) {
-    const y = topY + r * stepY;
-    if (r % 2 === 0) {
-      pathPoints.push({ x: marginX, y });
-      pathPoints.push({ x: width - marginX, y });
-    } else {
-      pathPoints.push({ x: width - marginX, y });
-      pathPoints.push({ x: marginX, y });
-    }
-  }
-  pathPoints.push({ x: player.x, y: player.y });
-
-  const dense = [];
-  totalPathLength = 0;
-  for (let i = 0; i < pathPoints.length - 1; i++) {
-    const p1 = pathPoints[i];
-    const p2 = pathPoints[i + 1];
-    const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-    const steps = Math.max(1, Math.floor(dist / 4));
-    for (let s = 0; s < steps; s++) {
-      const t = s / steps;
-      const pt = {
-        x: p1.x + (p2.x - p1.x) * t,
-        y: p1.y + (p2.y - p1.y) * t,
-        dist: totalPathLength
-      };
-      if (dense.length > 0) {
-        const prev = dense[dense.length - 1];
-        totalPathLength += Math.hypot(pt.x - prev.x, pt.y - prev.y);
-        pt.dist = totalPathLength;
-      }
-      dense.push(pt);
-    }
-  }
-  const last = pathPoints[pathPoints.length - 1];
-  if (dense.length > 0) {
-    const prev = dense[dense.length - 1];
-    totalPathLength += Math.hypot(last.x - prev.x, last.y - prev.y);
-  }
-  dense.push({ x: last.x, y: last.y, dist: totalPathLength });
-  pathPoints = dense;
-}
-
-function getPointAtDistance(d) {
-  if (d <= 0) {
-    const p0 = pathPoints[0];
-    const p1 = pathPoints[1] || p0;
-    const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
-    return { x: p0.x + Math.cos(ang) * d, y: p0.y + Math.sin(ang) * d, angle: ang };
-  }
-  if (d >= totalPathLength) {
-    const last = pathPoints[pathPoints.length - 1];
-    return { x: last.x, y: last.y, angle: Math.PI / 2 };
-  }
-  let low = 0, high = pathPoints.length - 1;
-  while (low < high - 1) {
-    const mid = (low + high) >> 1;
-    if (pathPoints[mid].dist <= d) low = mid;
-    else high = mid;
-  }
-  const p1 = pathPoints[low];
-  const p2 = pathPoints[high];
-  const segLen = p2.dist - p1.dist || 1;
-  const t = (d - p1.dist) / segLen;
-  return {
-    x: p1.x + (p2.x - p1.x) * t,
-    y: p1.y + (p2.y - p1.y) * t,
-    angle: Math.atan2(p2.y - p1.y, p2.x - p1.x)
-  };
-}
-
-function spawnWave(waveNum) {
-  buildPath();
-  bullets = [];
-  snakeSegments = [];
-  const count = 14 + waveNum * 4;
-  const baseHp = Math.round(25 + waveNum * 18);
-  snakeSpeed = 48 + waveNum * 6;
-
-  for (let i = 0; i < count; i++) {
-    const isHead = i === 0;
-    const isArmored = !isHead && i % 5 === 0;
-    const hp = isHead ? baseHp * 2 : (isArmored ? Math.round(baseHp * 1.6) : baseHp);
-    snakeSegments.push({
-      hp: hp,
-      maxHp: hp,
-      radius: isHead ? 22 : (isArmored ? 19 : 17),
-      mainColor: isHead ? PALETTE.headMain : (isArmored ? PALETTE.armorMain : PALETTE.bodyMain),
-      hiColor: isHead ? PALETTE.headHighlight : (isArmored ? PALETTE.armorHighlight : PALETTE.bodyHighlight),
-      isHead: isHead,
-      isArmored: isArmored,
-      hitFlash: 0
-    });
-  }
-  headDistance = 145;
-  updateHUD();
-}
-
-function updateHUD() {
-  document.getElementById('wave-val').textContent = wave;
-  document.getElementById('score-val').textContent = score;
-  document.getElementById('parts-val').textContent = snakeSegments.length;
-}
-
-function addFloatingText(x, y, text, color = '#fff7e6', size = 15) {
-  floatingTexts.push({ x, y, text, color, size, life: 1.0, vy: -46 });
-}
-
-function spawnExplosion(x, y, color, count = 16) {
-  for (let i = 0; i < count; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const spd = 45 + Math.random() * 165;
-    particles.push({
-      x, y,
-      vx: Math.cos(ang) * spd,
-      vy: Math.sin(ang) * spd,
-      life: 1.0,
-      color,
-      size: 5 + Math.random() * 5,
-      rot: Math.random() * Math.PI,
-      vRot: (Math.random() - 0.5) * 8
-    });
-  }
-  shockwaves.push({ x, y, radius: 10, maxRadius: 68, life: 1.0, color });
-}
-
-function shoot() {
-  const now = performance.now();
-  if (now - player.lastShot < player.fireRate) return;
-  player.lastShot = now;
-  player.recoil = 7;
-
-  const spread = 0.11;
-  const startAngle = player.angle - ((player.multiShot - 1) * spread) / 2;
-
-  for (let i = 0; i < player.multiShot; i++) {
-    const ang = startAngle + i * spread;
-    bullets.push({
-      x: player.x + Math.cos(ang) * 30,
-      y: player.y + Math.sin(ang) * 30,
-      vx: Math.cos(ang) * player.bulletSpeed,
-      vy: Math.sin(ang) * player.bulletSpeed,
-      angle: ang,
-      damage: player.damage,
-      radius: 6
-    });
-  }
-  playSound(560, 'square', 0.065, 0.045);
-}
-
-function destroySegment(index, pos) {
-  const seg = snakeSegments[index];
-  spawnExplosion(pos.x, pos.y, seg.mainColor, 18);
-  playSound(150, 'sawtooth', 0.22, 0.11);
-  screenShake = 8;
-
-  // Push snake backward along path by the exact broken segment spacing
-  const brokenDistance = SEGMENT_SPACING * player.pushMultiplier;
-  headDistance = Math.max(40, headDistance - brokenDistance);
-
-  score += seg.maxHp;
-  snakeSegments.splice(index, 1);
-
-  if (snakeSegments.length > 0 && !snakeSegments[0].isHead) {
-    snakeSegments[0].isHead = true;
-    snakeSegments[0].isArmored = false;
-    snakeSegments[0].radius = 22;
-    snakeSegments[0].mainColor = PALETTE.headMain;
-    snakeSegments[0].hiColor = PALETTE.headHighlight;
-  }
-
-  addFloatingText(pos.x, pos.y - 14, `تراجع -${Math.round(brokenDistance)}px!`, '#ffe07d', 16);
-  updateHUD();
-
-  if (snakeSegments.length === 0) {
-    gameState = 'UPGRADE';
-    showUpgrades();
-  }
-}
-
-function showUpgrades() {
-  const options = [
-    { title: '💥 ضرر مضاعف', desc: 'زيادة قوة الطلقة +6', apply: () => player.damage += 6 },
-    { title: '⚡ سرعة إطلاق', desc: 'تقليل وقت التلقيم 18%', apply: () => player.fireRate = Math.max(45, player.fireRate * 0.82) },
-    { title: '🔱 طلقات متعددة', desc: 'إضافة مسار طلقات إضافي', apply: () => player.multiShot = Math.min(5, player.multiShot + 1) },
-    { title: '⏪ ارتداد أقوى', desc: 'تراجع الثعبان +35% عند الكسر', apply: () => player.pushMultiplier += 0.35 }
-  ];
-
-  const shuffled = options.sort(() => Math.random() - 0.5).slice(0, 3);
-  const container = document.getElementById('upgrades-list');
-  container.innerHTML = '';
-  shuffled.forEach(opt => {
-    const card = document.createElement('div');
-    card.className = 'upgrade-card';
-    card.innerHTML = `<h3>${opt.title}</h3><span>${opt.desc}</span>`;
-    card.onclick = () => {
-      opt.apply();
-      wave++;
-      document.getElementById('upgrade-screen').classList.add('hidden');
-      gameState = 'PLAYING';
-      spawnWave(wave);
+    // Game States
+    let spyState = {
+      active: false,
+      category: "",
+      secretWord: "",
+      spyId: "",
+      votes: {}, // voterId -> targetId
+      revealed: false
     };
-    container.appendChild(card);
-  });
-  document.getElementById('upgrade-screen').classList.remove('hidden');
-}
 
-function updatePointer(e) {
-  const rect = canvas.getBoundingClientRect();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  pointerPos.x = clientX - rect.left;
-  pointerPos.y = clientY - rect.top;
-  player.angle = Math.atan2(pointerPos.y - player.y, pointerPos.x - player.x);
-}
+    let reflexState = {
+      phase: "idle", // idle | wait | go
+      goTimestamp: 0,
+      results: {} // peerId -> ms or 'early'
+    };
+    let reflexTimeout = null;
 
-canvas.addEventListener('pointerdown', (e) => {
-  isPointerDown = true;
-  updatePointer(e);
-  if (gameState === 'PLAYING' && !paused) shoot();
-});
-window.addEventListener('pointermove', (e) => {
-  if (gameState === 'PLAYING') updatePointer(e);
-});
-window.addEventListener('pointerup', () => { isPointerDown = false; });
+    // Secret Words Bank (Arabic)
+    const SPY_WORDS = [
+      { cat: "ألعاب", words: ["ماين كرافت", "فري فاير", "ببجي", "روبلوكس", "براول ستارز", "فيفا", "أمونغ آس"] },
+      { cat: "أكل جزائري وعربي", words: ["شخشوخة", "كسكس", "بوراك", "محاجب", "شاورما", "بيتزا", "طاكوس"] },
+      { cat: "أماكن", words: ["مستشفى", "مطار", "ملعب كرة قدم", "مدرسة", "شاطئ البحر", "سجن", "مطعم"] },
+      { cat: "أنمي وكرتون", words: ["ناروتو", "سبونج بوب", "لوفي", "غوكو", "توم وجيري", "بن تن", "هنتر x هنتر"] }
+    ];
 
-document.getElementById('auto-fire-btn').onclick = function() {
-  autoFire = !autoFire;
-  this.textContent = `إطلاق تلقائي: ${autoFire ? 'مفعل' : 'يدوي'}`;
-  this.classList.toggle('active', autoFire);
-};
+    // ====== UI HELPERS ======
+    const $ = (id) => document.getElementById(id);
 
-document.getElementById('sound-btn').onclick = function() {
-  soundEnabled = !soundEnabled;
-  this.textContent = `الصوت: ${soundEnabled ? 'مفعل' : 'صامت'}`;
-  this.classList.toggle('active', soundEnabled);
-};
-
-function startNewRun() {
-  paused = false;
-  setPauseUI(false);
-  wave = 1;
-  score = 0;
-  player.damage = 12;
-  player.fireRate = 140;
-  player.multiShot = 1;
-  player.pushMultiplier = 1.0;
-  gameState = 'PLAYING';
-  spawnWave(wave);
-}
-
-document.getElementById('start-btn').onclick = () => {
-  document.getElementById('start-screen').classList.add('hidden');
-  startNewRun();
-};
-
-document.getElementById('restart-btn').onclick = () => {
-  document.getElementById('gameover-screen').classList.add('hidden');
-  startNewRun();
-};
-
-let lastTime = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
-  lastTime = now;
-  if (paused) { draw(); requestAnimationFrame(loop); return; }
-
-  if (player.recoil > 0) player.recoil = Math.max(0, player.recoil - 38 * dt);
-
-  if (gameState === 'PLAYING') {
-    if (autoFire || isPointerDown) shoot();
-
-    headDistance += snakeSpeed * dt;
-    if (headDistance >= totalPathLength - 24) {
-      gameState = 'GAMEOVER';
-      playSound(95, 'sawtooth', 0.45, 0.14);
-      document.getElementById('final-wave').textContent = wave;
-      document.getElementById('final-score').textContent = score;
-  recordBest();
-      document.getElementById('gameover-screen').classList.remove('hidden');
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
     }
 
-    for (let b = bullets.length - 1; b >= 0; b--) {
-      const bul = bullets[b];
-      bul.x += bul.vx;
-      bul.y += bul.vy;
+    function setConnStatus(connected, text) {
+      const pill = $("connStatus");
+      $("connText").textContent = text;
+      if (connected) pill.classList.add("connected");
+      else pill.classList.remove("connected");
+    }
 
-      if (bul.x < -20 || bul.x > width + 20 || bul.y < -20 || bul.y > height + 20) {
-        bullets.splice(b, 1);
-        continue;
+    function showScreen(screenId) {
+      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex"].forEach(id => {
+        $(id).classList.add("hidden");
+      });
+      $(screenId).classList.remove("hidden");
+
+      if (screenId === "screenHome") {
+        $("chatSection").classList.add("hidden");
+      } else {
+        $("chatSection").classList.remove("hidden");
       }
 
-      for (let s = 0; s < snakeSegments.length; s++) {
-        const segDist = headDistance - s * SEGMENT_SPACING;
-        const pos = getPointAtDistance(segDist);
-        const seg = snakeSegments[s];
-        const dist = Math.hypot(bul.x - pos.x, bul.y - pos.y);
+      document.querySelectorAll(".host-only").forEach(el => {
+        if (isHost) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      });
+    }
 
-        if (dist <= seg.radius + bul.radius) {
-          seg.hp -= bul.damage;
-          seg.hitFlash = 0.12;
-          bullets.splice(b, 1);
-          playSound(340, 'triangle', 0.05, 0.04);
+    function generateCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let res = "";
+      for (let i = 0; i < 4; i++) res += chars[Math.floor(Math.random() * chars.length)];
+      return res;
+    }
 
-          if (seg.hp <= 0) {
-            destroySegment(s, pos);
-          } else {
-            addFloatingText(pos.x, pos.y - 12, `-${bul.damage}`, '#fff799', 13);
-          }
-          break;
+    function getValidName() {
+      const val = $("playerNameInput").value.trim();
+      if (!val) {
+        showToast("⚠️ اكتب اسمك أولاً!");
+        $("playerNameInput").focus();
+        return null;
+      }
+      localStorage.setItem("void_party_name", val);
+      return val;
+    }
+
+    // Load saved name
+    const savedName = localStorage.getItem("void_party_name");
+    if (savedName) $("playerNameInput").value = savedName;
+
+    // ====== ROOM CREATION & JOINING ======
+    $("btnShowJoin").onclick = () => {
+      $("joinBox").classList.toggle("hidden");
+    };
+
+    $("btnCreateRoom").onclick = () => {
+      const name = getValidName();
+      if (!name) return;
+      myName = name;
+      isHost = true;
+      roomCode = generateCode();
+      setConnStatus(false, "جاري إنشاء الغرفة...");
+
+      peer = new Peer(ROOM_PREFIX + roomCode);
+      peer.on("open", (id) => {
+        myId = id;
+        players = {};
+        players[myId] = { id: myId, name: myName, isHost: true };
+        setConnStatus(true, "مضيف الغرفة");
+        $("displayRoomCode").textContent = roomCode;
+        $("hostHint").textContent = "أنت منشئ الغرفة (Host) — اختر لعبة لتبدأ للجميع.";
+        renderPlayers();
+        showScreen("screenLobby");
+        addChatMessage("النظام", `تم إنشاء الغرفة ${roomCode} بنجاح!`);
+      });
+
+      peer.on("connection", (conn) => {
+        conn.on("open", () => {
+          guestConns[conn.peer] = conn;
+        });
+
+        conn.on("data", (data) => {
+          handleHostReceive(conn.peer, data);
+        });
+
+        conn.on("close", () => {
+          const leftName = players[conn.peer]?.name || "لاعب";
+          delete guestConns[conn.peer];
+          delete players[conn.peer];
+          broadcast({ type: "PLAYERS_UPDATE", players });
+          broadcast({ type: "CHAT", sender: "النظام", text: `غادر ${leftName} الغرفة.` });
+        });
+      });
+
+      peer.on("error", (err) => {
+        showToast("❌ خطأ في الاتصال: " + err.type);
+        setConnStatus(false, "خطأ اتصال");
+      });
+    };
+
+    $("btnJoinRoom").onclick = () => {
+      const name = getValidName();
+      if (!name) return;
+      const code = $("roomCodeInput").value.trim().toUpperCase();
+      if (code.length < 4) {
+        showToast("⚠️ أدخل كود الغرفة الصحيح");
+        return;
+      }
+
+      myName = name;
+      isHost = false;
+      roomCode = code;
+      setConnStatus(false, "جاري الانضمام...");
+
+      peer = new Peer();
+      peer.on("open", (id) => {
+        myId = id;
+        hostConn = peer.connect(ROOM_PREFIX + roomCode, { reliable: true });
+
+        hostConn.on("open", () => {
+          setConnStatus(true, "متصل بالغرفة");
+          $("displayRoomCode").textContent = roomCode;
+          $("hostHint").textContent = "في انتظار منشئ الغرفة (Host) لاختيار اللعبة...";
+          hostConn.send({ type: "JOIN", name: myName });
+          showScreen("screenLobby");
+        });
+
+        hostConn.on("data", (data) => {
+          handleClientReceive(data);
+        });
+
+        hostConn.on("close", () => {
+          showToast("⚠️ انقطع الاتصال بمضيف الغرفة");
+          resetToHome();
+        });
+      });
+
+      peer.on("error", () => {
+        showToast("❌ تعذر العثور على الغرفة! تأكد من الكود.");
+        setConnStatus(false, "فشل الانضمام");
+      });
+    };
+
+    $("btnCopyCode").onclick = () => {
+      navigator.clipboard?.writeText(roomCode);
+      showToast("📋 تم نسخ كود الغرفة: " + roomCode);
+    };
+
+    $("btnLeaveRoom").onclick = () => {
+      resetToHome();
+    };
+
+    function resetToHome() {
+      if (peer) peer.destroy();
+      peer = null;
+      hostConn = null;
+      guestConns = {};
+      players = {};
+      isHost = false;
+      setConnStatus(false, "غير متصل");
+      showScreen("screenHome");
+    }
+
+    // ====== DATA ROUTING ======
+    function broadcast(msg) {
+      if (!isHost) return;
+      handleClientReceive(msg); // Host applies to self too
+      Object.values(guestConns).forEach(conn => {
+        if (conn.open) conn.send(msg);
+      });
+    }
+
+    function sendToHost(msg) {
+      if (isHost) {
+        handleHostReceive(myId, msg);
+      } else if (hostConn && hostConn.open) {
+        hostConn.send(msg);
+      }
+    }
+
+    function handleHostReceive(senderId, data) {
+      if (data.type === "JOIN") {
+        players[senderId] = { id: senderId, name: data.name, isHost: false };
+        broadcast({ type: "PLAYERS_UPDATE", players });
+        broadcast({ type: "CHAT", sender: "النظام", text: `انضم ${data.name} إلى الصالة!` });
+      }
+      else if (data.type === "CHAT") {
+        const senderName = players[senderId]?.name || "لاعب";
+        broadcast({ type: "CHAT", sender: senderName, text: data.text });
+      }
+      else if (data.type === "SPY_VOTE") {
+        if (spyState.revealed) return;
+        spyState.votes[senderId] = data.targetId;
+        const totalPlayers = Object.keys(players).length;
+        const totalVotes = Object.keys(spyState.votes).length;
+        if (totalVotes >= totalPlayers) {
+          spyState.revealed = true;
         }
+        broadcast({ type: "SPY_UPDATE", spyState });
+      }
+      else if (data.type === "REFLEX_TAP") {
+        if (reflexState.results[senderId] !== undefined) return;
+        if (reflexState.phase === "wait") {
+          reflexState.results[senderId] = "early";
+        } else if (reflexState.phase === "go") {
+          const diff = Date.now() - reflexState.goTimestamp;
+          reflexState.results[senderId] = diff;
+        }
+        broadcast({ type: "REFLEX_UPDATE", reflexState });
       }
     }
-  }
 
-  if (screenShake > 0) screenShake = Math.max(0, screenShake - 35 * dt);
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.rot += p.vRot * dt;
-    p.life -= dt * 2.1;
-    if (p.life <= 0) particles.splice(i, 1);
-  }
-  for (let i = shockwaves.length - 1; i >= 0; i--) {
-    const sw = shockwaves[i];
-    sw.radius += (sw.maxRadius - sw.radius) * 10 * dt;
-    sw.life -= dt * 2.5;
-    if (sw.life <= 0) shockwaves.splice(i, 1);
-  }
-  for (let i = floatingTexts.length - 1; i >= 0; i--) {
-    const ft = floatingTexts[i];
-    ft.y += ft.vy * dt;
-    ft.life -= dt * 1.4;
-    if (ft.life <= 0) floatingTexts.splice(i, 1);
-  }
-  snakeSegments.forEach(s => { if (s.hitFlash > 0) s.hitFlash -= dt; });
-
-  draw();
-  requestAnimationFrame(loop);
-}
-
-function drawOutlinedText(text, x, y, fontSize, fillColor, strokeColor = PALETTE.outline) {
-  ctx.save();
-  ctx.font = `900 ${fontSize}px 'Cairo', sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.lineWidth = 3.5;
-  ctx.strokeStyle = strokeColor;
-  ctx.strokeText(text, x, y);
-  ctx.fillStyle = fillColor;
-  ctx.fillText(text, x, y);
-  ctx.restore();
-}
-
-function draw() {
-  ctx.save();
-  if (screenShake > 0) {
-    ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
-  }
-
-  // Kenney Top-Down Tile Ground
-  const tileSize = 48;
-  for (let gx = 0; gx < width; gx += tileSize) {
-    for (let gy = 0; gy < height; gy += tileSize) {
-      const even = ((Math.floor(gx / tileSize) + Math.floor(gy / tileSize)) % 2) === 0;
-      ctx.fillStyle = even ? PALETTE.groundBase : PALETTE.groundAlt;
-      ctx.fillRect(gx, gy, tileSize + 1, tileSize + 1);
-      ctx.strokeStyle = PALETTE.gridLine;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(gx, gy, tileSize, tileSize);
-    }
-  }
-
-  // Kenney Sand/Dirt Path with Thick Dark Outline
-  if (pathPoints.length > 1) {
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    ctx.beginPath();
-    ctx.moveTo(pathPoints[0].x, pathPoints[0].y);
-    for (let i = 1; i < pathPoints.length; i += 2) {
-      ctx.lineTo(pathPoints[i].x, pathPoints[i].y);
-    }
-    ctx.strokeStyle = PALETTE.pathBorder;
-    ctx.lineWidth = 34;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(pathPoints[0].x, pathPoints[0].y);
-    for (let i = 1; i < pathPoints.length; i += 2) {
-      ctx.lineTo(pathPoints[i].x, pathPoints[i].y);
-    }
-    ctx.strokeStyle = PALETTE.pathFill;
-    ctx.lineWidth = 26;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(pathPoints[0].x, pathPoints[0].y);
-    for (let i = 1; i < pathPoints.length; i += 2) {
-      ctx.lineTo(pathPoints[i].x, pathPoints[i].y);
-    }
-    ctx.strokeStyle = PALETTE.pathInner;
-    ctx.lineWidth = 10;
-    ctx.stroke();
-  }
-
-  // Shockwaves
-  shockwaves.forEach(sw => {
-    ctx.beginPath();
-    ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
-    ctx.strokeStyle = sw.color;
-    ctx.globalAlpha = Math.max(0, sw.life);
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  });
-
-  // Snake Segments (Tail to Head)
-  for (let i = snakeSegments.length - 1; i >= 0; i--) {
-    const seg = snakeSegments[i];
-    const segDist = headDistance - i * SEGMENT_SPACING;
-    const pos = getPointAtDistance(segDist);
-
-    // Outlined Spine Connector
-    if (i < snakeSegments.length - 1) {
-      const nextPos = getPointAtDistance(segDist - SEGMENT_SPACING);
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
-      ctx.lineTo(nextPos.x, nextPos.y);
-      ctx.strokeStyle = PALETTE.outline;
-      ctx.lineWidth = 18;
-      ctx.lineCap = 'round';
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
-      ctx.lineTo(nextPos.x, nextPos.y);
-      ctx.strokeStyle = '#c2a778';
-      ctx.lineWidth = 11;
-      ctx.lineCap = 'round';
-      ctx.stroke();
+    function handleClientReceive(data) {
+      if (data.type === "PLAYERS_UPDATE") {
+        players = data.players;
+        renderPlayers();
+      }
+      else if (data.type === "CHAT") {
+        addChatMessage(data.sender, data.text);
+      }
+      else if (data.type === "RETURN_LOBBY") {
+        clearTimeout(reflexTimeout);
+        showScreen("screenLobby");
+      }
+      else if (data.type === "SPY_UPDATE") {
+        spyState = data.spyState;
+        renderSpyGame();
+        showScreen("screenGameSpy");
+      }
+      else if (data.type === "REFLEX_UPDATE") {
+        reflexState = data.reflexState;
+        renderReflexGame();
+        showScreen("screenGameReflex");
+      }
     }
 
-    // Ground Shadow under Segment
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y + 5, seg.radius, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(40, 25, 15, 0.35)';
-    ctx.fill();
-
-    // Main Segment Circle with Kenney Top Highlight & Thick Border
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, seg.radius, 0, Math.PI * 2);
-    ctx.fillStyle = seg.hitFlash > 0 ? '#ffffff' : seg.mainColor;
-    ctx.fill();
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = PALETTE.outline;
-    ctx.stroke();
-
-    if (seg.hitFlash <= 0) {
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y - seg.radius * 0.22, seg.radius * 0.65, Math.PI * 1.1, Math.PI * 1.9);
-      ctx.strokeStyle = seg.hiColor;
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.stroke();
+    function renderPlayers() {
+      const list = Object.values(players);
+      $("playerCount").textContent = list.length;
+      $("playersList").innerHTML = list.map(p => `
+        <div class="player-chip">
+          <span>${escapeHtml(p.name)}</span>
+          ${p.isHost ? '<span class="tag">HOST</span>' : ''}
+        </div>
+      `).join("");
     }
 
-    // Head Eyes & Fangs
-    if (seg.isHead) {
-      ctx.save();
-      ctx.translate(pos.x, pos.y);
-      ctx.rotate(pos.angle);
-
-      // Fangs
-      ctx.fillStyle = '#fff8eb';
-      ctx.strokeStyle = PALETTE.outline;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(18, -7); ctx.lineTo(26, -4); ctx.lineTo(18, -1);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(18, 7); ctx.lineTo(26, 4); ctx.lineTo(18, 1);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-
-      // Eyes
-      ctx.fillStyle = '#fff8eb';
-      ctx.beginPath(); ctx.arc(8, -8, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(8, 8, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = PALETTE.outline;
-      ctx.beginPath(); ctx.arc(10, -8, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(10, 8, 2.5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    } else {
-      // HP number on body/armored segments
-      drawOutlinedText(Math.ceil(seg.hp), pos.x, pos.y, 12, '#fff8eb');
+    // ====== CHAT ======
+    function addChatMessage(sender, text) {
+      const box = $("chatMessages");
+      const div = document.createElement("div");
+      div.className = "chat-msg";
+      div.innerHTML = `<span class="sender">${escapeHtml(sender)}:</span><span>${escapeHtml(text)}</span>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
     }
-  }
 
-  // Bullets (Kenney Arcade Projectiles)
-  bullets.forEach(b => {
-    ctx.save();
-    ctx.translate(b.x, b.y);
-    ctx.rotate(b.angle);
-    ctx.fillStyle = PALETTE.bulletOuter;
-    ctx.strokeStyle = PALETTE.outline;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.roundRect(-8, -5, 16, 10, 4);
-    ctx.fill();
-    ctx.stroke();
+    function sendChat() {
+      const text = $("chatInput").value.trim();
+      if (!text) return;
+      $("chatInput").value = "";
+      sendToHost({ type: "CHAT", text });
+    }
 
-    ctx.fillStyle = PALETTE.bulletCore;
-    ctx.fillRect(-4, -2, 8, 4);
-    ctx.restore();
-  });
+    $("btnSendChat").onclick = sendChat;
+    $("chatInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendChat();
+    });
 
-  // Player Turret (Kenney Tank / Gun Turret Style)
-  ctx.save();
-  ctx.translate(player.x, player.y);
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
 
-  // Base Shadow
-  ctx.beginPath();
-  ctx.arc(0, 5, player.radius + 2, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(40, 25, 15, 0.35)';
-  ctx.fill();
+    // ====== GAME LAUNCHING (HOST ONLY) ======
+    function requestStartGame(gameKey) {
+      if (!isHost) {
+        showToast("⚠️ فقط منشئ الغرفة يمكنه بدء اللعبة");
+        return;
+      }
+      const playerIds = Object.keys(players);
+      if (playerIds.length < 2) {
+        showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!");
+        return;
+      }
 
-  ctx.save();
-  ctx.rotate(player.angle);
-  // Cannon Barrel with recoil
-  ctx.fillStyle = '#8d99ae';
-  ctx.strokeStyle = PALETTE.outline;
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  ctx.roundRect(6 - player.recoil, -7, 26, 14, 4);
-  ctx.fill();
-  ctx.stroke();
+      if (gameKey === "spy") {
+        const pack = SPY_WORDS[Math.floor(Math.random() * SPY_WORDS.length)];
+        const word = pack.words[Math.floor(Math.random() * pack.words.length)];
+        const spyId = playerIds[Math.floor(Math.random() * playerIds.length)];
 
-  // Muzzle tip
-  ctx.fillStyle = '#f5b82e';
-  ctx.beginPath();
-  ctx.roundRect(26 - player.recoil, -8, 7, 16, 3);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
+        spyState = {
+          active: true,
+          category: pack.cat,
+          secretWord: word,
+          spyId: spyId,
+          votes: {},
+          revealed: false
+        };
+        broadcast({ type: "SPY_UPDATE", spyState });
+      }
+      else if (gameKey === "reflex") {
+        reflexState = {
+          phase: "idle",
+          goTimestamp: 0,
+          results: {}
+        };
+        broadcast({ type: "REFLEX_UPDATE", reflexState });
+      }
+    }
 
-  if (heroStrip.complete && heroStrip.naturalWidth) {
-    const hs = (player.radius || 20) * 2.3;
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(heroStrip, selectedHero * 16, 0, 16, 16, -hs / 2, -hs / 2, hs, hs);
-    ctx.imageSmoothingEnabled = true;
-  } else {
-  // Turret Dome
-  ctx.beginPath();
-  ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
-  ctx.fillStyle = '#3898c9';
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = PALETTE.outline;
-  ctx.stroke();
+    function requestReturnLobby() {
+      if (!isHost) return;
+      broadcast({ type: "RETURN_LOBBY" });
+    }
 
-  ctx.beginPath();
-  ctx.arc(0, -4, player.radius * 0.52, 0, Math.PI * 2);
-  ctx.fillStyle = '#74c6f0';
-  ctx.fill();
-  }
+    // ====== GAME 1: SPY LOGIC ======
+    function renderSpyGame() {
+      $("spyCategory").textContent = spyState.category;
+      const amISpy = (myId === spyState.spyId);
 
-  ctx.restore();
+      if (amISpy) {
+        $("spyRoleTitle").textContent = "🕵️ أنت الجاسوس!";
+        $("spyRoleTitle").style.color = "var(--danger)";
+        $("spyRoleHint").textContent = "حاول معرفة الكلمة السرية من أسئلة أصدقائك دون أن يكشفوك!";
+      } else {
+        $("spyRoleTitle").textContent = spyState.secretWord;
+        $("spyRoleTitle").style.color = "var(--success)";
+        $("spyRoleHint").textContent = "اسأل أسئلة ذكية لتكتشف من لا يعرف هذه الكلمة.";
+      }
 
-  // Particles (Crisp Squares)
-  particles.forEach(p => {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.rot);
-    ctx.fillStyle = p.color;
-    ctx.strokeStyle = PALETTE.outline;
-    ctx.lineWidth = 2;
-    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-    ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size);
-    ctx.restore();
-  });
+      // Count votes per player
+      const voteCounts = {};
+      Object.values(spyState.votes).forEach(targetId => {
+        voteCounts[targetId] = (voteCounts[targetId] || 0) + 1;
+      });
 
-  // Floating Texts
-  floatingTexts.forEach(ft => {
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, ft.life);
-    drawOutlinedText(ft.text, ft.x, ft.y, ft.size, ft.color);
-    ctx.restore();
-  });
+      const myVote = spyState.votes[myId];
+      $("spyVoteButtons").innerHTML = Object.values(players).map(p => {
+        const count = voteCounts[p.id] || 0;
+        const isSelected = myVote === p.id;
+        return `
+          <button class="vote-btn ${isSelected ? 'voted' : ''}" onclick="castSpyVote('${p.id}')">
+            <span>${escapeHtml(p.name)}</span>
+            <span style="color: var(--accent); font-weight: bold;">${count} صوت</span>
+          </button>
+        `;
+      }).join("");
 
-  ctx.restore();
-}
+      if (spyState.revealed) {
+        const spyName = players[spyState.spyId]?.name || "مجهول";
+        $("spyResultBox").classList.remove("hidden");
+        $("spyResultText").innerHTML = `انتهى التصويت! الجاسوس كان: <span style="color: var(--danger);">${escapeHtml(spyName)}</span><br>الكلمة السرية: <span style="color: var(--success);">${escapeHtml(spyState.secretWord)}</span>`;
+      } else {
+        $("spyResultBox").classList.add("hidden");
+      }
+    }
 
+    function castSpyVote(targetId) {
+      if (spyState.revealed) return;
+      sendToHost({ type: "SPY_VOTE", targetId });
+    }
 
-// ===== شخصيات Kenney Roguelike (CC0): 22 شخصية من شريط واحد =====
-const HERO_COUNT = 22;
-const HERO_SRC = 'data:image/png;base64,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';
-const heroStrip = new Image();
-heroStrip.src = HERO_SRC;
-let selectedHero = 0;
-(function buildHeroRow() {
-  const row = document.getElementById('hero-row');
-  if (!row) return;
-  for (let i = 0; i < HERO_COUNT; i++) {
-    const b = document.createElement('button');
-    b.className = 'hero-btn' + (i === 0 ? ' sel' : '');
-    b.setAttribute('aria-label', 'شخصية ' + (i + 1));
-    b.style.backgroundImage = `url(${HERO_SRC})`;
-    b.style.backgroundSize = (HERO_COUNT * 48) + 'px 48px';
-    b.style.backgroundPosition = (-i * 48) + 'px 0';
-    b.onclick = () => {
-      selectedHero = i;
-      row.querySelectorAll('.hero-btn').forEach(x => x.classList.toggle('sel', x === b));
-    };
-    row.appendChild(b);
-  }
-})();
+    // ====== GAME 2: REFLEX LOGIC ======
+    function hostTriggerReflex() {
+      if (!isHost) return;
+      clearTimeout(reflexTimeout);
+      reflexState = {
+        phase: "wait",
+        goTimestamp: 0,
+        results: {}
+      };
+      broadcast({ type: "REFLEX_UPDATE", reflexState });
 
-// ===== إيقاف مؤقت + أفضل نتيجة =====
-let paused = false;
-const BEST_KEY = 'snake-hunter-best';
-let bestScore = 0;
-try { bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch (e) {}
+      const randomDelay = 2000 + Math.floor(Math.random() * 3500);
+      reflexTimeout = setTimeout(() => {
+        reflexState.phase = "go";
+        reflexState.goTimestamp = Date.now();
+        broadcast({ type: "REFLEX_UPDATE", reflexState });
+      }, randomDelay);
+    }
 
-function setPauseUI(v) {
-  const ps = document.getElementById('pause-screen');
-  if (ps) ps.classList.toggle('hidden', !v);
-  const pb = document.getElementById('pause-btn');
-  if (pb) pb.textContent = v ? '▶ متابعة' : '⏸ إيقاف مؤقت';
-}
-function setPaused(v) {
-  if (v && gameState !== 'PLAYING') return;
-  if (!v && gameState !== 'PLAYING') return;
-  paused = v;
-  setPauseUI(v);
-}
-function togglePause() { setPaused(!paused); }
+    function handleReflexTap() {
+      if (reflexState.phase === "idle") return;
+      if (reflexState.results[myId] !== undefined) return;
+      sendToHost({ type: "REFLEX_TAP" });
+    }
 
-function recordBest() {
-  const msg = document.getElementById('best-msg');
-  if (score > bestScore) {
-    bestScore = score;
-    try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (e) {}
-    if (msg) msg.textContent = '🏆 رقم قياسي جديد!';
-  } else if (msg) {
-    msg.textContent = 'أفضل نتيجة: ' + bestScore;
-  }
-  const bl = document.getElementById('best-line');
-  if (bl) bl.textContent = 'أفضل نتيجة: ' + bestScore;
-}
+    function renderReflexGame() {
+      const pad = $("reflexPad");
+      const main = $("reflexMainText");
+      const sub = $("reflexSubText");
+      pad.className = "reflex-pad " + reflexState.phase;
 
-document.getElementById('pause-btn').onclick = togglePause;
-document.getElementById('resume-btn').onclick = () => setPaused(false);
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') togglePause();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && gameState === 'PLAYING') setPaused(true);
-});
-recordBest();
-requestAnimationFrame(loop);
-</script>
+      if (reflexState.phase === "idle") {
+        main.textContent = "استعد للجولة...";
+        sub.textContent = "في انتظار منشئ الغرفة لبدء الإشارة";
+      } else if (reflexState.phase === "wait") {
+        main.textContent = "✋ انتظر اللون الأخضر...";
+        sub.textContent = "لا تضغط الآن وإلا ستخسر الجولة!";
+      } else if (reflexState.phase === "go") {
+        main.textContent = "⚡ اضغط الآن!";
+        sub.textContent = "بأقصى سرعة لديك!";
+      }
+
+      // Render scoreboard sorted by fastest time
+      const entries = Object.values(players).map(p => {
+        const res = reflexState.results[p.id];
+        return { name: p.name, res };
+      }).sort((a, b) => {
+        const valA = typeof a.res === "number" ? a.res : (a.res === "early" ? 999999 : 888888);
+        const valB = typeof b.res === "number" ? b.res : (b.res === "early" ? 999999 : 888888);
+        return valA - valB;
+      });
+
+      $("reflexScores").innerHTML = entries.map((item, idx) => {
+        let badge = "⏳ في الانتظار";
+        let color = "var(--text-muted)";
+        if (item.res === "early") {
+          badge = "❌ ضغط مبكراً!";
+          color = "var(--danger)";
+        } else if (typeof item.res === "number") {
+          badge = `${idx === 0 ? '👑 ' : ''}${item.res} ms`;
+          color = idx === 0 ? "var(--success)" : "#fff";
+        }
+        return `
+          <div class="scoreboard-row">
+            <span>${escapeHtml(item.name)}</span>
+            <strong style="color: ${color};">${badge}</strong>
+          </div>
+        `;
+      }).join("");
+    }
+  </script>
 </body>
 </html>
