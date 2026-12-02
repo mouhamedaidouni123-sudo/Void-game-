@@ -32,6 +32,35 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    body[data-theme="neon"] {
+      --bg-main: #060b14;
+      --bg-card: rgba(12, 22, 38, 0.92);
+      --bg-elevated: #112036;
+      --bg-elevated-2: #182c4a;
+      --accent: #06b6d4;
+      --accent-2: #38bdf8;
+      --accent-hover: #0891b2;
+      --accent-glow: rgba(6, 182, 212, 0.34);
+      --border: rgba(56, 189, 248, 0.25);
+    }
+    body[data-theme="classic"] {
+      --bg-main: #0b0b0d;
+      --bg-card: rgba(24, 24, 27, 0.94);
+      --bg-elevated: #222226;
+      --bg-elevated-2: #2d2d33;
+      --accent: #f59e0b;
+      --accent-2: #fbbf24;
+      --accent-hover: #d97706;
+      --accent-glow: rgba(245, 158, 11, 0.32);
+      --border: rgba(251, 191, 36, 0.24);
+    }
+    .stream-masked {
+      filter: blur(8px);
+      user-select: none;
+      transition: filter 0.2s;
+    }
+    .app-mlt { background: linear-gradient(135deg, #e11d48, #881337); }
+
     body {
       background-color: var(--bg-main);
       color: var(--text-main);
@@ -1479,7 +1508,9 @@
       </div>
       <div class="header-actions">
         <button id="btnToggleSound" class="icon-pill-btn" title="تفعيل أو كتم المؤثرات الصوتية">🔊 صوت</button>
-        <button id="btnOpenStats" class="icon-pill-btn" title="إحصائياتك وألقابك">🏅 إحصائياتي</button>
+        <button id="btnThemeSwitch" class="icon-pill-btn" title="تغيير لون الواجهة">🎨 ثيم</button>
+        <button id="btnStreamMode" class="icon-pill-btn" title="إخفاء الكود والأسرار أثناء البث">👁️ بث</button>
+        <button id="btnOpenStats" class="icon-pill-btn" title="إحصائياتك وترتيب الغرفة">🏅 الترتيب</button>
         <button id="btnOpenUniverse" class="icon-pill-btn" title="بوابة ألعاب الفويد">🌌 الفويد</button>
         <div id="connStatus" class="status-pill">
           <span class="status-dot"></span>
@@ -1499,6 +1530,7 @@
       <button class="qnav-btn" data-nav="reflex" onclick="quickSwitchGame('reflex')">⚡ تحدي البرق</button>
       <button class="qnav-btn" data-nav="sport" onclick="quickSwitchGame('sport')">⚽ خمن اللاعب</button>
       <button class="qnav-btn" data-nav="domino" onclick="quickSwitchGame('domino')">🁫 دومينو</button>
+      <button class="qnav-btn" data-nav="mlt" onclick="quickSwitchGame('mlt')">🎭 من فينا</button>
     </nav>
 
     <!-- Screen 1: Welcome / Connect -->
@@ -1532,6 +1564,7 @@
           <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-reflex">⚡</div><span class="app-name">تحدي البرق</span></div>
           <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-sport">⚽</div><span class="app-name">خمن اللاعب</span></div>
           <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-domino">🁫</div><span class="app-name">الدومينو</span></div>
+          <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-mlt">🎭</div><span class="app-name">من فينا؟</span></div>
         </div>
       </div>
     </section>
@@ -1601,6 +1634,10 @@
           <div class="app-icon app-domino">🁫</div>
           <span class="app-name">الدومينو</span>
         </button>
+        <button type="button" class="game-app" onclick="requestStartGame('mlt')">
+          <div class="app-icon app-mlt">🎭</div>
+          <span class="app-name">من فينا؟</span>
+        </button>
       </div>
 
       <div id="lobbySettingsBox" class="lobby-settings host-only hidden" style="margin-top:10px;">
@@ -1622,6 +1659,8 @@
             <option value="أماكن">أماكن</option>
             <option value="أنمي وكرتون">أنمي وكرتون</option>
             <option value="مهن ووظائف">مهن ووظائف</option>
+            <option value="أفلام ومسلسلات">أفلام ومسلسلات</option>
+            <option value="تكنولوجيا">تكنولوجيا</option>
           </select>
         </div>
         <div class="setting-item">
@@ -1858,6 +1897,10 @@
             <option value="ffa">👤 فردي (كل لاعب لنفسه)</option>
             <option value="2v2">🤝 فريقين (2 ضد 2)</option>
           </select>
+          <select id="dominoTargetSelect" class="host-only" style="flex:1; min-width:130px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:#fff; font-size:0.84rem;">
+            <option value="0">⚡ جولة سريعة</option>
+            <option value="100">💯 سباق 100 نقطة</option>
+          </select>
           <div class="host-only" style="display:flex; align-items:center; gap:6px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:5px 10px;">
             <span style="font-size:0.82rem; color:var(--text-muted);">🤖 بوتات:</span>
             <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:0.8rem;" onclick="changeDominoBots(-1)">−</button>
@@ -1911,6 +1954,25 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- Game 8: Most Likely To (من فينا؟) -->
+    <section id="screenGameMlt" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent-2);">🎭 من فينا؟</span>
+        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+      </div>
+      <div id="mltQuestionBox" style="background:var(--bg-elevated); border:1px solid var(--accent); border-radius:16px; padding:18px; text-align:center; font-size:1.12rem; font-weight:800; margin-bottom:12px;">---</div>
+      <div id="mltPhaseText" style="text-align:center; font-size:0.86rem; color:var(--text-muted); margin-bottom:8px;"></div>
+      <div id="mltVoteGrid" class="vote-grid"></div>
+      <div id="mltResultBox" class="hidden" style="margin-top:12px; padding:12px; border-radius:14px; background:var(--bg-elevated); border:1px solid var(--accent); text-align:center;">
+        <div id="mltResultText" style="font-weight:900; font-size:1rem; color:var(--warning); margin-bottom:8px;"></div>
+        <button class="btn-primary host-only" onclick="startMltRound()">🔄 سؤال جديد</button>
+      </div>
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:10px;">
+        <button id="btnMltReveal" class="btn-secondary host-only" style="padding:7px 14px; font-size:0.82rem;" onclick="hostRevealMlt()">👀 كشف النتائج</button>
+      </div>
+      <div id="mltScores" style="margin-top:10px;"></div>
     </section>
 
     <!-- Reactions Bar -->
@@ -2275,7 +2337,9 @@
       { cat: "أكل جزائري وعربي", words: ["شخشوخة", "كسكس", "بوراك", "محاجب", "شاورما", "بيتزا", "طاكوس", "زلابية", "بقلاوة"] },
       { cat: "أماكن", words: ["مستشفى", "مطار", "ملعب كرة قدم", "مدرسة", "شاطئ البحر", "سجن", "مطعم", "محطة قطار", "سينما"] },
       { cat: "أنمي وكرتون", words: ["ناروتو", "سبونج بوب", "لوفي", "غوكو", "توم وجيري", "بن تن", "هنتر x هنتر", "غامبول", "إيتاتشي"] },
-      { cat: "مهن ووظائف", words: ["طبيب", "طيار", "مبرمج", "شرطي", "طباخ", "لاعب كرة قدم", "إطفائي", "رائد فضاء"] }
+      { cat: "مهن ووظائف", words: ["طبيب", "طيار", "مبرمج", "شرطي", "طباخ", "لاعب كرة قدم", "إطفائي", "رائد فضاء"] },
+      { cat: "أفلام ومسلسلات", words: ["هاري بوتر", "سبايدرمان", "باتمان", "الجوكر", "لا كاسا دي بابيل", "بريكنغ باد", "لعبة الحبار", "أفاتار"] },
+      { cat: "تكنولوجيا", words: ["آيفون", "بلايستيشن", "واي فاي", "الذكاء الاصطناعي", "يوتيوب", "ديسكورد", "تيك توك", "نظارة VR"] }
     ];
 
     const SPY_QUESTIONS = [
@@ -2328,7 +2392,8 @@
         screenGameDraw: "draw",
         screenGameReflex: "reflex",
         screenGameSport: "sport",
-        screenGameDomino: "domino"
+        screenGameDomino: "domino",
+        screenGameMlt: "mlt"
       };
       const activeKey = map[screenId] || "";
       nav.querySelectorAll(".qnav-btn").forEach(btn => {
@@ -2351,7 +2416,7 @@
 
     function showScreen(screenId) {
       currentScreenId = screenId;
-      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport", "screenGameDomino"].forEach(id => {
+      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport", "screenGameDomino", "screenGameMlt"].forEach(id => {
         $(id).classList.add("hidden");
       });
       $(screenId).classList.remove("hidden");
@@ -3150,6 +3215,11 @@
         return;
       }
 
+      if (gameKey === "mlt") {
+        startMltRound();
+        return;
+      }
+
       if (gameKey === "spy") {
         const pool = getFilteredWordPacks();
         const pack = pool[Math.floor(Math.random() * pool.length)];
@@ -3505,6 +3575,12 @@
       const s = getMyStats();
       const title = computeTitleFromStats(s);
       const bestReflex = localStorage.getItem("void_reflex_best");
+      const roomSorted = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
+      const roomBoardHtml = roomSorted.length ? `
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+          <div style="font-size:0.84rem; font-weight:800; color:var(--accent-2); margin-bottom:6px;">📊 ترتيب الغرفة الحالي</div>
+          ${roomSorted.map((pl, i) => `<div class="scoreboard-row"><span>${i === 0 ? '👑 ' : '#' + (i + 1) + ' '}${escapeHtml(pl.name)}</span><strong>${pl.score || 0}</strong></div>`).join("")}
+        </div>` : "";
       $("statsContent").innerHTML = `
         <div style="text-align:center; padding:10px; background:var(--bg-elevated); border:1px solid var(--accent); border-radius:14px; margin-bottom:12px;">
           <div style="font-size:0.8rem; color:var(--text-muted);">لقبك الحالي</div>
@@ -3517,6 +3593,7 @@
         <div class="scoreboard-row"><span>⚽ إجابات خمن اللاعب</span><strong>${s.sportWins}</strong></div>
         <div class="scoreboard-row"><span>⚡ انتصارات تحدي البرق</span><strong>${s.reflexWins}</strong></div>
         <div class="scoreboard-row"><span>⏱️ أسرع رد فعل مسجّل</span><strong style="color:var(--success);">${bestReflex ? bestReflex + " ms" : "لم يُسجل بعد"}</strong></div>
+        ${roomBoardHtml}
       `;
       $("statsModal").classList.remove("hidden");
     }
@@ -3931,6 +4008,10 @@
         handleDominoHost(senderId, data);
         return true;
       }
+      if (data.type === "MLT_VOTE") {
+        handleMltVote(senderId, data.targetId);
+        return true;
+      }
       if (data.type === "WLT_SUBMIT" || data.type === "WLT_VOTE") {
         handleLieHost(senderId, data);
         return true;
@@ -4019,6 +4100,7 @@
         case "WLT_UPDATE": applyLieState(data.state); return true;
         case "SPORT_UPDATE": applySportState(data.state); return true;
         case "DOMINO_UPDATE": applyDominoState(data.state); return true;
+        case "MLT_UPDATE": applyMltState(data.state); return true;
         case "DOMINO_SFX":
           if (data.kind === "place") SFX.dominoPlace();
           else if (data.kind === "draw") SFX.dominoDraw();
@@ -4947,7 +5029,9 @@
       turnEndsAt: 0,
       left: 0,
       lastAction: "",
-      winnerText: ""
+      winnerText: "",
+      targetPoints: 0,
+      matchPoints: {}
     };
 
     let dominoState = {
@@ -4999,7 +5083,10 @@
         consecutivePasses: 0,
         turnEndsAt: 0,
         lastAction: "",
-        winnerText: ""
+        winnerText: "",
+        targetPoints,
+        matchPoints: keepMatchPts,
+        matchFinished: false
       };
       broadcastDominoState();
     }
@@ -5020,6 +5107,10 @@
       selectedDominoIdx = -1;
 
       const mode = $("dominoModeSelect")?.value || "ffa";
+      const targetPoints = Number($("dominoTargetSelect")?.value) || 0;
+      const keepMatchPts = (dominoState.phase === "end" && dominoState.targetPoints === targetPoints && targetPoints > 0 && !dominoState.matchFinished)
+        ? { ...dominoState.matchPoints }
+        : {};
       const realIds = activeIds().slice(0, 4);
 
       const seats = realIds.map(id => ({
@@ -5301,7 +5392,37 @@
         }
       }
 
-      winnerIds.forEach(id => addScore(id, 3));
+      // Calculate remaining pips of losers for 100-point cumulative mode
+      let roundEarnedPips = 0;
+      if (dominoState.targetPoints > 0) {
+        if (dominoState.mode === "2v2") {
+          const winTeam = winnerSeat ? winnerSeat.team : 0;
+          dominoState.seats.filter(s => s.team !== winTeam).forEach(s => {
+            roundEarnedPips += handPipSum(dominoState.hands[s.id]);
+          });
+          const key = "TEAM_" + winTeam;
+          dominoState.matchPoints[key] = (dominoState.matchPoints[key] || 0) + roundEarnedPips;
+          const totalPts = dominoState.matchPoints[key];
+          winText += ` (+${roundEarnedPips} نقطة · المجموع: ${totalPts}/${dominoState.targetPoints})`;
+          if (totalPts >= dominoState.targetPoints) {
+            dominoState.matchFinished = true;
+            winText = `👑 مبروك! حسم الفريق المباراة بـ ${totalPts} نقطة!`;
+          }
+        } else if (winnerSeat) {
+          dominoState.seats.filter(s => s.id !== winnerSeat.id).forEach(s => {
+            roundEarnedPips += handPipSum(dominoState.hands[s.id]);
+          });
+          dominoState.matchPoints[winnerSeat.id] = (dominoState.matchPoints[winnerSeat.id] || 0) + roundEarnedPips;
+          const totalPts = dominoState.matchPoints[winnerSeat.id];
+          winText += ` (+${roundEarnedPips} نقطة · المجموع: ${totalPts}/${dominoState.targetPoints})`;
+          if (totalPts >= dominoState.targetPoints) {
+            dominoState.matchFinished = true;
+            winText = `👑 مبروك! ${winnerSeat.name} وصل إلى ${totalPts} نقطة وفاز بالمباراة!`;
+          }
+        }
+      }
+
+      winnerIds.forEach(id => addScore(id, dominoState.matchFinished ? 5 : 3));
       dominoState.winnerText = winText;
       broadcast({ type: "CHAT", sender: "النظام", text: `🁫 ${winText}`, sys: true });
       broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
@@ -5624,6 +5745,139 @@
         badge.textContent = "";
       }
     }, 350);
+
+
+    // =====================================================
+    // ===== مبدّل الثيمات + وضع البث + لعبة من فينا؟ =====
+    // =====================================================
+    const THEMES = ["void", "neon", "classic"];
+    const THEME_LABELS = { void: "🎨 فويد", neon: "🎨 نيون", classic: "🎨 كلاسيك" };
+    let currentTheme = localStorage.getItem("void_theme") || "void";
+    function applyTheme(t) {
+      if (!THEMES.includes(t)) t = "void";
+      currentTheme = t;
+      document.body.setAttribute("data-theme", t);
+      localStorage.setItem("void_theme", t);
+      const btn = $("btnThemeSwitch");
+      if (btn) btn.textContent = THEME_LABELS[t];
+    }
+    applyTheme(currentTheme);
+    $("btnThemeSwitch").onclick = () => {
+      SFX.click();
+      const next = THEMES[(THEMES.indexOf(currentTheme) + 1) % THEMES.length];
+      applyTheme(next);
+    };
+
+    let streamMode = false;
+    $("btnStreamMode").onclick = () => {
+      SFX.click();
+      streamMode = !streamMode;
+      $("btnStreamMode").textContent = streamMode ? "🙈 بث مخفي" : "👁️ بث";
+      $("displayRoomCode")?.classList.toggle("stream-masked", streamMode);
+      $("spyRoleTitle")?.classList.toggle("stream-masked", streamMode);
+      $("drawInfo")?.classList.toggle("stream-masked", streamMode);
+      showToast(streamMode ? "🙈 تم تفعيل وضع البث (إخفاء الكود والدور)" : "👁️ تم إيقاف وضع البث");
+    };
+
+    // ====== GAME 8: MOST LIKELY TO (من فينا؟) ======
+    const MLT_QUESTIONS = [
+      "من فينا ينام فجأة وسط المكالمة في ديسكورد؟ 😴",
+      "من فينا يتأخر دائماً عن المواعيد ويقول أنا في الطريق؟ 🚗",
+      "من فينا يضحك في المواقف الجادة والمحرجة؟ 😂",
+      "من فينا يختفي أسبوعاً كاملاً بدون أي سبب؟ 👻",
+      "من فينا يفتح المايك وعنده ضجيج في البيت؟ 🎙️",
+      "من فينا أكثر واحد يصرف أمواله على الأكل؟ 🍕",
+      "من فينا يعصب بسرعة إذا خسر في أي لعبة؟ 🔥",
+      "من فينا ممكن يصبح مشهوراً على تيك توك أو يوتيوب؟ 🎬",
+      "من فينا ينسى أين وضع هاتفه وهو في يده؟ 📱",
+      "من فينا يعطي نصائح وهو لا يطبقها على نفسه؟ 🧠"
+    ];
+    let mltState = { active: false, q: "", votes: {}, revealed: false };
+
+    function startMltRound() {
+      if (!isHost) return;
+      const q = MLT_QUESTIONS[Math.floor(Math.random() * MLT_QUESTIONS.length)];
+      mltState = { active: true, q, votes: {}, revealed: false };
+      broadcast({ type: "MLT_UPDATE", state: mltState });
+    }
+
+    function handleMltVote(senderId, targetId) {
+      if (!isHost || !mltState.active || mltState.revealed || !players[targetId]) return;
+      mltState.votes[senderId] = targetId;
+      if (Object.keys(mltState.votes).length >= activeIds().length) {
+        hostRevealMlt();
+      } else {
+        broadcast({ type: "MLT_UPDATE", state: mltState });
+      }
+    }
+
+    function hostRevealMlt() {
+      if (!isHost || !mltState.active || mltState.revealed) return;
+      mltState.revealed = true;
+      const tally = {};
+      Object.values(mltState.votes).forEach(t => { tally[t] = (tally[t] || 0) + 1; });
+      const top = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+      if (top.length) {
+        const winnerId = top[0][0];
+        Object.entries(mltState.votes).forEach(([voterId, target]) => {
+          if (target === winnerId) addScore(voterId, 1);
+        });
+        broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
+        checkPodiumWinner();
+      }
+      broadcast({ type: "MLT_UPDATE", state: mltState });
+    }
+
+    function applyMltState(st) {
+      const prevRev = mltState.revealed;
+      mltState = st;
+      if (!prevRev && st.revealed) { SFX.win(); launchConfetti(45); }
+      else if (st.active && !st.revealed && !Object.keys(st.votes).length) SFX.start();
+      renderMltGame();
+      showScreen("screenGameMlt");
+    }
+
+    function renderMltGame() {
+      $("mltQuestionBox").textContent = mltState.q || "---";
+      const totalVotes = Object.keys(mltState.votes || {}).length;
+      $("mltPhaseText").textContent = mltState.revealed
+        ? "📊 نتيجة التصويت:"
+        : `اختر الشخص الأنسب (${totalVotes}/${activeIds().length})`;
+
+      const counts = {};
+      Object.values(mltState.votes || {}).forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+      const myVote = mltState.votes?.[myId];
+
+      $("mltVoteGrid").innerHTML = Object.values(players).map(p => {
+        const sel = myVote === p.id;
+        const c = mltState.revealed ? `${counts[p.id] || 0} صوت` : (sel ? "✔" : "");
+        return `
+          <button class="vote-btn ${sel ? 'voted' : ''}" onclick="sendMltVote('${p.id}')">
+            <span>${escapeHtml(p.name)}</span>
+            <strong style="color:var(--accent-2);">${c}</strong>
+          </button>
+        `;
+      }).join("");
+
+      $("btnMltReveal")?.classList.toggle("hidden", !isHost || mltState.revealed);
+      if (mltState.revealed) {
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const winName = top.length ? (players[top[0][0]]?.name || "أحدهم") : "لا أحد";
+        $("mltResultBox").classList.remove("hidden");
+        $("mltResultText").textContent = `🎭 الأغلبية اختارت: ${winName}!`;
+      } else {
+        $("mltResultBox").classList.add("hidden");
+      }
+
+      $("mltScores").innerHTML = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0))
+        .map(p => `<div class="scoreboard-row"><span>${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`).join("");
+    }
+
+    function sendMltVote(targetId) {
+      if (mltState.revealed) return;
+      SFX.click();
+      sendToHost({ type: "MLT_VOTE", targetId });
+    }
 
   </script>
 </body>
