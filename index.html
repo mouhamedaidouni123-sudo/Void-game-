@@ -269,6 +269,11 @@
       align-items: center;
       justify-content: space-between;
       font-size: 0.9rem;
+      cursor: default;
+    }
+
+    .player-chip.offline {
+      opacity: 0.5;
     }
 
     .player-chip .tag {
@@ -278,6 +283,12 @@
       background: var(--accent-glow);
       color: var(--accent);
       font-weight: bold;
+    }
+
+    .player-chip .pscore {
+      font-weight: 800;
+      color: var(--accent);
+      margin-inline-start: 6px;
     }
 
     /* Game Selector Cards */
@@ -470,22 +481,18 @@
     .toast.show {
       opacity: 1;
     }
-  
-    .react-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-    .react-btn{font-size:1.4rem;background:var(--bg-elevated);border:1px solid var(--border);border-radius:12px;padding:6px 10px;cursor:pointer}
-    .react-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
-    .react-float{position:absolute;bottom:10px;font-size:2rem;animation:reactUp 2s ease-out forwards;text-align:center}
-    .react-float small{display:block;font-size:.7rem;color:#fff}
-    @keyframes reactUp{from{transform:translateY(0);opacity:1}to{transform:translateY(-70vh);opacity:0}}
-    .draw-color{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
-    .draw-color.sel{outline:3px solid var(--accent)}
-    .player-chip{cursor:default}
-    .player-chip.offline{opacity:.5}
-    .player-chip .pscore{font-weight:800;color:var(--accent);margin-inline-start:6px}
-  
-    .wyr-opt{flex:1;min-height:90px;padding:10px;border-radius:14px;border:2px solid var(--border);background:var(--bg-elevated);color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;font-family:inherit}
-    .wyr-opt.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
-    .wyr-opt:disabled{opacity:.75;cursor:default}
+
+    .react-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .react-btn { font-size: 1.4rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 6px 10px; cursor: pointer; }
+    .react-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+    .react-float { position: absolute; bottom: 10px; font-size: 2rem; animation: reactUp 2s ease-out forwards; text-align: center; }
+    .react-float small { display: block; font-size: .7rem; color: #fff; }
+    @keyframes reactUp { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-70vh); opacity: 0; } }
+    .draw-color { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
+    .draw-color.sel { outline: 3px solid var(--accent); }
+    .wyr-opt { flex: 1; min-height: 90px; padding: 10px; border-radius: 14px; border: 2px solid var(--border); background: var(--bg-elevated); color: #fff; font-weight: 800; font-size: 0.95rem; cursor: pointer; font-family: inherit; }
+    .wyr-opt.sel { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+    .wyr-opt:disabled { opacity: .75; cursor: default; }
   </style>
 </head>
 <body>
@@ -573,7 +580,7 @@
       </div>
     </section>
 
-    <!-- Screen 3: Game 1 - Spy (برا السالفة) -->
+    <!-- Screen 3: Game 1 - Spy -->
     <section id="screenGameSpy" class="card hidden">
       <div class="game-topbar">
         <span style="font-weight: 800; color: var(--accent);">🕵️ لعبة الجاسوس</span>
@@ -699,7 +706,7 @@
     </section>
     <div id="reactLayer" class="react-layer"></div>
 
-    <!-- Shared Quick Chat (Visible in Lobby & Games) -->
+    <!-- Shared Quick Chat -->
     <section id="chatSection" class="card chat-box hidden">
       <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">💬 شات الغرفة السريع</div>
       <div id="chatMessages" class="chat-messages"></div>
@@ -713,15 +720,14 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ====== STATE & NETWORKING (PeerJS with TURN Support for Mobile Data 4G) ======
+    // ====== STATE & NETWORKING (PeerJS with Multi-TURN Relay for 4G <-> PC) ======
     const ROOM_PREFIX = "VOID-PARTY-";
-    const PEER_OPTS = {
-      debug: 1,
+    const peerConfig = {
+      debug: 2,
       config: {
         iceServers: [
           { urls: "stun:stun.l.google.com:19302" },
           { urls: "stun:stun1.l.google.com:19302" },
-          { urls: "stun:stun2.l.google.com:19302" },
           {
             urls: "turn:openrelay.metered.ca:80",
             username: "openrelayproject",
@@ -736,8 +742,19 @@
             urls: "turn:openrelay.metered.ca:443?transport=tcp",
             username: "openrelayproject",
             credential: "openrelayproject"
+          },
+          {
+            urls: "turn:a.relay.metered.ca:80",
+            username: "e8dd65b92f6dde43bc5b031d",
+            credential: "2872578283910426"
+          },
+          {
+            urls: "turn:a.relay.metered.ca:443?transport=tcp",
+            username: "e8dd65b92f6dde43bc5b031d",
+            credential: "2872578283910426"
           }
-        ]
+        ],
+        iceTransportPolicy: "all"
       }
     };
 
@@ -746,9 +763,9 @@
     let myId = "";
     let myName = "";
     let roomCode = "";
-    let hostConn = null; // For guests
-    let guestConns = {}; // For host: peerId -> DataConnection
-    let players = {};    // peerId -> { id, name, isHost, score, offline }
+    let hostConn = null;
+    let guestConns = {};
+    let players = {};
     let joinTimer = null;
     let heartbeatInterval = null;
 
@@ -769,7 +786,6 @@
     };
     let reflexTimeout = null;
 
-    // Secret Words Bank (Arabic)
     const SPY_WORDS = [
       { cat: "ألعاب", words: ["ماين كرافت", "فري فاير", "ببجي", "روبلوكس", "براول ستارز", "فيفا", "أمونغ آس"] },
       { cat: "أكل جزائري وعربي", words: ["شخشوخة", "كسكس", "بوراك", "محاجب", "شاورما", "بيتزا", "طاكوس"] },
@@ -784,7 +800,7 @@
       const t = $("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2800);
+      setTimeout(() => t.classList.remove("show"), 3200);
     }
 
     function setConnStatus(state, text) {
@@ -822,6 +838,10 @@
       return res;
     }
 
+    function normalizeCode(raw) {
+      return String(raw || "").trim().replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+    }
+
     function getValidName() {
       const val = $("playerNameInput").value.trim();
       if (!val) {
@@ -833,19 +853,18 @@
       return val;
     }
 
-    // Load saved name & URL hash code if shared
     const savedName = localStorage.getItem("void_party_name");
     if (savedName) $("playerNameInput").value = savedName;
 
     if (window.location.hash && window.location.hash.length >= 5) {
-      const hashCode = window.location.hash.replace("#", "").trim().toUpperCase();
+      const hashCode = normalizeCode(window.location.hash);
       if (/^[A-Z0-9]{4,6}$/.test(hashCode)) {
         $("joinBox").classList.remove("hidden");
         $("roomCodeInput").value = hashCode;
       }
     }
 
-    // ====== KEEP-ALIVE & VISIBILITY RECOVERY (Discord App Switch Protection) ======
+    // ====== KEEP-ALIVE & VISIBILITY RECOVERY ======
     function startHeartbeat() {
       stopHeartbeat();
       heartbeatInterval = setInterval(() => {
@@ -903,7 +922,7 @@
       setConnStatus("reconnecting", "جاري إنشاء الغرفة...");
       $("btnCreateRoom").disabled = true;
 
-      peer = new Peer(ROOM_PREFIX + code, PEER_OPTS);
+      peer = new Peer(ROOM_PREFIX + code, peerConfig);
 
       peer.on("open", (id) => {
         $("btnCreateRoom").disabled = false;
@@ -929,7 +948,7 @@
       });
 
       peer.on("connection", (conn) => {
-        // Attach listeners immediately before open event to avoid race conditions
+        // Attach listeners immediately before open event
         conn.on("open", () => {
           guestConns[conn.peer] = conn;
           conn.send({ type: "PLAYERS_UPDATE", players });
@@ -982,9 +1001,10 @@
       }
       const name = getValidName();
       if (!name) return;
-      const code = $("roomCodeInput").value.trim().toUpperCase();
+      const code = normalizeCode($("roomCodeInput").value);
+      $("roomCodeInput").value = code;
       if (code.length < 4) {
-        showToast("⚠️ أدخل كود الغرفة الصحيح");
+        showToast("⚠️ أدخل كود الغرفة الصحيح (4 أحرف/أرقام)");
         return;
       }
 
@@ -1011,11 +1031,11 @@
         peer = null;
       };
 
-      peer = new Peer(PEER_OPTS);
+      peer = new Peer(peerConfig);
 
       joinTimer = setTimeout(() => {
         if (!hostConn || !hostConn.open) {
-          failJoin("⏳ انتهت المهلة: تأكد أن صديقك داخل الغرفة وأن الكود صحيح.");
+          failJoin("⏳ تعذر الاتصال بالخادم (4G NAT). اجعل صديقك على الحاسوب ينشئ الغرفة واضغط إعادة المحاولة.");
         }
       }, 15000);
 
@@ -1044,9 +1064,10 @@
 
     function connectToHostRoom(code) {
       if (!peer || peer.destroyed) return;
+      const cleanCode = normalizeCode(code);
       setConnStatus("reconnecting", "جاري الدخول...");
 
-      hostConn = peer.connect(ROOM_PREFIX + code, {
+      hostConn = peer.connect(ROOM_PREFIX + cleanCode, {
         reliable: true,
         serialization: "json"
       });
@@ -1055,13 +1076,12 @@
         clearTimeout(joinTimer);
         $("btnJoinRoom").disabled = false;
         setConnStatus("connected", "متصل بالغرفة");
-        $("displayRoomCode").textContent = code;
+        $("displayRoomCode").textContent = cleanCode;
         $("hostHint").textContent = "في انتظار منشئ الغرفة (Host) لاختيار اللعبة...";
-        window.history.replaceState(null, "", "#" + code);
+        window.history.replaceState(null, "", "#" + cleanCode);
         showScreen("screenLobby");
         startHeartbeat();
 
-        // Slight delay to guarantee host listeners are ready
         setTimeout(() => {
           if (hostConn && hostConn.open) {
             hostConn.send({ type: "JOIN", name: myName });
@@ -1072,7 +1092,7 @@
       hostConn.on("error", (err) => {
         clearTimeout(joinTimer);
         $("btnJoinRoom").disabled = false;
-        showToast("❌ خطأ في قناة الاتصال بالغرفة: " + ((err && err.type) || "غير معروف"));
+        showToast("❌ خطأ في قناة الاتصال: " + ((err && err.type) || err));
         setConnStatus(false, "فشل الانضمام");
       });
 
@@ -1490,7 +1510,6 @@
       broadcast({ type: "REFLEX_UPDATE", reflexState });
     }
 
-    // ----- رسم وتخمين
     function startDrawRound() {
       if (!isHost) return;
       const ids = activeIds();
@@ -1578,7 +1597,7 @@
       setTimeout(() => {
         if (token !== rejoinToken || wasKicked) return;
         try { if (peer) peer.destroy(); } catch (e) {}
-        peer = new Peer(PEER_OPTS);
+        peer = new Peer(peerConfig);
         let opened = false;
         peer.on("open", (id) => {
           if (token !== rejoinToken) return;
@@ -1755,8 +1774,7 @@
       if (navigator.share) {
         navigator.share({ title: "VOID PARTY", text, url: shareUrl }).catch(() => {});
       } else {
-        navigator.clipboard?.writeText(`${text}
-${shareUrl}`);
+        navigator.clipboard?.writeText(`${text}\n${shareUrl}`);
         showToast("📋 تم نسخ رابط الدعوة والكود");
       }
     };
