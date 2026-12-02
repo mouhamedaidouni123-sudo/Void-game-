@@ -905,6 +905,59 @@
 
     .toast.show { opacity: 1; }
 
+
+    .sport-img-box {
+      position: relative;
+      width: 210px;
+      height: 240px;
+      margin: 10px auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      background: var(--bg-elevated);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sport-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: filter 0.6s ease, transform 0.6s ease;
+    }
+
+    .sport-fallback-card {
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sport-hints-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+
+    .sport-hint-pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+
     .react-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
     .react-btn {
       font-size: 1.35rem;
@@ -974,6 +1027,7 @@
       <button class="qnav-btn" data-nav="wyr" onclick="quickSwitchGame('wyr')">🤔 أيهما تفضّل</button>
       <button class="qnav-btn" data-nav="draw" onclick="quickSwitchGame('draw')">🎨 رسم وتخمين</button>
       <button class="qnav-btn" data-nav="reflex" onclick="quickSwitchGame('reflex')">⚡ تحدي البرق</button>
+      <button class="qnav-btn" data-nav="sport" onclick="quickSwitchGame('sport')">⚽ خمن اللاعب</button>
     </nav>
 
     <!-- Screen 1: Welcome / Connect -->
@@ -1061,6 +1115,13 @@
             <span class="g-tag">سرعة لمس</span>
           </div>
           <div class="g-desc">انتظر تحول الشاشة للأخضر واضغط بأسرع جزء من الثانية مع تسجيل أسرع رقم قياسي!</div>
+        </div>
+        <div class="game-card" onclick="requestStartGame('sport')">
+          <div class="game-card-top">
+            <div class="g-title">⚽ خمن اللاعب</div>
+            <span class="g-tag">رياضة وصور</span>
+          </div>
+          <div class="g-desc">صور حقيقية لنجوم الكرة تتضح تدريجياً! أسرع من يكتب اسم اللاعب في الشات يربح النقاط.</div>
         </div>
       </div>
     </section>
@@ -1206,6 +1267,41 @@
         <button id="btnDrawNew" class="btn-primary host-only" style="padding: 6px 12px; font-size: 0.78rem;">🔄 جولة جديدة</button>
       </div>
       <div id="drawScores" style="margin-top: 10px;"></div>
+    </section>
+
+    <!-- Game 6: Sports Player Guess -->
+    <section id="screenGameSport" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent-2);">⚽ خمن اللاعب</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="sportTimer" style="color: var(--warning); font-weight: 800; font-size: 0.86rem;"></span>
+          <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+        </div>
+      </div>
+
+      <div id="sportStatusText" style="text-align:center; font-weight:800; font-size:0.95rem; margin-bottom:6px;"></div>
+
+      <div class="sport-img-box">
+        <img id="sportPlayerImg" src="" alt="صورة اللاعب" class="hidden" />
+        <div id="sportFallbackCard" class="sport-fallback-card">
+          <div style="font-size:2.4rem;">⚽</div>
+          <div id="sportFallbackText" style="font-size:0.86rem; color:var(--text-muted); font-weight:700;">جاري تحميل صورة اللاعب...</div>
+        </div>
+      </div>
+
+      <div id="sportHintsRow" class="sport-hints-row"></div>
+
+      <div id="sportChatPrompt" style="text-align:center; margin: 10px 0; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn-primary" style="padding: 8px 16px; font-size: 0.85rem;" onclick="focusSportChat()">✍️ اكتب اسم اللاعب في الشات</button>
+        <button type="button" class="btn-secondary host-only" style="padding: 8px 14px; font-size: 0.82rem;" onclick="endSportRound()">👀 كشف اللاعب</button>
+      </div>
+
+      <div id="sportRevealBox" class="hidden" style="margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--accent); text-align: center;">
+        <div id="sportRevealName" style="font-weight: 900; font-size: 1.1rem; color: var(--success); margin-bottom: 8px;"></div>
+        <button class="btn-primary host-only" onclick="startSportRound()">🔄 اللاعب التالي</button>
+      </div>
+
+      <div id="sportScores" style="margin-top: 10px;"></div>
     </section>
 
     <!-- Reactions Bar -->
@@ -1543,7 +1639,8 @@
         screenGameLie: "lie",
         screenGameWyr: "wyr",
         screenGameDraw: "draw",
-        screenGameReflex: "reflex"
+        screenGameReflex: "reflex",
+        screenGameSport: "sport"
       };
       const activeKey = map[screenId] || "";
       nav.querySelectorAll(".qnav-btn").forEach(btn => {
@@ -1565,7 +1662,7 @@
     }
 
     function showScreen(screenId) {
-      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie"].forEach(id => {
+      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport"].forEach(id => {
         $(id).classList.add("hidden");
       });
       $(screenId).classList.remove("hidden");
@@ -2052,6 +2149,7 @@
       clearTimeout(joinTimer);
       clearTimeout(reflexTimeout);
       clearTimeout(drawTimer);
+      clearTimeout(sportTimer);
       if (peer) { try { peer.destroy(); } catch (e) {} }
       peer = null;
       hostConn = null;
@@ -2254,6 +2352,8 @@
       drawState.active = false;
       wyrState.active = false;
       lieState.active = false;
+      sportState.active = false;
+      clearTimeout(sportTimer);
 
       if (gameKey === "lie") {
         startLieRound();
@@ -2267,6 +2367,11 @@
 
       if (gameKey === "draw") {
         startDrawRound();
+        return;
+      }
+
+      if (gameKey === "sport") {
+        startSportRound();
         return;
       }
 
@@ -2304,6 +2409,8 @@
       wyrState.active = false;
       lieState.active = false;
       spyState.active = false;
+      sportState.active = false;
+      clearTimeout(sportTimer);
       broadcast({ type: "RETURN_LOBBY" });
     }
 
@@ -2559,6 +2666,7 @@
     }
 
     function handleGuessChat(senderId, text) {
+      if (handleSportChatGuess(senderId, text)) return true;
       if (!isHost || !drawState.active || drawState.phase !== "play") return false;
       const isCorrect = normAr(text) === normAr(drawState.word);
       if (senderId === drawState.drawerId) return isCorrect;
@@ -2691,6 +2799,7 @@
           return true;
         case "WYR_UPDATE": applyWyrState(data.state); return true;
         case "WLT_UPDATE": applyLieState(data.state); return true;
+        case "SPORT_UPDATE": applySportState(data.state); return true;
       }
       return false;
     }
@@ -3224,6 +3333,309 @@
     $("lieVoteTrue").onclick = () => { SFX.click(); sendToHost({ type: "WLT_VOTE", v: "t" }); };
     $("lieVoteLie").onclick = () => { SFX.click(); sendToHost({ type: "WLT_VOTE", v: "l" }); };
     $("btnLieNext").onclick = () => { if (isHost) { SFX.click(); lieNext(); } };
+
+    // =====================================================
+    // ===== خمن اللاعب (صور حقيقية من ويكيبيديا + اختيارات + شات) =====
+    // =====================================================
+    const FOOTBALL_PLAYERS = [
+      { name: "ليونيل ميسي", aliases: ["ميسي", "messi", "lionel messi"], wiki: "Lionel_Messi", nat: "🇦🇷 الأرجنتين", club: "إنتر ميامي", pos: "مهاجم" },
+      { name: "كريستيانو رونالدو", aliases: ["رونالدو", "كريستيانو", "ronaldo", "cristiano", "cr7"], wiki: "Cristiano_Ronaldo", nat: "🇵🇹 البرتغال", club: "النصر", pos: "مهاجم" },
+      { name: "رياض محرز", aliases: ["محرز", "mahrez", "riyad mahrez"], wiki: "Riyad_Mahrez", nat: "🇩🇿 الجزائر", club: "الأهلي", pos: "جناح" },
+      { name: "محمد صلاح", aliases: ["صلاح", "salah", "mohamed salah"], wiki: "Mohamed_Salah", nat: "🇪🇬 مصر", club: "ليفربول", pos: "جناح" },
+      { name: "كيليان مبابي", aliases: ["مبابي", "mbappe", "kylian mbappe"], wiki: "Kylian_Mbappé", nat: "🇫🇷 فرنسا", club: "ريال مدريد", pos: "مهاجم" },
+      { name: "لامين يامال", aliases: ["يامال", "لامين", "yamal", "lamine yamal"], wiki: "Lamine_Yamal", nat: "🇪🇸 إسبانيا", club: "برشلونة", pos: "جناح" },
+      { name: "نيمار", aliases: ["نيمار جونيور", "neymar"], wiki: "Neymar", nat: "🇧🇷 البرازيل", club: "سانتوس", pos: "مهاجم" },
+      { name: "إيرلينغ هالاند", aliases: ["هالاند", "haaland", "erling haaland"], wiki: "Erling_Haaland", nat: "🇳🇴 النرويج", club: "مانشستر سيتي", pos: "مهاجم" },
+      { name: "فينيسيوس جونيور", aliases: ["فينيسيوس", "فيني", "vinicius", "vini"], wiki: "Vinícius_Júnior", nat: "🇧🇷 البرازيل", club: "ريال مدريد", pos: "جناح" },
+      { name: "جود بيلينغهام", aliases: ["بيلينغهام", "بيلينجهام", "bellingham"], wiki: "Jude_Bellingham", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "ريال مدريد", pos: "وسط" },
+      { name: "كريم بنزيما", aliases: ["بنزيما", "بنزيمة", "benzema"], wiki: "Karim_Benzema", nat: "🇫🇷 فرنسا", club: "الاتحاد", pos: "مهاجم" },
+      { name: "لوكا مودريتش", aliases: ["مودريتش", "modric", "luka modric"], wiki: "Luka_Modrić", nat: "🇭🇷 كرواتيا", club: "ريال مدريد", pos: "وسط" },
+      { name: "كيفين دي بروين", aliases: ["دي بروين", "de bruyne", "kdb"], wiki: "Kevin_De_Bruyne", nat: "🇧🇪 بلجيكا", club: "مانشستر سيتي", pos: "وسط" },
+      { name: "روبرت ليفاندوفسكي", aliases: ["ليفاندوفسكي", "ليفا", "lewandowski"], wiki: "Robert_Lewandowski", nat: "🇵🇱 بولندا", club: "برشلونة", pos: "مهاجم" },
+      { name: "أشرف حكيمي", aliases: ["حكيمي", "hakimi", "achraf hakimi"], wiki: "Achraf_Hakimi", nat: "🇲🇦 المغرب", club: "باريس سان جيرمان", pos: "ظهير" },
+      { name: "يوسف بلايلي", aliases: ["بلايلي", "belaili", "youcef belaili"], wiki: "Youcef_Belaïli", nat: "🇩🇿 الجزائر", club: "الترجي", pos: "جناح" },
+      { name: "إسلام سليماني", aliases: ["سليماني", "slimani", "islam slimani"], wiki: "Islam_Slimani", nat: "🇩🇿 الجزائر", club: "المنتخب الجزائري", pos: "مهاجم" },
+      { name: "بغداد بونجاح", aliases: ["بونجاح", "bounedjah"], wiki: "Baghdad_Bounedjah", nat: "🇩🇿 الجزائر", club: "الشمال", pos: "مهاجم" },
+      { name: "إسماعيل بن ناصر", aliases: ["بن ناصر", "bennacer"], wiki: "Ismaël_Bennacer", nat: "🇩🇿 الجزائر", club: "ميلان / مارسيليا", pos: "وسط" },
+      { name: "محمد الأمين عمورة", aliases: ["عمورة", "amoura"], wiki: "Mohamed_Amoura", nat: "🇩🇿 الجزائر", club: "فولفسبورغ", pos: "مهاجم" },
+      { name: "ريان آيت نوري", aliases: ["آيت نوري", "ايت نوري", "ait nouri"], wiki: "Rayan_Aït-Nouri", nat: "🇩🇿 الجزائر", club: "وولفرهامبتون", pos: "ظهير" },
+      { name: "سيرجيو راموس", aliases: ["راموس", "ramos", "sergio ramos"], wiki: "Sergio_Ramos", nat: "🇪🇸 إسبانيا", club: "أسطورة الدفاع", pos: "مدافع" },
+      { name: "زين الدين زيدان", aliases: ["زيدان", "زيزو", "zidane", "zizou"], wiki: "Zinedine_Zidane", nat: "🇫🇷 فرنسا", club: "أسطورة ريال مدريد", pos: "وسط" },
+      { name: "رونالدينيو", aliases: ["ronaldinho"], wiki: "Ronaldinho", nat: "🇧🇷 البرازيل", club: "أسطورة برشلونة", pos: "صانع ألعاب" },
+      { name: "بيدري", aliases: ["pedri"], wiki: "Pedri", nat: "🇪🇸 إسبانيا", club: "برشلونة", pos: "وسط" },
+      { name: "رافينيا", aliases: ["raphinha"], wiki: "Raphinha", nat: "🇧🇷 البرازيل", club: "برشلونة", pos: "جناح" },
+      { name: "فيل فودين", aliases: ["فودين", "foden", "phil foden"], wiki: "Phil_Foden", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "مانشستر سيتي", pos: "وسط" },
+      { name: "هاري كين", aliases: ["كين", "kane", "harry kane"], wiki: "Harry_Kane", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "بايرن ميونخ", pos: "مهاجم" },
+      { name: "أنطوان غريزمان", aliases: ["غريزمان", "جريزمان", "griezmann"], wiki: "Antoine_Griezmann", nat: "🇫🇷 فرنسا", club: "أتلتيكو مدريد", pos: "مهاجم" },
+      { name: "أنخيل دي ماريا", aliases: ["دي ماريا", "di maria"], wiki: "Ángel_Di_María", nat: "🇦🇷 الأرجنتين", club: "بنفيكا", pos: "جناح" }
+    ];
+
+    const SPORT_ROUND_MS = 25000;
+    const wikiImgCache = {};
+    let sportTimer = null;
+    let sportUsedIndices = [];
+    let sportState = {
+      active: false,
+      phase: "idle",
+      playerIdx: 0,
+      wikiSlug: "",
+      imgUrl: "",
+      nat: "",
+      club: "",
+      pos: "",
+      correctName: "",
+      guessed: {},
+      order: 0,
+      endsAt: 0,
+      left: 0
+    };
+
+    async function fetchWikiPlayerImage(slug) {
+      if (!slug) return "";
+      if (wikiImgCache[slug]) return wikiImgCache[slug];
+      try {
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(slug)}`);
+        if (!res.ok) return "";
+        const data = await res.json();
+        const url = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || "";
+        if (url) wikiImgCache[slug] = url;
+        return url;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    async function startSportRound() {
+      if (!isHost) return;
+      if (activeIds().length < 2) {
+        showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!");
+        return;
+      }
+      clearTimeout(sportTimer);
+      if (sportUsedIndices.length >= FOOTBALL_PLAYERS.length) sportUsedIndices = [];
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * FOOTBALL_PLAYERS.length);
+      } while (sportUsedIndices.includes(idx));
+      sportUsedIndices.push(idx);
+
+      const target = FOOTBALL_PLAYERS[idx];
+
+      sportState = {
+        active: true,
+        phase: "play",
+        playerIdx: idx,
+        wikiSlug: target.wiki,
+        imgUrl: wikiImgCache[target.wiki] || "",
+        nat: target.nat,
+        club: target.club,
+        pos: target.pos,
+        correctName: target.name,
+        guessed: {},
+        order: 0,
+        endsAt: Date.now() + SPORT_ROUND_MS,
+        left: SPORT_ROUND_MS
+      };
+
+      broadcastSportState();
+      sportTimer = setTimeout(endSportRound, SPORT_ROUND_MS);
+
+      if (!sportState.imgUrl) {
+        const fetchedUrl = await fetchWikiPlayerImage(target.wiki);
+        if (fetchedUrl && sportState.active && sportState.playerIdx === idx) {
+          sportState.imgUrl = fetchedUrl;
+          broadcastSportState();
+        }
+      }
+    }
+
+    function broadcastSportState() {
+      if (!isHost) return;
+      const left = Math.max(0, sportState.endsAt - Date.now());
+      const payload = {
+        ...sportState,
+        correctName: sportState.phase === "end" ? sportState.correctName : "",
+        left
+      };
+      broadcast({ type: "SPORT_UPDATE", state: payload });
+    }
+
+
+
+    function handleSportChatGuess(senderId, text) {
+      if (!isHost || !sportState.active || sportState.phase !== "play") return false;
+      const target = FOOTBALL_PLAYERS[sportState.playerIdx];
+      if (!target) return false;
+      const guess = normAr(text);
+      const validNames = [target.name, ...(target.aliases || [])].map(normAr);
+      const isMatch = validNames.some(v => v && (guess === v || (v.length >= 4 && guess.includes(v))));
+      if (!isMatch) return false;
+      if (!sportState.guessed[senderId]) {
+        awardSportPlayer(senderId);
+      }
+      return true;
+    }
+
+    function awardSportPlayer(pid) {
+      sportState.order++;
+      const pts = Math.max(1, 3 - (sportState.order - 1));
+      sportState.guessed[pid] = pts;
+      addScore(pid, pts);
+      broadcast({ type: "CHAT", sender: "النظام", text: `⚽ ${players[pid]?.name || "لاعب"} عرف اللاعب الصحيح! (+${pts})`, sys: true });
+      broadcast({ type: "PLAYERS_UPDATE", players });
+      broadcastSportState();
+      checkAllSportDone();
+    }
+
+    function checkAllSportDone() {
+      const ids = activeIds();
+      if (ids.length && ids.every(id => sportState.guessed[id])) {
+        endSportRound();
+      }
+    }
+
+    function endSportRound() {
+      clearTimeout(sportTimer);
+      if (!isHost || !sportState.active || sportState.phase !== "play") return;
+      const target = FOOTBALL_PLAYERS[sportState.playerIdx];
+      sportState.phase = "end";
+      sportState.correctName = target ? target.name : "";
+      sportState.left = 0;
+      broadcast({ type: "CHAT", sender: "النظام", text: `🏁 انتهت الجولة! اللاعب هو: ${sportState.correctName}`, sys: true });
+      broadcastSportState();
+    }
+
+    function applySportState(st) {
+      const prevPhase = sportState.phase;
+      const prevIdx = sportState.playerIdx;
+      if (!isHost) {
+        sportState = { ...st };
+        sportState.endsAt = Date.now() + (typeof st.left === "number" ? st.left : 0);
+      }
+      if (st.phase === "play" && (prevPhase !== "play" || prevIdx !== st.playerIdx)) {
+        SFX.start();
+      }
+      if (st.phase === "end" && prevPhase !== "end") {
+        SFX.win();
+        if (sportState.guessed[myId]) launchConfetti(55);
+      }
+      renderSportGame();
+      showScreen("screenGameSport");
+    }
+
+    async function renderSportGame() {
+      const statusEl = $("sportStatusText");
+      const imgEl = $("sportPlayerImg");
+      const fallbackEl = $("sportFallbackCard");
+      const fallbackTxt = $("sportFallbackText");
+      const hintsEl = $("sportHintsRow");
+      const chatPrompt = $("sportChatPrompt");
+      const revealBox = $("sportRevealBox");
+      const revealName = $("sportRevealName");
+
+      const myPts = sportState.guessed[myId];
+
+      if (sportState.phase === "play") {
+        chatPrompt.classList.remove("hidden");
+        if (myPts) {
+          statusEl.innerHTML = `<span style="color:var(--success);">✅ إجابة صحيحة! ربحت +${myPts} نقاط</span>`;
+        } else {
+          statusEl.textContent = "🔍 من هو هذا اللاعب؟ اكتب اسمه في الشات قبل الجميع!";
+        }
+      } else if (sportState.phase === "end") {
+        chatPrompt.classList.add("hidden");
+        statusEl.textContent = "🏆 انتهت الجولة!";
+      }
+
+      // Load image directly on client if host hasn't synced URL yet
+      let imgSrc = sportState.imgUrl;
+      if (!imgSrc && sportState.wikiSlug) {
+        imgSrc = await fetchWikiPlayerImage(sportState.wikiSlug);
+      }
+
+      if (imgSrc) {
+        if (imgEl.dataset.loadedSrc !== imgSrc) {
+          imgEl.dataset.loadedSrc = imgSrc;
+          imgEl.src = imgSrc;
+        }
+        imgEl.onload = () => {
+          imgEl.classList.remove("hidden");
+          fallbackEl.classList.add("hidden");
+        };
+        imgEl.onerror = () => {
+          imgEl.classList.add("hidden");
+          fallbackEl.classList.remove("hidden");
+          fallbackTxt.textContent = "اعتماد التلميحات لتخمين اللاعب:";
+        };
+        if (imgEl.complete && imgEl.naturalWidth > 0) {
+          imgEl.classList.remove("hidden");
+          fallbackEl.classList.add("hidden");
+        }
+      } else {
+        imgEl.classList.add("hidden");
+        fallbackEl.classList.remove("hidden");
+        fallbackTxt.textContent = "اعتماد التلميحات لتخمين اللاعب:";
+      }
+
+      // Progressive blur effect during play
+      updateSportBlur();
+
+      hintsEl.innerHTML = `
+        <span class="sport-hint-pill">${escapeHtml(sportState.nat)}</span>
+        <span class="sport-hint-pill">🏟️ ${escapeHtml(sportState.club)}</span>
+        <span class="sport-hint-pill">📌 ${escapeHtml(sportState.pos)}</span>
+      `;
+
+
+
+      if (sportState.phase === "end") {
+        revealBox.classList.remove("hidden");
+        revealName.textContent = `⭐ اللاعب هو: ${sportState.correctName}`;
+      } else {
+        revealBox.classList.add("hidden");
+      }
+
+      const sorted = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
+      $("sportScores").innerHTML = sorted.map(p => `<div class="scoreboard-row"><span>${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`).join("");
+    }
+
+    function focusSportChat() {
+      SFX.click();
+      const input = $("chatInput");
+      if (input) {
+        input.focus();
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function updateSportBlur() {
+      const imgEl = $("sportPlayerImg");
+      if (!imgEl) return;
+      if (sportState.phase !== "play" || sportState.guessed[myId]) {
+        imgEl.style.filter = "blur(0px)";
+        imgEl.style.transform = "scale(1)";
+        return;
+      }
+      const left = Math.max(0, sportState.endsAt - Date.now());
+      const ratio = Math.min(1, left / SPORT_ROUND_MS);
+      const blurPx = (ratio * 11).toFixed(1);
+      const scale = (1 + ratio * 0.14).toFixed(2);
+      imgEl.style.filter = `blur(${blurPx}px)`;
+      imgEl.style.transform = `scale(${scale})`;
+    }
+
+    setInterval(() => {
+      const el = $("sportTimer");
+      if (!el) return;
+      if (sportState.active && sportState.phase === "play") {
+        const sec = Math.max(0, Math.ceil((sportState.endsAt - Date.now()) / 1000));
+        el.textContent = `⏱ ${sec} ث`;
+        updateSportBlur();
+      } else {
+        el.textContent = "";
+      }
+    }, 350);
+
   </script>
 </body>
 </html>
