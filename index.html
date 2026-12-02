@@ -468,12 +468,12 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       background: linear-gradient(135deg, rgba(155, 107, 255, 0.18), rgba(27, 24, 38, 0.95));
       border: 1px solid var(--accent);
       border-radius: 15px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
 
     .room-code-text {
@@ -555,6 +555,69 @@
       border-radius: 8px;
       font-size: 0.82rem;
     }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px 8px;
+      margin: 8px 0 6px;
+    }
+
+    @media (max-width: 520px) {
+      .apps-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px 6px;
+      }
+    }
+
+    .game-app {
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: transform 0.16s ease;
+    }
+
+    .game-app:hover {
+      transform: translateY(-3px);
+    }
+
+    .game-app:active {
+      transform: scale(0.94);
+    }
+
+    .app-icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      font-size: 1.95rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      position: relative;
+    }
+
+    .app-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-align: center;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .app-spy    { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
+    .app-lie    { background: linear-gradient(135deg, #ec4899, #9d174d); }
+    .app-wyr    { background: linear-gradient(135deg, #06b6d4, #0e7490); }
+    .app-draw   { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .app-reflex { background: linear-gradient(135deg, #eab308, #a16207); }
+    .app-sport  { background: linear-gradient(135deg, #10b981, #047857); }
+    .app-domino { background: linear-gradient(135deg, #166534, #064e3b); border-color: rgba(251, 191, 36, 0.4); }
 
     .games-list {
       display: grid;
@@ -1004,7 +1067,306 @@
       display: block;
       margin-top: 1px;
     }
-    .auto-next-pill {
+    /* ====== DOMINO FULLSCREEN 2.5D CLASSIC TABLETOP ====== */
+    #screenGameDomino.domino-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      padding: 5px 6px;
+      display: flex;
+      flex-direction: column;
+      background: #06080a;
+      overflow: hidden;
+    }
+
+    #screenGameDomino.domino-fullscreen .game-topbar {
+      margin-bottom: 3px;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    #dominoPlayArea {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 3px;
+    }
+
+    /* North - West - Center Table - East - South Arena (collapses empty sides) */
+    .domino-arena {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 0px 1fr 0px;
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "west north east"
+        "west center east";
+      gap: 3px;
+      align-items: stretch;
+    }
+    .domino-arena.has-west.has-east {
+      grid-template-columns: 40px 1fr 40px;
+    }
+    .domino-arena.has-west:not(.has-east) {
+      grid-template-columns: 40px 1fr 0px;
+    }
+    .domino-arena.has-east:not(.has-west) {
+      grid-template-columns: 0px 1fr 40px;
+    }
+    .domino-seat-slot:empty {
+      display: none;
+    }
+
+    .domino-seat-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .slot-north { grid-area: north; flex-direction: row; justify-content: center; }
+    .slot-west  { grid-area: west; }
+    .slot-east  { grid-area: east; }
+    .slot-center {
+      grid-area: center;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .domino-seat {
+      background: rgba(19, 17, 26, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      transition: all 0.2s;
+      max-width: 100%;
+    }
+    .slot-north .domino-seat {
+      flex-direction: row;
+      gap: 8px;
+      padding: 4px 12px;
+    }
+
+    .domino-seat.active-turn {
+      border-color: var(--warning);
+      background: rgba(251, 191, 36, 0.16);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.38);
+    }
+    .domino-seat.team-a { border-bottom: 3px solid var(--cyan); }
+    .domino-seat.team-b { border-bottom: 3px solid var(--warning); }
+
+    .mini-backs {
+      display: flex;
+      gap: 2px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .mini-back-tile {
+      width: 8px;
+      height: 14px;
+      border-radius: 2px;
+      background: linear-gradient(145deg, #f3ead6, #d4c4a3);
+      border: 1px solid #9c8867;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.45);
+    }
+    .slot-west .mini-backs,
+    .slot-east .mini-backs {
+      flex-direction: column;
+    }
+    .slot-west .mini-back-tile,
+    .slot-east .mini-back-tile {
+      width: 14px;
+      height: 8px;
+    }
+
+    .domino-table {
+      flex: 1;
+      height: 100%;
+      min-height: 55vh;
+      direction: ltr;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 45%, #165b41 0%, #0d3a29 68%, #072217 100%);
+      border: 4px solid #4a2c16;
+      box-shadow:
+        inset 0 0 0 2px #7c4d2b,
+        inset 0 0 48px rgba(0, 0, 0, 0.72),
+        0 12px 28px rgba(0, 0, 0, 0.65);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .domino-chain-stage {
+      position: relative;
+      transform-origin: center center;
+    }
+    .dom-tile.placed {
+      position: absolute;
+      margin: 0;
+    }
+    .dom-tile.horiz.rtl-tile {
+      flex-direction: row-reverse;
+    }
+    .dom-tile.horiz.rtl-tile .dom-half:first-child {
+      border-right: none;
+      border-left: 1.5px solid #8a7556;
+    }
+
+    @keyframes tileDropIn {
+      from { opacity: 0; transform: translateY(-12px) scale(1.1); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Classic Carved Ivory Domino Tile */
+    .dom-tile {
+      display: inline-flex;
+      background: linear-gradient(155deg, #fffdf6 0%, #f3ecda 60%, #e2d5bc 100%);
+      border-radius: 6px;
+      border: 1px solid #bfae90;
+      box-shadow:
+        0 3px 0 #a89574,
+        0 5px 9px rgba(0, 0, 0, 0.48);
+      position: relative;
+      user-select: none;
+      flex-shrink: 0;
+      animation: tileDropIn 0.2s ease;
+    }
+
+    /* Brass Center Spinner Pin */
+    .dom-tile::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, #fde68a, #b45309);
+      box-shadow: 0 0 1px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+
+    /* Exact 2:1 Classic Board Tiles for seamless connected corners */
+    .dom-tile.horiz {
+      flex-direction: row;
+      width: 32px;
+      height: 16px;
+      border-radius: 3.5px;
+    }
+    .dom-tile.vert {
+      flex-direction: column;
+      width: 16px;
+      height: 32px;
+      border-radius: 3.5px;
+    }
+
+    /* Sleeker Classic Hand Tiles */
+    .dom-tile.hand-tile {
+      flex-direction: column;
+      width: 33px;
+      height: 62px;
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.14s, filter 0.14s;
+      animation: none;
+    }
+
+    .dom-tile.hand-tile.playable {
+      border: 2px solid var(--warning);
+      box-shadow: 0 4px 0 #a89574, 0 0 14px rgba(251, 191, 36, 0.65);
+      transform: translateY(-4px);
+    }
+    .dom-tile.hand-tile.playable:hover {
+      transform: translateY(-8px) scale(1.05);
+    }
+    .dom-tile.hand-tile.selected {
+      border: 2px solid var(--cyan);
+      box-shadow: 0 4px 0 #a89574, 0 0 16px rgba(56, 189, 248, 0.9);
+      transform: translateY(-9px) scale(1.06);
+    }
+    .dom-tile.hand-tile.dimmed {
+      opacity: 0.56;
+      filter: grayscale(0.25);
+      cursor: default;
+    }
+
+    .dom-half {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      place-items: center;
+      padding: 2.5px;
+      position: relative;
+    }
+
+    .dom-tile.horiz .dom-half:first-child { border-right: 1.5px solid #8a7556; }
+    .dom-tile.vert .dom-half:first-child,
+    .dom-tile.hand-tile .dom-half:first-child { border-bottom: 1.5px solid #8a7556; }
+
+    /* Classic Carved Ebony Pips */
+    .dom-pip {
+      width: 2.7px;
+      height: 2.7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #3f3f46, #09090b);
+      box-shadow: inset 0 1px 1px rgba(0,0,0,0.8), 0 0.5px 0 rgba(255,255,255,0.6);
+    }
+    .dom-half {
+      padding: 1.5px;
+    }
+    .dom-tile.hand-tile .dom-pip {
+      width: 5px;
+      height: 5px;
+    }
+
+    .domino-south-bar {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .domino-hand-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      padding: 4px 4px;
+      background: rgba(19, 17, 26, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      min-height: 58px;
+    }
+
+    .domino-ends-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+        .auto-next-pill {
       font-size: 0.78rem;
       color: var(--warning);
       font-weight: 700;
@@ -1136,6 +1498,7 @@
       <button class="qnav-btn" data-nav="draw" onclick="quickSwitchGame('draw')">🎨 رسم وتخمين</button>
       <button class="qnav-btn" data-nav="reflex" onclick="quickSwitchGame('reflex')">⚡ تحدي البرق</button>
       <button class="qnav-btn" data-nav="sport" onclick="quickSwitchGame('sport')">⚽ خمن اللاعب</button>
+      <button class="qnav-btn" data-nav="domino" onclick="quickSwitchGame('domino')">🁫 دومينو</button>
     </nav>
 
     <!-- Screen 1: Welcome / Connect -->
@@ -1158,6 +1521,19 @@
         </div>
         <button id="btnJoinRoom" class="btn-primary btn-full">🚀 انضمام الآن</button>
       </div>
+
+      <div style="border-top: 1px solid var(--border); margin-top: 14px; padding-top: 12px;">
+        <div style="font-size:0.82rem; font-weight:800; color:var(--text-muted); margin-bottom:6px; text-align:center;">📱 الألعاب المتوفرة (أنشئ غرفة أو انضم للعب):</div>
+        <div class="apps-grid">
+          <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-spy">🕵️</div><span class="app-name">الجاسوس</span></div>
+          <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-lie">🤥</div><span class="app-name">الكذبة</span></div>
+          <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-wyr">🤔</div><span class="app-name">أيهما تفضّل</span></div>
+          <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-draw">🎨</div><span class="app-name">رسم وتخمين</span></div>
+          <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-reflex">⚡</div><span class="app-name">تحدي البرق</span></div>
+          <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-sport">⚽</div><span class="app-name">خمن اللاعب</span></div>
+          <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-domino">🁫</div><span class="app-name">الدومينو</span></div>
+        </div>
+      </div>
     </section>
 
     <!-- Screen 2: Lobby -->
@@ -1177,10 +1553,7 @@
         </div>
       </div>
 
-      <div class="net-tip-bar">
-        <span id="iceModeBadge">🛡️ خوادم TURN/STUN مفعّلة لعبور شبكات الجوال 4G/5G</span>
-        <span style="color:var(--text-muted);">نصيحة: صاحب الكمبيوتر ينشئ الغرفة لأفضل استقرار</span>
-      </div>
+      <span id="iceModeBadge" class="hidden"></span>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <h2 style="margin:0;">👥 المتواجدون في الغرفة (<span id="playerCount">1</span>)</h2>
@@ -1191,7 +1564,46 @@
       </div>
       <div id="playersList" class="players-grid"></div>
 
-      <div id="lobbySettingsBox" class="lobby-settings host-only">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin: 4px 0 6px;">
+        <h2 style="margin:0;">📱 تطبيقات الألعاب</h2>
+        <button id="btnToggleLobbySettings" type="button" class="btn-secondary host-only" style="padding:5px 10px; font-size:0.76rem;" onclick="toggleLobbySettings()">⚙️ الإعدادات</button>
+      </div>
+      <p id="hostHint" style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px;">
+        اختر أي تطبيق لعبة للبدء فوراً.
+      </p>
+
+      <div class="apps-grid">
+        <button type="button" class="game-app" onclick="requestStartGame('spy')">
+          <div class="app-icon app-spy">🕵️</div>
+          <span class="app-name">الجاسوس</span>
+        </button>
+        <button type="button" class="game-app" onclick="requestStartGame('lie')">
+          <div class="app-icon app-lie">🤥</div>
+          <span class="app-name">الكذبة</span>
+        </button>
+        <button type="button" class="game-app" onclick="requestStartGame('wyr')">
+          <div class="app-icon app-wyr">🤔</div>
+          <span class="app-name">أيهما تفضّل</span>
+        </button>
+        <button type="button" class="game-app" onclick="requestStartGame('draw')">
+          <div class="app-icon app-draw">🎨</div>
+          <span class="app-name">رسم وتخمين</span>
+        </button>
+        <button type="button" class="game-app" onclick="requestStartGame('reflex')">
+          <div class="app-icon app-reflex">⚡</div>
+          <span class="app-name">تحدي البرق</span>
+        </button>
+        <button type="button" class="game-app" onclick="requestStartGame('sport')">
+          <div class="app-icon app-sport">⚽</div>
+          <span class="app-name">خمن اللاعب</span>
+        </button>
+        <button type="button" class="game-app" onclick="requestStartGame('domino')">
+          <div class="app-icon app-domino">🁫</div>
+          <span class="app-name">الدومينو</span>
+        </button>
+      </div>
+
+      <div id="lobbySettingsBox" class="lobby-settings host-only hidden" style="margin-top:10px;">
         <div class="setting-item">
           <label for="setTargetScore">🏆 هدف الفوز</label>
           <select id="setTargetScore" onchange="onSettingChange()">
@@ -1238,54 +1650,6 @@
       </div>
       <div id="guestSettingsInfo" style="font-size:0.78rem; color:var(--accent-2); margin-bottom:10px;" class="hidden"></div>
 
-      <h2>🎮 اختر لعبة للبدء</h2>
-      <p id="hostHint" style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
-        فقط منشئ الغرفة (Host) يمكنه تشغيل اللعبة للجميع.
-      </p>
-      <div class="games-list">
-        <div class="game-card" onclick="requestStartGame('spy')">
-          <div class="game-card-top">
-            <div class="g-title">🕵️ الجاسوس (برا السالفة)</div>
-            <span class="g-tag">تحقيق وتصويت</span>
-          </div>
-          <div class="g-desc">الجميع يعرف الكلمة السرية إلا واحد! اسألوا بعضكم واكشفوا الجاسوس قبل أن يهرب.</div>
-        </div>
-        <div class="game-card" onclick="requestStartGame('lie')">
-          <div class="game-card-top">
-            <div class="g-title">🤥 الكذبة</div>
-            <span class="g-tag">خداع وذكاء</span>
-          </div>
-          <div class="g-desc">اكتب جملة عن نفسك، حقيقية أو كاذبة، والباقون يخمّنون. من يخدع الجميع يكسب!</div>
-        </div>
-        <div class="game-card" onclick="requestStartGame('wyr')">
-          <div class="game-card-top">
-            <div class="g-title">🤔 أيهما تفضّل؟</div>
-            <span class="g-tag">توقعات</span>
-          </div>
-          <div class="g-desc">صوّت سراً ثم توقّع خيار الأغلبية! الصح يربح نقطتين، والمختلف يربح نقطة.</div>
-        </div>
-        <div class="game-card" onclick="requestStartGame('draw')">
-          <div class="game-card-top">
-            <div class="g-title">🎨 رسم وتخمين</div>
-            <span class="g-tag">إبداع وسرعة</span>
-          </div>
-          <div class="g-desc">ارسم الكلمة السرية بألوان وفرش متعددة، وأسرع من يخمّنها في الشات يأخذ أعلى النقاط!</div>
-        </div>
-        <div class="game-card" onclick="requestStartGame('reflex')">
-          <div class="game-card-top">
-            <div class="g-title">⚡ تحدي البرق</div>
-            <span class="g-tag">سرعة لمس</span>
-          </div>
-          <div class="g-desc">انتظر تحول الشاشة للأخضر واضغط بأسرع جزء من الثانية مع تسجيل أسرع رقم قياسي!</div>
-        </div>
-        <div class="game-card" onclick="requestStartGame('sport')">
-          <div class="game-card-top">
-            <div class="g-title">⚽ خمن اللاعب</div>
-            <span class="g-tag">رياضة وصور</span>
-          </div>
-          <div class="g-desc">صور حقيقية لنجوم الكرة تتضح تدريجياً! أسرع من يكتب اسم اللاعب في الشات يربح النقاط.</div>
-        </div>
-      </div>
     </section>
 
     <!-- Screen 3: Game 1 - Spy -->
@@ -1476,6 +1840,79 @@
       <div id="sportScores" style="margin-top: 10px;"></div>
     </section>
 
+    <!-- Game 7: Classic 2.5D Dominoes -->
+    <section id="screenGameDomino" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent-2);">🁫 الدومينو الكلاسيكية</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="dominoTimerBadge" style="color: var(--warning); font-weight: 800; font-size: 0.84rem;"></span>
+          <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+        </div>
+      </div>
+
+      <!-- Setup Panel (Shown before round starts) -->
+      <div id="dominoSetupBox" style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:10px;">
+        <div style="font-weight:800; font-size:0.92rem; margin-bottom:8px; color:#fff;">⚙️ إعداد طاولة الدومينو</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+          <select id="dominoModeSelect" class="host-only" style="flex:1; min-width:140px; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg-card); color:#fff; font-size:0.84rem;">
+            <option value="ffa">👤 فردي (كل لاعب لنفسه)</option>
+            <option value="2v2">🤝 فريقين (2 ضد 2)</option>
+          </select>
+          <div class="host-only" style="display:flex; align-items:center; gap:6px; background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:5px 10px;">
+            <span style="font-size:0.82rem; color:var(--text-muted);">🤖 بوتات:</span>
+            <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:0.8rem;" onclick="changeDominoBots(-1)">−</button>
+            <strong id="dominoBotCountLabel" style="min-width:18px; text-align:center; color:var(--accent-2);">0</strong>
+            <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:0.8rem;" onclick="changeDominoBots(1)">+</button>
+          </div>
+        </div>
+        <div id="dominoSetupHint" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;"></div>
+        <button class="btn-primary btn-full host-only" onclick="hostStartDominoMatch()">▶️ توزيع القطع وبدء اللعب</button>
+      </div>
+
+      <!-- Active Table Area (Fullscreen N/S/E/W Tabletop) -->
+      <div id="dominoPlayArea" class="hidden">
+        <div id="dominoStatusBanner" style="text-align:center; font-weight:800; font-size:0.84rem; color:var(--accent-2); flex-shrink:0;"></div>
+
+        <div class="domino-arena">
+          <div id="dominoSeatNorth" class="domino-seat-slot slot-north"></div>
+          <div id="dominoSeatWest" class="domino-seat-slot slot-west"></div>
+
+          <div class="slot-center">
+            <div class="domino-ends-bar">
+              <span id="dominoLeftEndBadge">⬅️ اليسار: —</span>
+              <span id="dominoBoneyardBadge">🎲 السوق: 0</span>
+              <span id="dominoRightEndBadge">اليمين: — ➡️</span>
+            </div>
+            <div id="dominoBoard" class="domino-table"></div>
+          </div>
+
+          <div id="dominoSeatEast" class="domino-seat-slot slot-east"></div>
+        </div>
+
+        <div class="domino-south-bar">
+          <!-- Side Choice Bar when tile fits both ends -->
+          <div id="dominoSideChoiceBar" class="hidden" style="display:flex; gap:8px; justify-content:center;">
+            <button class="btn-primary" style="padding:7px 14px; font-size:0.82rem;" onclick="playSelectedDomino('left')">⬅️ ضعها على اليسار</button>
+            <button class="btn-primary" style="padding:7px 14px; font-size:0.82rem;" onclick="playSelectedDomino('right')">وضعها على اليمين ➡️</button>
+          </div>
+
+          <!-- Action Bar (Draw / Knock) -->
+          <div id="dominoActionBar" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button id="btnDominoDraw" class="btn-primary hidden" style="padding:7px 15px; font-size:0.84rem;" onclick="sendDominoDraw()">🎲 اسحب من السوق</button>
+            <button id="btnDominoPass" class="btn-secondary hidden" style="padding:7px 15px; font-size:0.84rem;" onclick="sendDominoPass()">✊ دق الطاولة (تمرير)</button>
+          </div>
+
+          <div id="dominoSouthSeatRow" style="display:flex; justify-content:space-between; align-items:center; padding:0 4px;"></div>
+          <div id="dominoHandTray" class="domino-hand-tray"></div>
+
+          <div id="dominoResultBox" class="hidden" style="padding:10px; border-radius:12px; background:var(--bg-elevated); border:1px solid var(--accent); text-align:center;">
+            <div id="dominoResultText" style="font-weight:900; font-size:0.96rem; color:var(--success); margin-bottom:6px;"></div>
+            <button class="btn-primary host-only" style="padding:8px 16px; font-size:0.84rem;" onclick="hostStartDominoMatch()">🔄 جولة جديدة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Reactions Bar -->
     <section id="reactSection" class="card hidden" style="padding: 9px;">
       <div class="react-bar">
@@ -1616,6 +2053,45 @@
         playTone(165, 0.2, "sawtooth", 0.14, 0.12);
       },
       tick: () => playTone(950, 0.04, "sine", 0.07),
+      dominoPlace: () => {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          // Crisp ceramic/ivory impact click
+          playTone(920, 0.045, "triangle", 0.22, 0);
+          playTone(340, 0.075, "sine", 0.2, 0.006);
+          // Short filtered noise burst for table clack
+          const bufSize = Math.floor(ctx.sampleRate * 0.04);
+          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+          const noise = ctx.createBufferSource();
+          noise.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(1600, now);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.28, now);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+        } catch (e) {}
+      },
+      dominoDraw: () => {
+        playTone(460, 0.05, "triangle", 0.1, 0);
+        playTone(620, 0.06, "sine", 0.09, 0.04);
+      },
+      dominoKnock: () => {
+        playTone(170, 0.08, "triangle", 0.24, 0);
+        playTone(155, 0.09, "triangle", 0.22, 0.13);
+      },
+      dominoShuffle: () => {
+        for (let i = 0; i < 6; i++) {
+          playTone(550 + Math.random() * 450, 0.04, "triangle", 0.11, i * 0.055);
+        }
+      },
       nudge: () => {
         playTone(880, 0.09, "square", 0.12, 0);
         playTone(1174, 0.14, "square", 0.14, 0.1);
@@ -1839,7 +2315,7 @@
     function updateQuickNav(screenId) {
       const nav = $("quickGameNav");
       if (!nav) return;
-      if (screenId === "screenHome") {
+      if (screenId === "screenHome" || screenId === "screenLobby") {
         nav.classList.add("hidden");
         return;
       }
@@ -1851,7 +2327,8 @@
         screenGameWyr: "wyr",
         screenGameDraw: "draw",
         screenGameReflex: "reflex",
-        screenGameSport: "sport"
+        screenGameSport: "sport",
+        screenGameDomino: "domino"
       };
       const activeKey = map[screenId] || "";
       nav.querySelectorAll(".qnav-btn").forEach(btn => {
@@ -1874,7 +2351,7 @@
 
     function showScreen(screenId) {
       currentScreenId = screenId;
-      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport"].forEach(id => {
+      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport", "screenGameDomino"].forEach(id => {
         $(id).classList.add("hidden");
       });
       $(screenId).classList.remove("hidden");
@@ -1889,6 +2366,9 @@
         chatSec.classList.remove("hidden");
         $("reactSection").classList.remove("hidden");
         chatSec.classList.toggle("sticky-guess", screenId === "screenGameDraw" || screenId === "screenGameSport");
+      if (screenId !== "screenGameDomino") {
+        $("screenGameDomino").classList.remove("domino-fullscreen");
+      }
       }
 
       document.querySelectorAll(".host-only").forEach(el => {
@@ -2626,7 +3106,7 @@
         return;
       }
       const playerIds = activeIds();
-      if (playerIds.length < 2) {
+      if (gameKey !== "domino" && playerIds.length < 2) {
         SFX.error();
         showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!");
         return;
@@ -2640,6 +3120,10 @@
       lieState.active = false;
       sportState.active = false;
       clearTimeout(sportTimer);
+      stopDominoTimers();
+      dominoState.active = false;
+      stopDominoTimers();
+      dominoState.active = false;
 
       if (gameKey === "lie") {
         startLieRound();
@@ -2658,6 +3142,11 @@
 
       if (gameKey === "sport") {
         startSportRound();
+        return;
+      }
+
+      if (gameKey === "domino") {
+        openDominoSetup();
         return;
       }
 
@@ -3115,6 +3604,21 @@
       return f.length ? f : SPY_WORDS;
     }
 
+    function quickCreateFromApp() {
+      SFX.click();
+      if ($("playerNameInput").value.trim()) {
+        $("btnCreateRoom").click();
+      } else {
+        showToast("✍️ اكتب اسمك أولاً ثم اضغط إنشاء غرفة!");
+        $("playerNameInput").focus();
+      }
+    }
+
+    function toggleLobbySettings() {
+      SFX.click();
+      $("lobbySettingsBox")?.classList.toggle("hidden");
+    }
+
     function onSettingChange() {
       if (!isHost) return;
       roomSettings = {
@@ -3423,6 +3927,10 @@
     }
 
     function handleExtraHost(senderId, data) {
+      if (data.type === "DOMINO_PLAY" || data.type === "DOMINO_DRAW" || data.type === "DOMINO_PASS") {
+        handleDominoHost(senderId, data);
+        return true;
+      }
       if (data.type === "WLT_SUBMIT" || data.type === "WLT_VOTE") {
         handleLieHost(senderId, data);
         return true;
@@ -3510,6 +4018,13 @@
         case "WYR_UPDATE": applyWyrState(data.state); return true;
         case "WLT_UPDATE": applyLieState(data.state); return true;
         case "SPORT_UPDATE": applySportState(data.state); return true;
+        case "DOMINO_UPDATE": applyDominoState(data.state); return true;
+        case "DOMINO_SFX":
+          if (data.kind === "place") SFX.dominoPlace();
+          else if (data.kind === "draw") SFX.dominoDraw();
+          else if (data.kind === "knock") SFX.dominoKnock();
+          else if (data.kind === "shuffle") SFX.dominoShuffle();
+          return true;
       }
       return false;
     }
@@ -4409,6 +4924,704 @@
         updateSportBlur();
       } else {
         el.textContent = "";
+      }
+    }, 350);
+
+
+    // =====================================================
+    // ===== لعبة الدومينو الكلاسيكية 2.5D (2-4 / 2 ضد 2 / بوتات) =====
+    // =====================================================
+    const DOMINO_TURN_MS = 25000;
+    let dominoTurnTimer = null;
+    let dominoBotTimer = null;
+    let selectedDominoIdx = -1;
+    let dominoView = {
+      active: false,
+      phase: "setup",
+      mode: "ffa",
+      seats: [],
+      turnIdx: 0,
+      board: [],
+      boneyardCount: 0,
+      myHand: [],
+      turnEndsAt: 0,
+      left: 0,
+      lastAction: "",
+      winnerText: ""
+    };
+
+    let dominoState = {
+      active: false,
+      phase: "setup",
+      mode: "ffa",
+      seats: [],
+      hands: {},
+      boneyard: [],
+      board: [],
+      turnIdx: 0,
+      consecutivePasses: 0,
+      turnEndsAt: 0,
+      lastAction: "",
+      winnerText: ""
+    };
+
+    function stopDominoTimers() {
+      clearTimeout(dominoTurnTimer);
+      clearTimeout(dominoBotTimer);
+      dominoTurnTimer = null;
+      dominoBotTimer = null;
+    }
+
+    let dominoManualBots = 0;
+
+    function changeDominoBots(delta) {
+      if (!isHost) return;
+      SFX.click();
+      const realCount = Math.min(4, activeIds().length);
+      const maxBots = Math.max(0, 4 - realCount);
+      dominoManualBots = Math.max(0, Math.min(maxBots, dominoManualBots + delta));
+      renderDominoGame();
+    }
+
+    function openDominoSetup() {
+      if (!isHost) return;
+      stopDominoTimers();
+      dominoManualBots = 0;
+      dominoState = {
+        active: true,
+        phase: "setup",
+        mode: "ffa",
+        seats: [],
+        hands: {},
+        boneyard: [],
+        board: [],
+        turnIdx: 0,
+        consecutivePasses: 0,
+        turnEndsAt: 0,
+        lastAction: "",
+        winnerText: ""
+      };
+      broadcastDominoState();
+    }
+
+    function createDominoDeck() {
+      const deck = [];
+      for (let a = 0; a <= 6; a++) {
+        for (let b = a; b <= 6; b++) {
+          deck.push({ a, b });
+        }
+      }
+      return shuffleArr(deck);
+    }
+
+    function hostStartDominoMatch() {
+      if (!isHost) return;
+      stopDominoTimers();
+      selectedDominoIdx = -1;
+
+      const mode = $("dominoModeSelect")?.value || "ffa";
+      const realIds = activeIds().slice(0, 4);
+
+      const seats = realIds.map(id => ({
+        id,
+        name: players[id]?.name || "لاعب",
+        isBot: false,
+        team: 0
+      }));
+
+      const maxBots = Math.max(0, 4 - seats.length);
+      const botsToAdd = Math.min(dominoManualBots, maxBots);
+      for (let botNum = 1; botNum <= botsToAdd; botNum++) {
+        seats.push({
+          id: "BOT_" + botNum,
+          name: `🤖 بوت ${botNum}`,
+          isBot: true,
+          team: 0
+        });
+      }
+
+      if (seats.length < 2) {
+        SFX.error();
+        showToast("⚠️ تحتاج إلى لاعبين اثنين على الأقل (أضف بوتاً بالزر + أو انتظر صديقاً)");
+        return;
+      }
+
+      if (mode === "2v2" && seats.length !== 4) {
+        SFX.error();
+        showToast("⚠️ وضع 2 ضد 2 يتطلب 4 مقاعد (أضف بوتات بالزر + أو اختر الوضع الفردي)");
+        return;
+      }
+
+      if (mode === "2v2") {
+        // Alternate teams: Seat 0 & 2 = Team 0 (أزرق), Seat 1 & 3 = Team 1 (ذهبي)
+        seats.forEach((s, idx) => { s.team = idx % 2; });
+      }
+
+      const deck = createDominoDeck();
+      const hands = {};
+      seats.forEach(s => {
+        hands[s.id] = deck.splice(0, 7);
+      });
+
+      // Classic rule: highest double starts (6-6 down to 0-0), else highest pip sum tile
+      let startIdx = 0;
+      let bestScore = -1;
+      seats.forEach((s, idx) => {
+        hands[s.id].forEach(t => {
+          const val = (t.a === t.b) ? (100 + t.a) : (t.a + t.b);
+          if (val > bestScore) {
+            bestScore = val;
+            startIdx = idx;
+          }
+        });
+      });
+
+      dominoState = {
+        active: true,
+        phase: "play",
+        mode,
+        seats,
+        hands,
+        boneyard: deck,
+        board: [],
+        turnIdx: startIdx,
+        consecutivePasses: 0,
+        turnEndsAt: Date.now() + DOMINO_TURN_MS,
+        lastAction: `🎴 تم توزيع القطع! الدور يبدأ عند ${seats[startIdx].name}`,
+        winnerText: ""
+      };
+
+      broadcast({ type: "DOMINO_SFX", kind: "shuffle" });
+      broadcastDominoState();
+      scheduleDominoTurn();
+    }
+
+    function getDominoEnds(board) {
+      if (!board.length) return { left: null, right: null };
+      return { left: board[0].left, right: board[board.length - 1].right };
+    }
+
+    function canPlayTileOnSide(tile, board, side) {
+      if (!board.length) return true;
+      const { left, right } = getDominoEnds(board);
+      if (side === "left") return tile.a === left || tile.b === left;
+      if (side === "right") return tile.a === right || tile.b === right;
+      return false;
+    }
+
+    function isTilePlayable(tile, board) {
+      if (!board.length) return true;
+      return canPlayTileOnSide(tile, board, "left") || canPlayTileOnSide(tile, board, "right");
+    }
+
+    function scheduleDominoTurn() {
+      stopDominoTimers();
+      if (!isHost || !dominoState.active || dominoState.phase !== "play") return;
+      const currentSeat = dominoState.seats[dominoState.turnIdx];
+      if (!currentSeat) return;
+
+      dominoState.turnEndsAt = Date.now() + DOMINO_TURN_MS;
+
+      if (currentSeat.isBot) {
+        dominoBotTimer = setTimeout(() => runDominoBotTurn(currentSeat.id), 1050);
+      } else {
+        dominoTurnTimer = setTimeout(() => autoPlayTimeoutTurn(currentSeat.id), DOMINO_TURN_MS);
+      }
+    }
+
+    function runDominoBotTurn(botId) {
+      if (!isHost || dominoState.phase !== "play") return;
+      const cur = dominoState.seats[dominoState.turnIdx];
+      if (!cur || cur.id !== botId) return;
+
+      const hand = dominoState.hands[botId] || [];
+      const playable = hand
+        .map((t, idx) => ({ t, idx, weight: t.a + t.b + (t.a === t.b ? 3 : 0) }))
+        .filter(x => isTilePlayable(x.t, dominoState.board))
+        .sort((a, b) => b.weight - a.weight);
+
+      if (playable.length) {
+        const pick = playable[0];
+        const side = canPlayTileOnSide(pick.t, dominoState.board, "right") ? "right" : "left";
+        executeDominoPlay(botId, pick.idx, side);
+        return;
+      }
+
+      if (dominoState.boneyard.length > 0) {
+        executeDominoDraw(botId);
+        // Bot keeps drawing/playing after short pause
+        dominoBotTimer = setTimeout(() => runDominoBotTurn(botId), 650);
+      } else {
+        executeDominoPass(botId);
+      }
+    }
+
+    function autoPlayTimeoutTurn(pid) {
+      if (!isHost || dominoState.phase !== "play") return;
+      const cur = dominoState.seats[dominoState.turnIdx];
+      if (!cur || cur.id !== pid) return;
+
+      const hand = dominoState.hands[pid] || [];
+      const playableIdx = hand.findIndex(t => isTilePlayable(t, dominoState.board));
+      if (playableIdx !== -1) {
+        const side = canPlayTileOnSide(hand[playableIdx], dominoState.board, "right") ? "right" : "left";
+        executeDominoPlay(pid, playableIdx, side);
+      } else if (dominoState.boneyard.length > 0) {
+        executeDominoDraw(pid);
+        autoPlayTimeoutTurn(pid);
+      } else {
+        executeDominoPass(pid);
+      }
+    }
+
+    function handleDominoHost(senderId, data) {
+      if (!isHost || !dominoState.active || dominoState.phase !== "play") return;
+      const cur = dominoState.seats[dominoState.turnIdx];
+      if (!cur || cur.id !== senderId) return;
+
+      if (data.type === "DOMINO_PLAY") {
+        executeDominoPlay(senderId, Number(data.tileIdx), data.side === "left" ? "left" : "right");
+      } else if (data.type === "DOMINO_DRAW") {
+        executeDominoDraw(senderId);
+      } else if (data.type === "DOMINO_PASS") {
+        executeDominoPass(senderId);
+      }
+    }
+
+    function executeDominoPlay(pid, tileIdx, side) {
+      const hand = dominoState.hands[pid];
+      if (!hand || tileIdx < 0 || tileIdx >= hand.length) return;
+      const tile = hand[tileIdx];
+      if (!canPlayTileOnSide(tile, dominoState.board, side)) return;
+
+      hand.splice(tileIdx, 1);
+      const isDouble = tile.a === tile.b;
+
+      if (dominoState.board.length === 0) {
+        dominoState.board.push({ a: tile.a, b: tile.b, left: tile.a, right: tile.b, isDouble });
+      } else if (side === "left") {
+        const target = dominoState.board[0].left;
+        const placed = (tile.b === target)
+          ? { a: tile.a, b: tile.b, left: tile.a, right: tile.b, isDouble }
+          : { a: tile.a, b: tile.b, left: tile.b, right: tile.a, isDouble };
+        dominoState.board.unshift(placed);
+      } else {
+        const target = dominoState.board[dominoState.board.length - 1].right;
+        const placed = (tile.a === target)
+          ? { a: tile.a, b: tile.b, left: tile.a, right: tile.b, isDouble }
+          : { a: tile.a, b: tile.b, left: tile.b, right: tile.a, isDouble };
+        dominoState.board.push(placed);
+      }
+
+      dominoState.consecutivePasses = 0;
+      const seat = dominoState.seats[dominoState.turnIdx];
+      dominoState.lastAction = `🁫 ${seat.name} وضع [${tile.a}|${tile.b}]`;
+      broadcast({ type: "DOMINO_SFX", kind: "place" });
+
+      if (hand.length === 0) {
+        finishDominoRound(seat, false);
+        return;
+      }
+
+      dominoState.turnIdx = (dominoState.turnIdx + 1) % dominoState.seats.length;
+      dominoState.turnEndsAt = Date.now() + DOMINO_TURN_MS;
+      broadcastDominoState();
+      scheduleDominoTurn();
+    }
+
+    function executeDominoDraw(pid) {
+      if (!dominoState.boneyard.length) return;
+      const hand = dominoState.hands[pid];
+      if (!hand) return;
+      if (hand.some(t => isTilePlayable(t, dominoState.board))) return;
+
+      const drawn = dominoState.boneyard.pop();
+      hand.push(drawn);
+      const seat = dominoState.seats[dominoState.turnIdx];
+      dominoState.lastAction = `🎲 ${seat.name} سحب قطعة من السوق`;
+      broadcast({ type: "DOMINO_SFX", kind: "draw" });
+      broadcastDominoState();
+    }
+
+    function executeDominoPass(pid) {
+      const hand = dominoState.hands[pid] || [];
+      if (hand.some(t => isTilePlayable(t, dominoState.board))) return;
+      if (dominoState.boneyard.length > 0) return;
+
+      dominoState.consecutivePasses++;
+      const seat = dominoState.seats[dominoState.turnIdx];
+      dominoState.lastAction = `✊ ${seat.name} دق الطاولة (مرّر الدور)`;
+      broadcast({ type: "DOMINO_SFX", kind: "knock" });
+
+      if (dominoState.consecutivePasses >= dominoState.seats.length) {
+        finishDominoRound(null, true);
+        return;
+      }
+
+      dominoState.turnIdx = (dominoState.turnIdx + 1) % dominoState.seats.length;
+      dominoState.turnEndsAt = Date.now() + DOMINO_TURN_MS;
+      broadcastDominoState();
+      scheduleDominoTurn();
+    }
+
+    function handPipSum(hand) {
+      return (hand || []).reduce((sum, t) => sum + t.a + t.b, 0);
+    }
+
+    function finishDominoRound(winnerSeat, isBlocked) {
+      stopDominoTimers();
+      dominoState.phase = "end";
+      let winText = "";
+      let winnerIds = [];
+
+      if (!isBlocked && winnerSeat) {
+        if (dominoState.mode === "2v2") {
+          const teamName = winnerSeat.team === 0 ? "الفريق الأزرق 🔵" : "الفريق الذهبي 🟡";
+          const mates = dominoState.seats.filter(s => s.team === winnerSeat.team);
+          winnerIds = mates.filter(m => !m.isBot).map(m => m.id);
+          winText = `🏆 فاز ${teamName} (${mates.map(m => m.name).join(" و ")})!`;
+        } else {
+          if (!winnerSeat.isBot) winnerIds = [winnerSeat.id];
+          winText = `🏆 فاز ${winnerSeat.name} وأنهى كل قطعه!`;
+        }
+      } else {
+        // Blocked game: lowest pip sum wins
+        const ranked = dominoState.seats
+          .map(s => ({ seat: s, sum: handPipSum(dominoState.hands[s.id]) }))
+          .sort((a, b) => a.sum - b.sum);
+        const topSeat = ranked[0].seat;
+        if (dominoState.mode === "2v2") {
+          const teamName = topSeat.team === 0 ? "الفريق الأزرق 🔵" : "الفريق الذهبي 🟡";
+          const mates = dominoState.seats.filter(s => s.team === topSeat.team);
+          winnerIds = mates.filter(m => !m.isBot).map(m => m.id);
+          winText = `🔒 أُغلقت الطاولة! فاز ${teamName} بأقل مجموع (${ranked[0].sum} نقطة)!`;
+        } else {
+          if (!topSeat.isBot) winnerIds = [topSeat.id];
+          winText = `🔒 أُغلقت الطاولة! فاز ${topSeat.name} بأقل مجموع (${ranked[0].sum} نقطة)!`;
+        }
+      }
+
+      winnerIds.forEach(id => addScore(id, 3));
+      dominoState.winnerText = winText;
+      broadcast({ type: "CHAT", sender: "النظام", text: `🁫 ${winText}`, sys: true });
+      broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
+      broadcastDominoState();
+      checkPodiumWinner();
+    }
+
+    function buildDominoView(pid) {
+      const left = dominoState.phase === "play" ? Math.max(0, dominoState.turnEndsAt - Date.now()) : 0;
+      return {
+        active: dominoState.active,
+        phase: dominoState.phase,
+        mode: dominoState.mode,
+        seats: dominoState.seats.map(s => ({
+          ...s,
+          handCount: (dominoState.hands[s.id] || []).length
+        })),
+        turnIdx: dominoState.turnIdx,
+        board: dominoState.board,
+        boneyardCount: dominoState.boneyard.length,
+        myHand: dominoState.hands[pid] || [],
+        left,
+        lastAction: dominoState.lastAction,
+        winnerText: dominoState.winnerText
+      };
+    }
+
+    function broadcastDominoState() {
+      if (!isHost) return;
+      Object.entries(guestConns).forEach(([pid, conn]) => {
+        if (conn && conn.open) conn.send({ type: "DOMINO_UPDATE", state: buildDominoView(pid) });
+      });
+      handleClientReceive({ type: "DOMINO_UPDATE", state: buildDominoView(myId) });
+    }
+
+    function applyDominoState(st) {
+      const prevPhase = dominoView.phase;
+      dominoView = { ...st };
+      dominoView.turnEndsAt = Date.now() + (typeof st.left === "number" ? st.left : 0);
+      selectedDominoIdx = -1;
+      if (st.phase === "end" && prevPhase !== "end") {
+        SFX.win();
+        const isWinner = st.winnerText && st.winnerText.includes(myName);
+        if (isWinner) launchConfetti(60);
+        recordGameStat(null, isWinner);
+      }
+      renderDominoGame();
+      showScreen("screenGameDomino");
+    }
+
+    const PIP_PATTERNS = {
+      0: [],
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+
+    function renderDominoHalfHtml(val) {
+      const activeCells = new Set(PIP_PATTERNS[val] || []);
+      let cells = "";
+      for (let i = 0; i < 9; i++) {
+        cells += activeCells.has(i) ? `<span class="dom-pip pip-${val}"></span>` : `<span></span>`;
+      }
+      return `<div class="dom-half">${cells}</div>`;
+    }
+
+    function renderDominoGame() {
+      const setupBox = $("dominoSetupBox");
+      const playArea = $("dominoPlayArea");
+
+      if (dominoView.phase === "setup") {
+        $("screenGameDomino").classList.remove("domino-fullscreen");
+        setupBox.classList.remove("hidden");
+        playArea.classList.add("hidden");
+        const count = Math.min(4, activeIds().length);
+        const maxBots = Math.max(0, 4 - count);
+        if (dominoManualBots > maxBots) dominoManualBots = maxBots;
+        const lbl = $("dominoBotCountLabel");
+        if (lbl) lbl.textContent = String(dominoManualBots);
+        $("dominoSetupHint").textContent = isHost
+          ? `اللاعبون المتصلون: ${count} · البوتات المضافة: ${dominoManualBots} · الإجمالي على الطاولة: ${count + dominoManualBots}/4`
+          : "في انتظار المضيف لاختيار نظام اللعب وتوزيع القطع...";
+        return;
+      }
+
+      $("screenGameDomino").classList.add("domino-fullscreen");
+      setupBox.classList.add("hidden");
+      playArea.classList.remove("hidden");
+
+      const seats = dominoView.seats || [];
+      const currentSeat = seats[dominoView.turnIdx];
+      const isMyTurn = dominoView.phase === "play" && currentSeat && currentSeat.id === myId;
+
+      // Map seats relative to current player (South = me, clockwise: West -> North -> East)
+      const mySeatIdx = Math.max(0, seats.findIndex(s => s.id === myId));
+      const relSeats = seats.map((s, idx) => ({
+        seat: s,
+        origIdx: idx,
+        rel: (idx - mySeatIdx + seats.length) % seats.length
+      }));
+
+      const renderSeatCard = (entry, showBacks = true) => {
+        if (!entry) return "";
+        const s = entry.seat;
+        const isTurn = dominoView.phase === "play" && entry.origIdx === dominoView.turnIdx;
+        const teamCls = dominoView.mode === "2v2" ? (s.team === 0 ? "team-a" : "team-b") : "";
+        const backsCount = Math.min(7, s.handCount || 0);
+        const backsHtml = showBacks
+          ? `<div class="mini-backs">${Array.from({ length: backsCount }, () => '<span class="mini-back-tile"></span>').join("")}</div>`
+          : "";
+        return `
+          <div class="domino-seat ${isTurn ? 'active-turn' : ''} ${teamCls}">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:800;">${isTurn ? '👉 ' : ''}${escapeHtml(s.name)}</span>
+            <strong style="color:var(--accent-2);">${s.handCount} 🁫</strong>
+          </div>
+          ${backsHtml}
+        `;
+      };
+
+      const southEntry = relSeats.find(r => r.rel === 0);
+      let northEntry = null, eastEntry = null, westEntry = null;
+      if (seats.length === 2) {
+        northEntry = relSeats.find(r => r.rel === 1);
+      } else if (seats.length === 3) {
+        westEntry = relSeats.find(r => r.rel === 1);
+        eastEntry = relSeats.find(r => r.rel === 2);
+      } else if (seats.length >= 4) {
+        westEntry = relSeats.find(r => r.rel === 1);
+        northEntry = relSeats.find(r => r.rel === 2);
+        eastEntry = relSeats.find(r => r.rel === 3);
+      }
+
+      const arenaEl = document.querySelector(".domino-arena");
+      if (arenaEl) {
+        arenaEl.classList.toggle("has-west", !!westEntry);
+        arenaEl.classList.toggle("has-east", !!eastEntry);
+      }
+      $("dominoSeatNorth").innerHTML = renderSeatCard(northEntry, true);
+      $("dominoSeatWest").innerHTML = renderSeatCard(westEntry, true);
+      $("dominoSeatEast").innerHTML = renderSeatCard(eastEntry, true);
+
+      const southTurn = southEntry && dominoView.phase === "play" && southEntry.origIdx === dominoView.turnIdx;
+      const southTeamLabel = (dominoView.mode === "2v2" && southEntry)
+        ? (southEntry.seat.team === 0 ? " · 🔵 الفريق الأزرق" : " · 🟡 الفريق الذهبي")
+        : "";
+      $("dominoSouthSeatRow").innerHTML = southEntry ? `
+        <span style="font-size:0.78rem; font-weight:800; color:${southTurn ? 'var(--warning)' : 'var(--text-muted)'};">
+          ${southTurn ? '👉 دورك الآن!' : `🖐️ قطعك (${escapeHtml(southEntry.seat.name)})`}${southTeamLabel}
+        </span>
+        <span style="font-size:0.74rem; color:var(--accent-2); font-weight:700;">${southEntry.seat.handCount} قطع</span>
+      ` : "";
+
+      $("dominoStatusBanner").textContent = dominoView.lastAction || (currentSeat ? `الدور على: ${currentSeat.name}` : "");
+
+      const ends = getDominoEnds(dominoView.board);
+      $("dominoLeftEndBadge").textContent = `⬅️ اليسار: ${ends.left !== null ? ends.left : "—"}`;
+      $("dominoRightEndBadge").textContent = `اليمين: ${ends.right !== null ? ends.right : "—"} ➡️`;
+      $("dominoBoneyardBadge").textContent = `🎲 السوق: ${dominoView.boneyardCount}`;
+
+      // Render Board as 100% physically connected 2D snake chain (corners connect seamlessly)
+      const boardEl = $("dominoBoard");
+      if (!dominoView.board.length) {
+        boardEl.innerHTML = `<div style="color:rgba(255,255,255,0.55); font-size:0.86rem; direction:rtl;">الطاولة فارغة — ضع أول قطعة!</div>`;
+      } else {
+        const HW = 32, HH = 16, VW = 16, VH = 32;
+        const tableW = Math.max(240, boardEl.clientWidth - 12);
+        const tableH = Math.max(200, boardEl.clientHeight - 12);
+        const maxRowW = Math.max(192, Math.min(tableW - 8, 280));
+
+        const placed = [];
+        let cx = 0;
+        let rowY = 0;
+        let dir = 1; // 1 = right, -1 = left
+
+        dominoView.board.forEach((t) => {
+          if (dir === 1) {
+            const stepW = t.isDouble ? VW : HW;
+            if (cx > 0 && cx + stepW > maxRowW) {
+              // Corner turn down on the right end
+              placed.push({ x: cx - VW, y: rowY + HH, cls: "vert", first: t.left, second: t.right });
+              rowY = rowY + HH + VH - HH; // = rowY + 32
+              cx = cx - VW;
+              dir = -1;
+            } else {
+              if (t.isDouble) {
+                placed.push({ x: cx, y: rowY - 8, cls: "vert", first: t.left, second: t.right });
+                cx += VW;
+              } else {
+                placed.push({ x: cx, y: rowY, cls: "horiz", first: t.left, second: t.right });
+                cx += HW;
+              }
+            }
+          } else {
+            const stepW = t.isDouble ? VW : HW;
+            if (cx - stepW < 0) {
+              // Corner turn down on the left end
+              placed.push({ x: cx, y: rowY + HH, cls: "vert", first: t.left, second: t.right });
+              rowY = rowY + HH + VH - HH;
+              cx = cx + VW;
+              dir = 1;
+            } else {
+              if (t.isDouble) {
+                placed.push({ x: cx - VW, y: rowY - 8, cls: "vert", first: t.left, second: t.right });
+                cx -= VW;
+              } else {
+                placed.push({ x: cx - HW, y: rowY, cls: "horiz rtl-tile", first: t.left, second: t.right });
+                cx -= HW;
+              }
+            }
+          }
+        });
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        placed.forEach(p => {
+          const w = p.cls.includes("vert") ? VW : HW;
+          const h = p.cls.includes("vert") ? VH : HH;
+          if (p.x < minX) minX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.x + w > maxX) maxX = p.x + w;
+          if (p.y + h > maxY) maxY = p.y + h;
+        });
+
+        const chainW = Math.max(1, maxX - minX);
+        const chainH = Math.max(1, maxY - minY);
+        const scale = Math.min(1.42, Math.min(tableW / chainW, tableH / chainH) * 0.94);
+
+        const tilesHtml = placed.map(p => {
+          const px = p.x - minX;
+          const py = p.y - minY;
+          return `<div class="dom-tile placed ${p.cls}" style="left:${px}px; top:${py}px;">${renderDominoHalfHtml(p.first)}${renderDominoHalfHtml(p.second)}</div>`;
+        }).join("");
+
+        boardEl.innerHTML = `<div class="domino-chain-stage" style="width:${chainW}px; height:${chainH}px; transform:scale(${scale.toFixed(3)});">${tilesHtml}</div>`;
+      }
+
+      // Render Hand
+      const hand = dominoView.myHand || [];
+      const hasAnyPlayable = isMyTurn && hand.some(t => isTilePlayable(t, dominoView.board));
+
+      $("dominoHandTray").innerHTML = hand.length ? hand.map((t, idx) => {
+        const playable = isMyTurn && isTilePlayable(t, dominoView.board);
+        const sel = selectedDominoIdx === idx;
+        const cls = playable ? (sel ? "selected" : "playable") : "dimmed";
+        return `<div class="dom-tile hand-tile ${cls}" onclick="onDominoTileClick(${idx})">${renderDominoHalfHtml(t.a)}${renderDominoHalfHtml(t.b)}</div>`;
+      }).join("") : `<div style="color:var(--text-muted); font-size:0.82rem;">لا توجد قطع في يدك (أو تشاهد الطاولة)</div>`;
+
+      // Draw / Pass buttons
+      const btnDraw = $("btnDominoDraw");
+      const btnPass = $("btnDominoPass");
+      btnDraw.classList.toggle("hidden", !(isMyTurn && !hasAnyPlayable && dominoView.boneyardCount > 0));
+      btnPass.classList.toggle("hidden", !(isMyTurn && !hasAnyPlayable && dominoView.boneyardCount === 0));
+
+      // Side Choice Bar
+      $("dominoSideChoiceBar").classList.add("hidden");
+
+      // End Result Box
+      if (dominoView.phase === "end") {
+        $("dominoResultBox").classList.remove("hidden");
+        $("dominoResultText").textContent = dominoView.winnerText;
+      } else {
+        $("dominoResultBox").classList.add("hidden");
+      }
+    }
+
+    function onDominoTileClick(idx) {
+      if (dominoView.phase !== "play") return;
+      const currentSeat = dominoView.seats[dominoView.turnIdx];
+      if (!currentSeat || currentSeat.id !== myId) return;
+      const tile = dominoView.myHand[idx];
+      if (!tile || !isTilePlayable(tile, dominoView.board)) {
+        SFX.error();
+        return;
+      }
+
+      if (!dominoView.board.length) {
+        sendToHost({ type: "DOMINO_PLAY", tileIdx: idx, side: "right" });
+        return;
+      }
+
+      const fitLeft = canPlayTileOnSide(tile, dominoView.board, "left");
+      const fitRight = canPlayTileOnSide(tile, dominoView.board, "right");
+      const ends = getDominoEnds(dominoView.board);
+
+      if (fitLeft && fitRight && ends.left !== ends.right) {
+        SFX.click();
+        selectedDominoIdx = idx;
+        renderDominoGame();
+        $("dominoSideChoiceBar").classList.remove("hidden");
+      } else {
+        const side = fitRight ? "right" : "left";
+        sendToHost({ type: "DOMINO_PLAY", tileIdx: idx, side });
+      }
+    }
+
+    function playSelectedDomino(side) {
+      if (selectedDominoIdx < 0) return;
+      sendToHost({ type: "DOMINO_PLAY", tileIdx: selectedDominoIdx, side });
+      selectedDominoIdx = -1;
+      $("dominoSideChoiceBar").classList.add("hidden");
+    }
+
+    function sendDominoDraw() {
+      sendToHost({ type: "DOMINO_DRAW" });
+    }
+
+    function sendDominoPass() {
+      sendToHost({ type: "DOMINO_PASS" });
+    }
+
+    setInterval(() => {
+      const badge = $("dominoTimerBadge");
+      if (!badge) return;
+      if (dominoView.active && dominoView.phase === "play" && dominoView.turnEndsAt) {
+        const sec = Math.max(0, Math.ceil((dominoView.turnEndsAt - Date.now()) / 1000));
+        badge.textContent = `⏱ ${sec} ث`;
+      } else {
+        badge.textContent = "";
       }
     }, 350);
 
