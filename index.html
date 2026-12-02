@@ -702,6 +702,15 @@
   <script>
     // ====== STATE & NETWORKING (PeerJS) ======
     const ROOM_PREFIX = "VOID-PARTY-";
+    // إعدادات الاتصال: STUN للاتصال المباشر، وTURN احتياطي لشبكات الحاسوب والمكاتب المقيّدة
+    const PEER_OPTS = {
+      config: {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443?transport=tcp"], username: "openrelayproject", credential: "openrelayproject" }
+        ]
+      }
+    };
     let peer = null;
     let isHost = false;
     let myId = "";
@@ -799,6 +808,7 @@
     };
 
     $("btnCreateRoom").onclick = () => {
+      if (typeof Peer === "undefined") { showToast("❌ تعذّر تحميل مكتبة الاتصال. عطّل مانع الإعلانات أو جرّب شبكة أخرى."); return; }
       const name = getValidName();
       if (!name) return;
       myName = name;
@@ -806,7 +816,7 @@
       roomCode = generateCode();
       setConnStatus(false, "جاري إنشاء الغرفة...");
 
-      peer = new Peer(ROOM_PREFIX + roomCode);
+      peer = new Peer(ROOM_PREFIX + roomCode, PEER_OPTS);
       peer.on("open", (id) => {
         myId = id;
         players = {};
@@ -854,6 +864,7 @@
     };
 
     $("btnJoinRoom").onclick = () => {
+      if (typeof Peer === "undefined") { showToast("❌ تعذّر تحميل مكتبة الاتصال. عطّل مانع الإعلانات أو جرّب شبكة أخرى."); return; }
       const name = getValidName();
       if (!name) return;
       const code = $("roomCodeInput").value.trim().toUpperCase();
@@ -869,18 +880,30 @@
       rejoinToken++;
       setConnStatus(false, "جاري الانضمام...");
 
-      peer = new Peer();
+      let joinTimer = null;
+      const failJoin = (msg) => {
+        clearTimeout(joinTimer);
+        showToast(msg);
+        setConnStatus(false, "فشل الانضمام");
+        try { if (peer) peer.destroy(); } catch (e) {}
+        peer = null;
+      };
+      peer = new Peer(PEER_OPTS);
+      joinTimer = setTimeout(() => failJoin("⏳ لم يُفتح الاتصال خلال 15 ثانية. جرّب شبكة أخرى (مثل الهاتف) أو تحقّق من الكود."), 15000);
       peer.on("open", (id) => {
         myId = id;
         hostConn = peer.connect(ROOM_PREFIX + roomCode, { reliable: true });
 
         hostConn.on("open", () => {
+          clearTimeout(joinTimer);
           setConnStatus(true, "متصل بالغرفة");
           $("displayRoomCode").textContent = roomCode;
           $("hostHint").textContent = "في انتظار منشئ الغرفة (Host) لاختيار اللعبة...";
           hostConn.send({ type: "JOIN", name: myName });
           showScreen("screenLobby");
         });
+
+        hostConn.on("error", (err) => failJoin("❌ خطأ في الاتصال بالغرفة: " + ((err && err.type) || "غير معروف")));
 
         hostConn.on("data", (data) => {
           handleClientReceive(data);
@@ -892,9 +915,14 @@
         });
       });
 
-      peer.on("error", () => {
-        showToast("❌ تعذر العثور على الغرفة! تأكد من الكود.");
-        setConnStatus(false, "فشل الانضمام");
+      peer.on("error", (err) => {
+        const t = err && err.type;
+        let msg;
+        if (t === "peer-unavailable") msg = "❌ الغرفة غير موجودة أو المضيف غير متصل. تأكد من الكود.";
+        else if (["network", "server-error", "socket-error", "socket-closed"].includes(t)) msg = "❌ جهازك لا يصل إلى خادم الاتصال. تحقق من الإنترنت أو جرّب شبكة أخرى.";
+        else if (t === "browser-incompatible") msg = "❌ متصفحك لا يدعم الاتصال. جرّب Chrome أو Edge.";
+        else msg = "❌ خطأ في الاتصال: " + (t || "غير معروف");
+        failJoin(msg);
       });
     };
 
@@ -1359,7 +1387,7 @@
       setTimeout(() => {
         if (token !== rejoinToken || wasKicked) return;
         try { if (peer) peer.destroy(); } catch (e) {}
-        peer = new Peer();
+        peer = new Peer(PEER_OPTS);
         let opened = false;
         peer.on("open", (id) => {
           if (token !== rejoinToken) return;
