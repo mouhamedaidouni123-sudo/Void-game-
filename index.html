@@ -458,6 +458,18 @@
     .toast.show {
       opacity: 1;
     }
+  
+    .react-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+    .react-btn{font-size:1.4rem;background:var(--bg-elevated);border:1px solid var(--border);border-radius:12px;padding:6px 10px;cursor:pointer}
+    .react-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+    .react-float{position:absolute;bottom:10px;font-size:2rem;animation:reactUp 2s ease-out forwards;text-align:center}
+    .react-float small{display:block;font-size:.7rem;color:#fff}
+    @keyframes reactUp{from{transform:translateY(0);opacity:1}to{transform:translateY(-70vh);opacity:0}}
+    .draw-color{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
+    .draw-color.sel{outline:3px solid var(--accent)}
+    .player-chip{cursor:default}
+    .player-chip.offline{opacity:.5}
+    .player-chip .pscore{font-weight:800;color:var(--accent);margin-inline-start:6px}
   </style>
 </head>
 <body>
@@ -508,6 +520,7 @@
         </div>
         <div style="display: flex; gap: 8px;">
           <button id="btnCopyCode" class="btn-secondary" style="padding: 8px 12px; font-size: 0.85rem;">📋 نسخ</button>
+                <button id="btnShare" class="btn-secondary" style="padding: 8px 12px; font-size: 0.85rem;">📣 شارك الدعوة</button>
           <button id="btnLeaveRoom" class="btn-danger" style="padding: 8px 12px; font-size: 0.85rem;">خروج</button>
         </div>
       </div>
@@ -523,6 +536,10 @@
         <div class="game-card" onclick="requestStartGame('spy')">
           <div class="g-title">🕵️ الجاسوس (برا السالفة)</div>
           <div class="g-desc">الجميع يعرف الكلمة السرية إلا واحد! اسألوا بعضكم في الفويس واكشفوا الجاسوس.</div>
+        </div>
+        <div class="game-card" onclick="requestStartGame('draw')">
+          <div class="g-title">🎨 رسم وتخمين</div>
+          <div class="g-desc">واحد يرسم الكلمة السرية والباقون يخمّنون. أسرع تخمين يأخذ أعلى النقاط!</div>
         </div>
         <div class="game-card" onclick="requestStartGame('reflex')">
           <div class="g-title">⚡ تحدي البرق (سرعة اللمس)</div>
@@ -577,6 +594,39 @@
       </div>
       <div id="reflexScores"></div>
     </section>
+
+    <!-- Game 3: Draw & Guess -->
+    <section id="screenGameDraw" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent);">🎨 رسم وتخمين</span>
+        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+      </div>
+      <div id="drawInfo" style="font-weight: 800; text-align: center; margin: 8px 0;"></div>
+      <div id="drawTimer" style="text-align: center; color: var(--text-muted); font-size: 0.85rem;"></div>
+      <canvas id="drawCanvas" width="600" height="400" style="width: 100%; background: #fff; border-radius: 14px; touch-action: none; cursor: crosshair;"></canvas>
+      <div style="display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 8px; flex-wrap: wrap;">
+        <button class="draw-color" data-c="#111111" style="background:#111111;"></button>
+        <button class="draw-color" data-c="#e63946" style="background:#e63946;"></button>
+        <button class="draw-color" data-c="#2a9d8f" style="background:#2a9d8f;"></button>
+        <button class="draw-color" data-c="#1d4ed8" style="background:#1d4ed8;"></button>
+        <button class="draw-color" data-c="#f4a261" style="background:#f4a261;"></button>
+        <button class="draw-color" data-c="#ffffff" style="background:#ffffff;">🧽</button>
+        <button id="btnDrawClear" class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;">🗑️ مسح</button>
+        <button id="btnDrawNew" class="btn-primary host-only" style="padding: 6px 12px; font-size: 0.8rem;">🔄 جولة جديدة</button>
+      </div>
+      <div id="drawScores" style="margin-top: 10px;"></div>
+    </section>
+
+    <section class="card" style="padding: 10px;">
+      <div class="react-bar">
+        <button class="react-btn" data-e="🔥">🔥</button>
+        <button class="react-btn" data-e="😂">😂</button>
+        <button class="react-btn" data-e="👏">👏</button>
+        <button class="react-btn" data-e="😱">😱</button>
+        <button class="react-btn" data-e="💀">💀</button>
+      </div>
+    </section>
+    <div id="reactLayer" class="react-layer"></div>
 
     <!-- Shared Quick Chat (Visible in Lobby & Games) -->
     <section id="chatSection" class="card chat-box hidden">
@@ -646,7 +696,7 @@
     }
 
     function showScreen(screenId) {
-      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex"].forEach(id => {
+      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw"].forEach(id => {
         $(id).classList.add("hidden");
       });
       $(screenId).classList.remove("hidden");
@@ -721,11 +771,21 @@
         });
 
         conn.on("close", () => {
-          const leftName = players[conn.peer]?.name || "لاعب";
-          delete guestConns[conn.peer];
-          delete players[conn.peer];
+          const pid = conn.peer;
+          const p = players[pid];
+          delete guestConns[pid];
+          if (!p) return; // طُرد أو غادر بالفعل
+          p.offline = true;
           broadcast({ type: "PLAYERS_UPDATE", players });
-          broadcast({ type: "CHAT", sender: "النظام", text: `غادر ${leftName} الغرفة.` });
+          broadcast({ type: "CHAT", sender: "النظام", text: `انقطع اتصال ${p.name}، لديه 60 ثانية للعودة.` });
+          setTimeout(() => {
+            if (players[pid] && players[pid].offline) {
+              const name = players[pid].name;
+              delete players[pid];
+              broadcast({ type: "PLAYERS_UPDATE", players });
+              broadcast({ type: "CHAT", sender: "النظام", text: `غادر ${name} الغرفة.` });
+            }
+          }, 60000);
         });
       });
 
@@ -747,6 +807,8 @@
       myName = name;
       isHost = false;
       roomCode = code;
+      wasKicked = false;
+      rejoinToken++;
       setConnStatus(false, "جاري الانضمام...");
 
       peer = new Peer();
@@ -767,8 +829,8 @@
         });
 
         hostConn.on("close", () => {
-          showToast("⚠️ انقطع الاتصال بمضيف الغرفة");
-          resetToHome();
+          if (wasKicked) return;
+          tryRejoin(1);
         });
       });
 
@@ -816,12 +878,17 @@
     }
 
     function handleHostReceive(senderId, data) {
+      if (handleExtraHost(senderId, data)) return;
       if (data.type === "JOIN") {
-        players[senderId] = { id: senderId, name: data.name, isHost: false };
+        const oldKey = Object.keys(players).find(k => players[k].offline && players[k].name === data.name);
+        let keptScore = 0;
+        if (oldKey) { keptScore = players[oldKey].score || 0; delete players[oldKey]; }
+        players[senderId] = { id: senderId, name: data.name, isHost: false, score: keptScore };
         broadcast({ type: "PLAYERS_UPDATE", players });
         broadcast({ type: "CHAT", sender: "النظام", text: `انضم ${data.name} إلى الصالة!` });
       }
       else if (data.type === "CHAT") {
+        if (handleGuessChat(senderId, data.text)) return;
         const senderName = players[senderId]?.name || "لاعب";
         broadcast({ type: "CHAT", sender: senderName, text: data.text });
       }
@@ -832,6 +899,7 @@
         const totalVotes = Object.keys(spyState.votes).length;
         if (totalVotes >= totalPlayers) {
           spyState.revealed = true;
+          awardSpy();
         }
         broadcast({ type: "SPY_UPDATE", spyState });
       }
@@ -843,11 +911,13 @@
           const diff = Date.now() - reflexState.goTimestamp;
           reflexState.results[senderId] = diff;
         }
+        awardReflex(false);
         broadcast({ type: "REFLEX_UPDATE", reflexState });
       }
     }
 
     function handleClientReceive(data) {
+      if (handleExtraClient(data)) return;
       if (data.type === "PLAYERS_UPDATE") {
         players = data.players;
         renderPlayers();
@@ -872,12 +942,14 @@
     }
 
     function renderPlayers() {
-      const list = Object.values(players);
+      const list = Object.values(players).sort((x, y) => (y.score || 0) - (x.score || 0));
       $("playerCount").textContent = list.length;
       $("playersList").innerHTML = list.map(p => `
-        <div class="player-chip">
+        <div class="player-chip ${p.offline ? 'offline' : ''}" data-pid="${escapeHtml(p.id)}">
           <span>${escapeHtml(p.name)}</span>
           ${p.isHost ? '<span class="tag">HOST</span>' : ''}
+          ${p.offline ? '<span class="tag">غير متصل</span>' : ''}
+          <span class="pscore">${p.score || 0}</span>
         </div>
       `).join("");
     }
@@ -922,6 +994,11 @@
         return;
       }
 
+      if (gameKey === "draw") {
+        startDrawRound();
+        return;
+      }
+
       if (gameKey === "spy") {
         const pack = SPY_WORDS[Math.floor(Math.random() * SPY_WORDS.length)];
         const word = pack.words[Math.floor(Math.random() * pack.words.length)];
@@ -949,6 +1026,9 @@
 
     function requestReturnLobby() {
       if (!isHost) return;
+      clearTimeout(drawTimer);
+      clearTimeout(reflexTimeout);
+      drawState.active = false;
       broadcast({ type: "RETURN_LOBBY" });
     }
 
@@ -1014,6 +1094,8 @@
       reflexTimeout = setTimeout(() => {
         reflexState.phase = "go";
         reflexState.goTimestamp = Date.now();
+        const thisRound = reflexState;
+        setTimeout(() => { if (reflexState === thisRound) awardReflex(true); }, 6000);
         broadcast({ type: "REFLEX_UPDATE", reflexState });
       }, randomDelay);
     }
@@ -1069,6 +1151,328 @@
         `;
       }).join("");
     }
+
+    // =====================================================
+    // ===== الميزات الجديدة: نقاط، رسم، ردود فعل، طرد، إعادة اتصال =====
+    // =====================================================
+    const REACTIONS = ["🔥", "😂", "👏", "😱", "💀"];
+    const DRAW_MS = 75000;
+    let drawState = { active: false, drawerId: "", word: "", hint: "", cat: "", phase: "idle", endsAt: 0, guessed: {}, order: 0, left: 0 };
+    let drawTimer = null;
+    let drawing = false, lastPt = null;
+    let strokeColor = "#111111", strokeWidth = 6;
+    let rejoinToken = 0, wasKicked = false;
+
+    function normAr(str) {
+      return String(str || "").replace(/[\u064B-\u065F\u0640]/g, "").replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim().toLowerCase();
+    }
+    function activeIds() { return Object.keys(players).filter(id => !players[id].offline); }
+    function addScore(id, n) { if (players[id]) players[id].score = (players[id].score || 0) + n; }
+
+    // ----- نقاط الجاسوس
+    function awardSpy() {
+      if (!spyState.revealed || spyState.awarded) return;
+      spyState.awarded = true;
+      const tally = {};
+      Object.values(spyState.votes).forEach(t => { tally[t] = (tally[t] || 0) + 1; });
+      const top = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+      const caught = top.length > 0 && (top.length === 1 || top[0][1] > top[1][1]) && top[0][0] === spyState.spyId;
+      activeIds().forEach(id => {
+        if (caught && id !== spyState.spyId) addScore(id, 2);
+        if (!caught && id === spyState.spyId) addScore(id, 3);
+      });
+      broadcast({ type: "PLAYERS_UPDATE", players });
+    }
+
+    // ----- نقاط تحدي البرق (أسرع 3 يحصلون على 3 و2 و1)
+    function awardReflex(force) {
+      if (reflexState.phase !== "go" || reflexState.awarded) return;
+      const ids = activeIds();
+      const pending = ids.filter(id => reflexState.results[id] === undefined);
+      if (!force && pending.length) return;
+      reflexState.awarded = true;
+      const ranked = ids.filter(id => typeof reflexState.results[id] === "number")
+        .sort((a, b) => reflexState.results[a] - reflexState.results[b]);
+      [3, 2, 1].forEach((p, i) => { if (ranked[i]) addScore(ranked[i], p); });
+      broadcast({ type: "PLAYERS_UPDATE", players });
+      broadcast({ type: "REFLEX_UPDATE", reflexState });
+    }
+
+    // ----- رسم وتخمين (المضيف)
+    function startDrawRound() {
+      if (!isHost) return;
+      const ids = activeIds();
+      if (ids.length < 2) { showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!"); return; }
+      clearTimeout(drawTimer);
+      const drawerId = ids[Math.floor(Math.random() * ids.length)];
+      const pack = SPY_WORDS[Math.floor(Math.random() * SPY_WORDS.length)];
+      const word = pack.words[Math.floor(Math.random() * pack.words.length)];
+      drawState = { active: true, drawerId, word, hint: hintFor(word), cat: pack.cat, phase: "play",
+        endsAt: Date.now() + DRAW_MS, guessed: {}, order: 0, left: DRAW_MS };
+      broadcastDrawState();
+      broadcast({ type: "DRAW_CLEAR" });
+      drawTimer = setTimeout(endDrawRound, DRAW_MS);
+    }
+
+    function hintFor(word) { return word.replace(/[^ ]/g, "_"); }
+
+    function broadcastDrawState() {
+      if (!isHost) return;
+      const left = Math.max(0, drawState.endsAt - Date.now());
+      const build = (pid) => ({
+        ...drawState,
+        word: (pid === drawState.drawerId || drawState.phase === "end") ? drawState.word : "",
+        hint: hintFor(drawState.word),
+        left
+      });
+      Object.entries(guestConns).forEach(([pid, conn]) => {
+        if (conn.open) conn.send({ type: "DRAW_UPDATE", state: build(pid) });
+      });
+      handleClientReceive({ type: "DRAW_UPDATE", state: build(myId) });
+    }
+
+    function handleGuessChat(senderId, text) {
+      if (!isHost || !drawState.active || drawState.phase !== "play") return false;
+      const isCorrect = normAr(text) === normAr(drawState.word);
+      if (senderId === drawState.drawerId) return isCorrect; // يمنع الراسم من كشف الكلمة
+      if (!isCorrect) return false;
+      if (!drawState.guessed[senderId]) handleCorrectGuess(senderId);
+      return true; // لا تُعرض الكلمة في الشات
+    }
+
+    function handleCorrectGuess(pid) {
+      drawState.order++;
+      const pts = Math.max(1, 3 - (drawState.order - 1));
+      drawState.guessed[pid] = pts;
+      addScore(pid, pts);
+      addScore(drawState.drawerId, 1);
+      broadcast({ type: "CHAT", sender: "النظام", text: `🎉 ${players[pid]?.name || "لاعب"} خمّن الكلمة! (+${pts})` });
+      broadcast({ type: "PLAYERS_UPDATE", players });
+      broadcastDrawState();
+      const guessers = activeIds().filter(id => id !== drawState.drawerId);
+      if (guessers.length && guessers.every(id => drawState.guessed[id])) endDrawRound();
+    }
+
+    function endDrawRound() {
+      clearTimeout(drawTimer);
+      if (!isHost || !drawState.active || drawState.phase !== "play") return;
+      drawState.phase = "end";
+      drawState.left = 0;
+      broadcast({ type: "CHAT", sender: "النظام", text: `⏰ انتهت الجولة! الكلمة كانت: ${drawState.word}` });
+      broadcastDrawState();
+    }
+
+    function canDraw() { return drawState.active && drawState.phase === "play" && drawState.drawerId === myId; }
+
+    // ----- طرد لاعب (المضيف)
+    function kickPlayer(pid) {
+      if (!isHost || pid === myId || !players[pid]) return;
+      const name = players[pid].name;
+      const conn = guestConns[pid];
+      if (conn && conn.open) { try { conn.send({ type: "KICKED" }); } catch (e) {} }
+      delete guestConns[pid];
+      delete players[pid];
+      broadcast({ type: "PLAYERS_UPDATE", players });
+      broadcast({ type: "CHAT", sender: "النظام", text: `🚫 تم طرد ${name} من الغرفة.` });
+      setTimeout(() => { try { conn && conn.close(); } catch (e) {} }, 400);
+      if (drawState.active && drawState.drawerId === pid) endDrawRound();
+    }
+
+    // ----- إعادة الاتصال تلقائياً (الضيف)
+    function tryRejoin(n) {
+      if (isHost || wasKicked) return;
+      if (n > 5) { showToast("❌ تعذّر العودة إلى الغرفة"); resetToHome(); return; }
+      const token = ++rejoinToken;
+      setConnStatus(false, `إعادة الاتصال ${n}/5...`);
+      showToast(`⏳ انقطع الاتصال، إعادة المحاولة ${n}/5`);
+      setTimeout(() => {
+        if (token !== rejoinToken || wasKicked) return;
+        try { if (peer) peer.destroy(); } catch (e) {}
+        peer = new Peer();
+        let opened = false;
+        peer.on("open", (id) => {
+          if (token !== rejoinToken) return;
+          opened = true;
+          myId = id;
+          hostConn = peer.connect(ROOM_PREFIX + roomCode, { reliable: true });
+          hostConn.on("open", () => {
+            if (token !== rejoinToken) return;
+            setConnStatus(true, "متصل بالغرفة");
+            showToast("✅ عدت إلى الغرفة");
+            hostConn.send({ type: "JOIN", name: myName });
+          });
+          hostConn.on("data", handleClientReceive);
+          hostConn.on("close", () => { if (token === rejoinToken && !wasKicked) tryRejoin(n + 1); });
+        });
+        peer.on("error", () => { if (token === rejoinToken && !opened) tryRejoin(n + 1); });
+      }, 2000 * n);
+    }
+
+    // ----- رسائل المضيف الجديدة
+    function handleExtraHost(senderId, data) {
+      if (data.type === "REACT") {
+        if (REACTIONS.includes(data.e)) broadcast({ type: "REACT", e: data.e, name: players[senderId]?.name || "لاعب" });
+        return true;
+      }
+      if (data.type === "DRAW_STROKE") {
+        if (drawState.phase === "play" && senderId === drawState.drawerId && data.seg) {
+          const c = (x, lo, hi) => Math.max(lo, Math.min(hi, Number(x) || 0));
+          const seg = { x0: c(data.seg.x0, 0, 1), y0: c(data.seg.y0, 0, 1), x1: c(data.seg.x1, 0, 1), y1: c(data.seg.y1, 0, 1),
+            c: /^#[0-9a-fA-F]{6}$/.test(data.seg.c) ? data.seg.c : "#111111", w: c(data.seg.w, 1, 20) };
+          broadcast({ type: "DRAW_STROKE", seg, from: senderId });
+        }
+        return true;
+      }
+      if (data.type === "DRAW_CLEAR") {
+        if (drawState.phase === "play" && senderId === drawState.drawerId) broadcast({ type: "DRAW_CLEAR", from: senderId });
+        return true;
+      }
+      return false;
+    }
+
+    // ----- رسائل الضيف الجديدة
+    function handleExtraClient(data) {
+      switch (data.type) {
+        case "REACT": showReaction(data.name, data.e); return true;
+        case "KICKED": wasKicked = true; showToast("🚫 تم طردك من الغرفة"); resetToHome(); return true;
+        case "DRAW_UPDATE": applyDrawState(data.state); return true;
+        case "DRAW_STROKE": if (data.from !== myId) drawSeg(data.seg); return true;
+        case "DRAW_CLEAR": if (!canDraw()) resetDrawCanvas(); return true;
+      }
+      return false;
+    }
+
+    function applyDrawState(st) {
+      // المضيف يحتفظ بالحالة الكاملة (فيها الكلمة)، لذلك لا يستبدلها بنسخة مُنقّحة
+      if (!isHost) {
+        const wasActive = drawState.phase;
+        drawState = { ...st };
+        drawState.endsAt = Date.now() + (typeof st.left === "number" ? st.left : 0);
+        if (st.phase === "play" && wasActive !== "play") { try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
+      }
+      renderDrawGame();
+      showScreen("screenGameDraw");
+    }
+
+    function renderDrawGame() {
+      const info = $("drawInfo");
+      const drawerName = players[drawState.drawerId]?.name || "لاعب";
+      const isDrawer = drawState.drawerId === myId;
+      if (drawState.phase === "play") {
+        info.textContent = isDrawer
+          ? `أنت ترسم الآن: ${drawState.word}`
+          : `${drawerName} يرسم الآن · الفئة: ${drawState.cat} · ${(drawState.hint || "").split("").join(" ")}`;
+      } else if (drawState.phase === "end") {
+        info.textContent = `انتهت الجولة! الكلمة كانت: ${drawState.word}`;
+      } else {
+        info.textContent = "في انتظار المضيف لبدء الجولة";
+      }
+      document.querySelectorAll(".draw-color, #btnDrawClear").forEach(el => {
+        el.style.display = canDraw() ? "" : "none";
+      });
+      document.querySelectorAll(".draw-color").forEach(el => el.classList.toggle("sel", el.dataset.c === strokeColor));
+      const sorted = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
+      $("drawScores").innerHTML = sorted.map(p => `<div class="scoreboard-row"><span>${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`).join("");
+      renderDrawTimer();
+    }
+
+    function renderDrawTimer() {
+      const el = $("drawTimer");
+      if (!el) return;
+      if (drawState.active && drawState.phase === "play") {
+        el.textContent = `⏱ ${Math.max(0, Math.ceil((drawState.endsAt - Date.now()) / 1000))} ث`;
+      } else el.textContent = "";
+    }
+    setInterval(renderDrawTimer, 500);
+
+    // ----- لوحة الرسم
+    const drawCanvas = $("drawCanvas");
+    const dctx = drawCanvas.getContext("2d");
+    function resetDrawCanvas() {
+      dctx.fillStyle = "#ffffff";
+      dctx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+    }
+    function drawSeg(seg) {
+      if (!seg) return;
+      const W = drawCanvas.width, H = drawCanvas.height;
+      dctx.strokeStyle = seg.c;
+      dctx.lineWidth = seg.w;
+      dctx.lineCap = "round";
+      dctx.beginPath();
+      dctx.moveTo(seg.x0 * W, seg.y0 * H);
+      dctx.lineTo(seg.x1 * W, seg.y1 * H);
+      dctx.stroke();
+    }
+    function normPt(e) {
+      const r = drawCanvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    }
+    drawCanvas.addEventListener("pointerdown", (e) => {
+      if (!canDraw()) return;
+      drawing = true;
+      lastPt = normPt(e);
+      e.preventDefault();
+    });
+    drawCanvas.addEventListener("pointermove", (e) => {
+      if (!drawing || !canDraw()) return;
+      const p = normPt(e);
+      const seg = { x0: lastPt.x, y0: lastPt.y, x1: p.x, y1: p.y, c: strokeColor, w: strokeWidth };
+      lastPt = p;
+      drawSeg(seg);
+      sendToHost({ type: "DRAW_STROKE", seg });
+    });
+    window.addEventListener("pointerup", () => { drawing = false; });
+    resetDrawCanvas();
+
+    document.querySelectorAll(".draw-color").forEach(btn => {
+      btn.onclick = () => {
+        strokeColor = btn.dataset.c;
+        strokeWidth = strokeColor === "#ffffff" ? 16 : 6;
+        renderDrawGame();
+      };
+    });
+    $("btnDrawClear").onclick = () => {
+      if (!canDraw()) return;
+      resetDrawCanvas();
+      sendToHost({ type: "DRAW_CLEAR" });
+    };
+    $("btnDrawNew").onclick = () => { if (isHost) startDrawRound(); };
+
+    // ----- ردود الفعل
+    document.querySelectorAll(".react-btn").forEach(btn => {
+      btn.onclick = () => sendToHost({ type: "REACT", e: btn.dataset.e });
+    });
+    function showReaction(name, e) {
+      const layer = $("reactLayer");
+      const d = document.createElement("div");
+      d.className = "react-float";
+      d.style.left = (10 + Math.random() * 80) + "%";
+      d.innerHTML = `${escapeHtml(e)}<small>${escapeHtml(name)}</small>`;
+      layer.appendChild(d);
+      setTimeout(() => d.remove(), 2100);
+    }
+
+    // ----- مشاركة الدعوة
+    $("btnShare").onclick = () => {
+      const text = `🎮 انضم لغرفتي في VOID PARTY! الكود: ${roomCode}`;
+      const url = location.href;
+      if (navigator.share) {
+        navigator.share({ title: "VOID PARTY", text, url }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(`${text}\n${url}`);
+        showToast("📋 تم نسخ الدعوة");
+      }
+    };
+
+    // ----- طرد اللاعبين بالضغط على اسمه (المضيف فقط)
+    $("playersList").onclick = (e) => {
+      const chip = e.target.closest(".player-chip");
+      if (!chip || !isHost) return;
+      const pid = chip.dataset.pid;
+      if (!pid || pid === myId) return;
+      if (confirm(`طرد ${players[pid]?.name || "هذا اللاعب"} من الغرفة؟`)) kickPlayer(pid);
+    };
   </script>
 </body>
 </html>
