@@ -147,7 +147,7 @@
     .meme-caption-btn.sel {
       border-color: var(--accent-2);
       background: var(--accent-glow);
-    } background: linear-gradient(135deg, #e11d48, #881337); }
+    }
 
     body {
       background-color: var(--bg-main);
@@ -1826,6 +1826,38 @@
       0% { transform: translateY(0) scale(0.7); opacity: 0; }
       15% { opacity: 1; transform: translateY(-10vh) scale(1.1); }
       100% { transform: translateY(-72vh) scale(0.95); opacity: 0; }
+    }
+      /* ===== تحسينات شاشة الرسم على الجوال ===== */
+    #screenGameDraw.draw-fullscreen .game-topbar { flex-wrap: wrap; gap: 4px; min-width: 0; }
+    #screenGameDraw.draw-fullscreen .game-topbar > span:first-child { flex-shrink: 0; }
+    #screenGameDraw.draw-fullscreen .draw-top-controls { flex-wrap: wrap; justify-content: center; min-width: 0; }
+    #screenGameDraw #drawTimer { white-space: nowrap; flex-shrink: 0; min-width: 3.2em; text-align: end; }
+    #screenGameDraw .draw-icon-toggle { padding: 5px 8px; font-size: 0.8rem; }
+    @media (orientation: landscape) and (max-height: 540px) {
+      #screenGameDraw.draw-fullscreen {
+        grid-template-columns: 1fr 104px;
+        grid-template-rows: auto 1fr auto;
+        grid-template-areas:
+          "top side"
+          "canvas side"
+          "done side";
+      }
+      #screenGameDraw.draw-fullscreen #drawInfo {
+        position: absolute;
+        top: 46px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 3;
+        max-width: 80%;
+        padding: 2px 10px;
+        border-radius: 10px;
+        background: rgba(0,0,0,0.55);
+        font-size: 0.74rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        pointer-events: none;
+      }
     }
   </style>
 </head>
