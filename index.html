@@ -60,6 +60,94 @@
       transition: filter 0.2s;
     }
     .app-mlt { background: linear-gradient(135deg, #e11d48, #881337); }
+    .app-meme { background: linear-gradient(135deg, #f97316, #c2410c); }
+
+    .wheel-wrap {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      margin: 12px auto;
+    }
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid var(--warning);
+      z-index: 10;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7));
+    }
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 5px solid #fff;
+      box-shadow: 0 0 28px var(--accent-glow), inset 0 0 18px rgba(0,0,0,0.45);
+      background: conic-gradient(
+        #7c3aed 0deg 45deg,
+        #ec4899 45deg 90deg,
+        #06b6d4 90deg 135deg,
+        #f59e0b 135deg 180deg,
+        #10b981 180deg 225deg,
+        #ef4444 225deg 270deg,
+        #6366f1 270deg 315deg,
+        #f97316 315deg 360deg
+      );
+      transition: transform 3.3s cubic-bezier(0.14, 0.86, 0.2, 1);
+      display: grid;
+      place-items: center;
+    }
+    .wheel-hub {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #13111a;
+      border: 3px solid var(--warning);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    }
+
+    .meme-stage-card {
+      background: linear-gradient(145deg, #1e1b2e, #12101c);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      margin: 8px 0 12px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.5);
+    }
+    .meme-visual {
+      font-size: 3.1rem;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      letter-spacing: 3px;
+    }
+    .meme-caption-btn {
+      width: 100%;
+      text-align: right;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      margin-bottom: 7px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .meme-caption-btn.sel {
+      border-color: var(--accent-2);
+      background: var(--accent-glow);
+    } background: linear-gradient(135deg, #e11d48, #881337); }
 
     body {
       background-color: var(--bg-main);
@@ -132,61 +220,72 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 11px 14px;
+      flex-wrap: nowrap;
+      gap: 6px;
+      padding: 7px 10px;
       background: var(--bg-card);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      border-radius: 15px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
+      min-width: 0;
     }
 
     .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       background: linear-gradient(135deg, var(--accent), #5b21b6);
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 19px;
+      font-size: 15px;
       color: #fff;
+      flex-shrink: 0;
       animation: pulseGlow 3s infinite ease-in-out;
     }
 
     .brand-title h1 {
-      font-size: 1.08rem;
-      letter-spacing: 0.6px;
+      font-size: 0.92rem;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
       background: linear-gradient(90deg, #fff, #d8b4fe);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .brand-title span {
-      font-size: 0.75rem;
-      color: var(--text-muted);
+      display: none;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .icon-pill-btn {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      border-radius: 999px;
+      padding: 5px 7px;
+      font-size: 0.84rem;
+      border-radius: 10px;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       color: var(--text-main);
+      line-height: 1;
+    }
+    .pill-lbl {
+      display: none;
+    }
+    @media (min-width: 600px) {
+      .pill-lbl { display: inline !important; font-size: 0.75rem; }
+      .brand-title span { display: block; font-size: 0.72rem; color: var(--text-muted); }
     }
 
     .icon-pill-btn:hover {
@@ -823,99 +922,256 @@
       font-size: 0.9rem;
     }
 
+    /* ====== GARTIC-STYLE FULLSCREEN DRAWING STUDIO ====== */
+    #screenGameDraw.draw-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      background: #13111a;
+      overflow: hidden;
+      gap: 5px;
+    }
+    #screenGameDraw.draw-fullscreen .game-topbar {
+      margin-bottom: 0;
+      padding: 4px 6px 6px;
+      flex-shrink: 0;
+    }
+    .draw-top-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .draw-icon-toggle {
+      padding: 6px 11px;
+      font-size: 0.85rem;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border);
+      color: #fff;
+    }
+    .draw-icon-toggle.active {
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      border-color: var(--accent-2);
+    }
+
     .draw-wrap {
       position: relative;
-      border-radius: 15px;
+      border-radius: 14px;
       overflow: hidden;
       border: 2px solid var(--border);
       box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-      background: #e2e8f0;
+      background: #0e0c14;
       touch-action: none;
-    }
-    .draw-wrap.drawer-large {
-      min-height: 36vh;
-      max-height: 45vh;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+    @media (orientation: landscape) and (max-height: 540px) {
+      #screenGameDraw.draw-fullscreen {
+        display: grid;
+        grid-template-columns: 1fr 122px;
+        grid-template-rows: auto auto 1fr auto;
+        grid-template-areas:
+          "top top"
+          "info side"
+          "canvas side"
+          "done side";
+        gap: 4px 6px;
+        padding: 4px 6px;
+      }
+      #screenGameDraw.draw-fullscreen .game-topbar {
+        grid-area: top;
+        padding: 2px 4px;
+      }
+      #screenGameDraw.draw-fullscreen #drawInfo {
+        grid-area: info;
+        font-size: 0.8rem;
+      }
+      #screenGameDraw.draw-fullscreen #drawWrap {
+        grid-area: canvas;
+        height: 100%;
+      }
+      #screenGameDraw.draw-fullscreen #drawDoneBar {
+        grid-area: done;
+      }
+      #screenGameDraw.draw-fullscreen #drawToolsPanel {
+        grid-area: side;
+        flex-direction: column;
+        padding: 5px;
+        gap: 5px;
+        overflow-y: auto;
+      }
+      #screenGameDraw.draw-fullscreen .draw-active-swatch {
+        width: 100%;
+        height: 26px;
+      }
+      #screenGameDraw.draw-fullscreen .draw-palette-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        width: 100%;
+      }
+    }
+    #screenGameDraw.draw-fullscreen .draw-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .draw-stage-box {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      transition: transform 0.06s ease-out;
+    }
+    #drawCanvas, #drawPreviewCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
     }
     #drawCanvas {
-      width: 100%;
-      max-height: 44vh;
-      object-fit: contain;
-      display: block;
       background: #fff;
-      touch-action: none;
       cursor: crosshair;
-      transform-origin: center center;
-      transition: transform 0.08s ease-out;
+      box-shadow: 0 2px 14px rgba(0,0,0,0.18);
     }
-    .compact-scores-strip {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 6px;
+    #drawPreviewCanvas {
+      position: absolute;
+      pointer-events: none;
     }
-    .compact-score-pill {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
+    .draw-grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(155, 107, 255, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(155, 107, 255, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
     }
 
-    .draw-tools {
+    /* Floating Popovers inside top of Canvas (like Gartic Phone) */
+    .draw-popover {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      z-index: 30;
+      background: rgba(27, 24, 38, 0.96);
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.65);
+    }
+    .draw-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .draw-tools-grid .brush-btn {
+      padding: 8px 4px;
+      font-size: 1rem;
+      border-radius: 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin-top: 8px;
-      background: var(--bg-elevated);
-      padding: 9px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-    .draw-tool-row {
-      display: flex;
-      gap: 5px;
-      justify-content: center;
       align-items: center;
-      flex-wrap: wrap;
+      gap: 2px;
+    }
+    .draw-tools-grid .brush-btn small {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+    }
+    .size-dots-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .size-dot-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .size-dot-btn.sel {
+      border-color: var(--accent-2);
+      background: var(--accent-glow);
+    }
+    .size-dot-btn span {
+      border-radius: 50%;
+      background: #fff;
+      display: block;
+    }
+
+    /* Bottom Docked Color Palette (2 rows + active color swatch) */
+    .draw-bottom-palette {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 9px;
+    }
+    .draw-active-swatch {
+      width: 34px;
+      height: 52px;
+      border-radius: 10px;
+      border: 2px solid rgba(255,255,255,0.4);
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .draw-active-swatch input[type="color"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
     }
     .draw-palette-grid {
+      flex: 1;
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      gap: 6px;
-      justify-items: center;
-      padding-top: 4px;
-      border-top: 1px solid rgba(255,255,255,0.06);
+      grid-template-columns: repeat(11, 1fr);
+      gap: 4px;
     }
     @media (max-width: 440px) {
-      .draw-palette-grid { grid-template-columns: repeat(6, 1fr); }
+      .draw-palette-grid { grid-template-columns: repeat(9, 1fr); }
     }
-
     .draw-color {
-      width: 26px;
-      height: 26px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 26px;
       padding: 0;
-      border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.25);
+      border-radius: 6px;
+      border: 1.5px solid rgba(255,255,255,0.22);
       cursor: pointer;
     }
-
     .draw-color.sel {
-      outline: 3px solid var(--accent-2);
-      transform: scale(1.14);
-    }
-    .draw-custom-picker {
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border: 2px solid var(--accent);
-      border-radius: 50%;
-      background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
-      cursor: pointer;
-      overflow: hidden;
+      outline: 2.5px solid #fff;
+      transform: scale(1.1);
+      z-index: 2;
     }
 
     .brush-btn {
@@ -1587,14 +1843,14 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="btnToggleSound" class="icon-pill-btn" title="تفعيل أو كتم المؤثرات الصوتية">🔊 صوت</button>
-        <button id="btnThemeSwitch" class="icon-pill-btn" title="تغيير لون الواجهة">🎨 ثيم</button>
-        <button id="btnStreamMode" class="icon-pill-btn" title="إخفاء الكود والأسرار أثناء البث">👁️ بث</button>
-        <button id="btnOpenStats" class="icon-pill-btn" title="إحصائياتك وترتيب الغرفة">🏅 الترتيب</button>
-        <button id="btnOpenUniverse" class="icon-pill-btn" title="بوابة ألعاب الفويد">🌌 الفويد</button>
-        <div id="connStatus" class="status-pill">
+        <button id="btnToggleSound" class="icon-pill-btn" title="تفعيل أو كتم المؤثرات الصوتية">🔊<span class="pill-lbl"> صوت</span></button>
+        <button id="btnThemeSwitch" class="icon-pill-btn" title="تغيير لون الواجهة">🎨<span class="pill-lbl"> ثيم</span></button>
+        <button id="btnStreamMode" class="icon-pill-btn" title="إخفاء الكود والأسرار أثناء البث">👁️<span class="pill-lbl"> بث</span></button>
+        <button id="btnOpenStats" class="icon-pill-btn" title="إحصائياتك وترتيب الغرفة">🏅<span class="pill-lbl"> الترتيب</span></button>
+        <button id="btnOpenUniverse" class="icon-pill-btn" title="بوابة ألعاب الفويد">🌌<span class="pill-lbl"> الفويد</span></button>
+        <div id="connStatus" class="status-pill" style="padding: 4px 7px; font-size: 0.7rem;" title="حالة الاتصال">
           <span class="status-dot"></span>
-          <span id="connText">غير متصل</span>
+          <span id="connText" class="pill-lbl">غير متصل</span>
           <span id="pingBadge" class="ping-badge hidden">0ms</span>
         </div>
       </div>
@@ -1612,6 +1868,7 @@
       <button class="qnav-btn" data-nav="sport" onclick="quickSwitchGame('sport')">⚽ خمن اللاعب</button>
       <button class="qnav-btn" data-nav="domino" onclick="quickSwitchGame('domino')">🁫 دومينو</button>
       <button class="qnav-btn" data-nav="mlt" onclick="quickSwitchGame('mlt')">🎭 من فينا</button>
+      <button class="qnav-btn" data-nav="meme" onclick="quickSwitchGame('meme')">😂 الميمز</button>
     </nav>
 
     <!-- Screen 1: Welcome / Connect -->
@@ -1646,6 +1903,7 @@
           <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-sport">⚽</div><span class="app-name">خمن اللاعب</span></div>
           <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-domino">🁫</div><span class="app-name">الدومينو</span></div>
           <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-mlt">🎭</div><span class="app-name">من فينا؟</span></div>
+          <div class="game-app" onclick="quickCreateFromApp()"><div class="app-icon app-meme">😂</div><span class="app-name">الميمز</span></div>
         </div>
       </div>
     </section>
@@ -1673,6 +1931,7 @@
         <h2 style="margin:0;">👥 المتواجدون في الغرفة (<span id="playerCount">1</span>)</h2>
         <div style="display:flex; gap:6px;">
           <button id="btnReadyToggle" class="btn-secondary" style="padding:6px 11px; font-size:0.78rem;" onclick="toggleReadyState()">✔ أنا جاهز</button>
+          <button type="button" class="btn-secondary host-only" style="padding:6px 11px; font-size:0.78rem;" onclick="openPunishModal()">🎡 عجلة العقاب</button>
           <button id="btnNudgeAll" class="btn-secondary host-only" style="padding:6px 11px; font-size:0.78rem;" onclick="hostNudgePending()">🔔 تنبيه المتأخرين</button>
         </div>
       </div>
@@ -1718,6 +1977,10 @@
         <button type="button" class="game-app" onclick="requestStartGame('mlt')">
           <div class="app-icon app-mlt">🎭</div>
           <span class="app-name">من فينا؟</span>
+        </button>
+        <button type="button" class="game-app" onclick="requestStartGame('meme')">
+          <div class="app-icon app-meme">😂</div>
+          <span class="app-name">الميمز</span>
         </button>
       </div>
 
@@ -1889,71 +2152,155 @@
       <div id="wyrScores" style="margin-top:10px;"></div>
     </section>
 
-    <!-- Game 3: Draw & Guess -->
+    <!-- Game 3: Draw & Guess (Gartic-Style Fullscreen Studio for Drawer) -->
     <section id="screenGameDraw" class="card hidden">
       <div class="game-topbar">
-        <span style="font-weight: 800; color: var(--accent-2);">🎨 رسم وتخمين</span>
+        <span style="font-weight: 800; color: var(--accent-2); font-size:0.9rem;">🎨 رسم وتخمين</span>
+        <div id="drawDrawerControls" class="draw-top-controls hidden">
+          <button id="btnToggleSizePop" type="button" class="draw-icon-toggle" onclick="toggleDrawPopover('size')">📏 الحجم</button>
+          <button id="btnToggleToolsPop" type="button" class="draw-icon-toggle" onclick="toggleDrawPopover('tools')">✏️ الأدوات</button>
+          <button type="button" class="draw-icon-toggle" onclick="undoDrawAction()" title="تراجع">↩️</button>
+          <button type="button" class="draw-icon-toggle" onclick="redoDrawAction()" title="إعادة">↪️</button>
+        </div>
         <div style="display:flex; gap:6px; align-items:center;">
-          <span id="drawZoomBadge" style="font-size:0.75rem; color:var(--cyan); font-weight:700;">100%</span>
-          <span id="drawTimer" style="color: var(--warning); font-weight: 800; font-size: 0.86rem;"></span>
-          <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+          <span id="drawZoomBadge" style="font-size:0.74rem; color:var(--cyan); font-weight:700;">100%</span>
+          <span id="drawTimer" style="color: var(--warning); font-weight: 800; font-size: 0.85rem;"></span>
+          <button class="btn-secondary host-only" style="padding: 5px 10px; font-size: 0.76rem;" onclick="requestReturnLobby()">خروج</button>
         </div>
       </div>
-      <div id="drawInfo" style="font-weight: 800; text-align: center; margin-bottom: 6px; font-size: 0.96rem;"></div>
-      <div id="drawWrap" class="draw-wrap">
-        <canvas id="drawCanvas" width="800" height="560"></canvas>
+
+      <!-- Draw Mode & Time Settings Panel -->
+      <div id="drawSetupBox" class="hidden" style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:14px; padding:12px; margin:6px 0;">
+        <div style="font-weight:800; font-size:0.94rem; color:#fff; margin-bottom:8px;">⚙️ إعدادات لعبة الرسم</div>
+        <div class="lobby-settings" style="margin-bottom:10px; padding:8px;">
+          <div class="setting-item">
+            <label for="drawModeSelect">🎮 وضع اللعب</label>
+            <select id="drawModeSelect">
+              <option value="classic">🎨 كلاسيكي (رسام واحد والبقية يخمنون)</option>
+              <option value="everyone">👥 الجميع يرسم ثم التخمين بالنهاية</option>
+              <option value="complete">🤝 إكمال الرسمة (كل لاعب يكمل رسمة صديقه)</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label for="drawTimeSelect">⏱️ وقت الجولة</label>
+            <select id="drawTimeSelect">
+              <option value="0">∞ بدون وقت (حر)</option>
+              <option value="45">45 ثانية (سريع)</option>
+              <option value="75" selected>75 ثانية (عادي)</option>
+              <option value="120">دقيقتان (طويل)</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <label for="drawHintToggle">💡 كشف حرف تلقائي</label>
+            <select id="drawHintToggle">
+              <option value="1" selected>مفعّل</option>
+              <option value="0">معطّل</option>
+            </select>
+          </div>
+        </div>
+        <div id="drawSetupHint" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;"></div>
+        <button class="btn-primary btn-full host-only" onclick="hostStartConfiguredDraw()">▶️ ابدأ الرسم الآن</button>
       </div>
+
+      <div id="drawInfo" style="font-weight: 800; text-align: center; font-size: 0.92rem; flex-shrink:0;"></div>
+
+      <!-- Gallery Image Display (for Everyone-Guess & Complete-Gallery phases) -->
+      <div id="drawGalleryBox" class="hidden" style="text-align:center; background:var(--bg-elevated); border:1px solid var(--accent); border-radius:14px; padding:10px;">
+        <div id="drawGalleryCaption" style="font-weight:800; font-size:0.9rem; color:var(--accent-2); margin-bottom:6px;"></div>
+        <img id="drawGalleryImg" src="" alt="رسمة" style="max-width:100%; max-height:46vh; border-radius:10px; background:#fff; border:2px solid var(--border);" />
+        <div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">
+          <button id="btnDrawGalleryNext" class="btn-primary host-only" style="padding:7px 14px; font-size:0.82rem;" onclick="hostAdvanceDrawGallery()">⏭️ التالي</button>
+        </div>
+      </div>
+
+      <div id="drawWrap" class="draw-wrap">
+        <!-- Size Popover (Slider + 7 dot presets) -->
+        <div id="drawSizePopover" class="draw-popover hidden">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:0.76rem; color:var(--text-muted);">شفاف ○</span>
+            <input id="drawOpacitySlider" type="range" min="10" max="100" value="100" style="flex:1; accent-color:var(--accent);" oninput="setBrushOpacity(Number(this.value))" />
+            <span id="drawOpacityVal" style="font-size:0.76rem; color:var(--accent-2); font-weight:800; min-width:36px; text-align:center;">100%</span>
+          </div>
+          <div class="size-dots-row">
+            <button type="button" class="size-dot-btn" data-w="2" onclick="setBrushSize(2)"><span style="width:4px;height:4px;"></span></button>
+            <button type="button" class="size-dot-btn" data-w="4" onclick="setBrushSize(4)"><span style="width:7px;height:7px;"></span></button>
+            <button type="button" class="size-dot-btn sel" data-w="7" onclick="setBrushSize(7)"><span style="width:10px;height:10px;"></span></button>
+            <button type="button" class="size-dot-btn" data-w="12" onclick="setBrushSize(12)"><span style="width:14px;height:14px;"></span></button>
+            <button type="button" class="size-dot-btn" data-w="18" onclick="setBrushSize(18)"><span style="width:18px;height:18px;"></span></button>
+            <button type="button" class="size-dot-btn" data-w="26" onclick="setBrushSize(26)"><span style="width:22px;height:22px;"></span></button>
+            <button type="button" class="size-dot-btn" data-w="36" onclick="setBrushSize(36)"><span style="width:26px;height:26px;"></span></button>
+          </div>
+        </div>
+
+        <!-- Tools Popover (Pen, Eraser, Fill, Line, Circle, Filled Circle, Rect, Filled Rect, Spray, Grid, Undo, Redo, Clear) -->
+        <div id="drawToolsPopover" class="draw-popover hidden">
+          <div class="draw-tools-grid">
+            <button type="button" class="brush-btn sel" data-tool="pen" onclick="setDrawTool('pen')">✏️<small>قلم</small></button>
+            <button type="button" class="brush-btn" data-tool="eraser" onclick="setDrawTool('eraser')">🧽<small>ممحاة</small></button>
+            <button type="button" class="brush-btn" data-tool="fill" onclick="setDrawTool('fill')">🪣<small>تعبئة</small></button>
+            <button type="button" class="brush-btn" data-tool="line" onclick="setDrawTool('line')">📏<small>خط</small></button>
+            <button type="button" class="brush-btn" data-tool="circle" onclick="setDrawTool('circle')">◯<small>دائرة</small></button>
+            <button type="button" class="brush-btn" data-tool="circleFill" onclick="setDrawTool('circleFill')">●<small>ممتلئة</small></button>
+            <button type="button" class="brush-btn" data-tool="rect" onclick="setDrawTool('rect')">▢<small>مربع</small></button>
+            <button type="button" class="brush-btn" data-tool="rectFill" onclick="setDrawTool('rectFill')">■<small>ممتلئ</small></button>
+            <button type="button" class="brush-btn" data-tool="marker" onclick="setDrawTool('marker')">🖌️<small>ماركر</small></button>
+            <button type="button" class="brush-btn" data-tool="spray" onclick="setDrawTool('spray')">🌫️<small>بخاخ</small></button>
+            <button type="button" class="brush-btn" id="btnToggleDrawGrid" onclick="toggleDrawGrid()">#<small>شبكة</small></button>
+            <button type="button" class="brush-btn" onclick="resetDrawZoom()">⟲<small>100%</small></button>
+            <button type="button" class="brush-btn" onclick="clearDrawAction()">🗑️<small>مسح</small></button>
+            <button type="button" class="brush-btn host-only" onclick="if(isHost) startDrawRound()">🔄<small>جولة</small></button>
+          </div>
+        </div>
+
+        <div id="drawStageBox" class="draw-stage-box">
+          <canvas id="drawCanvas" width="960" height="540"></canvas>
+          <canvas id="drawPreviewCanvas" width="960" height="540"></canvas>
+          <div id="drawGridOverlay" class="draw-grid-overlay hidden"></div>
+        </div>
+      </div>
+
+      <!-- Guesser Input Bar (Only for guessers) -->
       <div id="drawGuessBar" class="inline-guess-bar hidden">
         <input id="drawGuessInput" type="text" maxlength="60" placeholder="✍️ اكتب تخمينك للكلمة هنا..." />
         <button type="button" class="btn-primary" style="padding:9px 14px; font-size:0.84rem;" onclick="sendQuickGuess('drawGuessInput')">تخمين</button>
       </div>
-      <div id="drawLastChatFeed" style="font-size:0.76rem; color:var(--text-muted); margin-top:4px; padding:0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
-      <div id="drawToolsPanel" class="draw-tools">
-        <!-- Row 1: Paint Types & Zoom -->
-        <div class="draw-tool-row">
-          <button type="button" class="brush-btn sel" data-tool="pen" onclick="setDrawTool('pen')">✏️ قلم</button>
-          <button type="button" class="brush-btn" data-tool="marker" onclick="setDrawTool('marker')">🖌️ ماركر</button>
-          <button type="button" class="brush-btn" data-tool="spray" onclick="setDrawTool('spray')">🌫️ بخاخ</button>
-          <button type="button" class="brush-btn" data-tool="fill" onclick="setDrawTool('fill')">🪣 تعبئة</button>
-          <button type="button" class="brush-btn" data-tool="eraser" onclick="setDrawTool('eraser')">🧽 ممحاة</button>
-          <button type="button" class="brush-btn" data-tool="pan" onclick="setDrawTool('pan')" title="تحريك اللوحة عند التكبير">✋ تحريك</button>
+      <div id="drawLastChatFeed" style="font-size:0.75rem; color:var(--text-muted); padding:0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+
+      <!-- Finish Drawing Button for Multi-Draw Modes (Everyone / Complete) & Unlimited Time -->
+      <div id="drawDoneBar" class="hidden" style="display:flex; gap:8px; justify-content:center; flex-shrink:0;">
+        <button id="btnDrawFinishMine" type="button" class="btn-primary" style="padding:6px 14px; font-size:0.82rem;" onclick="submitMyDrawDone()">✅ أنهيت رسمتي</button>
+        <button id="btnDrawHostForceNext" type="button" class="btn-secondary host-only" style="padding:6px 12px; font-size:0.8rem;" onclick="hostForceDrawPhase()">⏭️ إنهاء المرحلة للجميع</button>
+      </div>
+
+      <!-- Bottom Docked Organized Color Palette (For Drawer) -->
+      <div id="drawToolsPanel" class="draw-bottom-palette hidden">
+        <div id="drawActiveSwatch" class="draw-active-swatch" style="background:#111111;" title="اضغط لاختيار أي لون حر">
+          <input id="drawCustomColor" type="color" value="#111111" />
         </div>
-        <!-- Row 2: Brush Sizes, Zoom & Actions -->
-        <div class="draw-tool-row">
-          <button type="button" class="brush-btn" data-w="3" onclick="setBrushSize(3)">• دقيق</button>
-          <button type="button" class="brush-btn sel" data-w="7" onclick="setBrushSize(7)">● وسط</button>
-          <button type="button" class="brush-btn" data-w="15" onclick="setBrushSize(15)">⬤ عريض</button>
-          <button type="button" class="brush-btn" data-w="26" onclick="setBrushSize(26)">⚫ ضخم</button>
-          <button type="button" class="brush-btn" onclick="changeDrawZoom(0.35)" title="تكبير">🔍+</button>
-          <button type="button" class="brush-btn" onclick="changeDrawZoom(-0.35)" title="تصغير">🔍−</button>
-          <button type="button" class="brush-btn" onclick="resetDrawZoom()" title="إعادة ضبط">⟲</button>
-          <button id="btnDrawUndo" type="button" class="btn-secondary" style="padding: 5px 9px; font-size: 0.76rem;">↩️ تراجع</button>
-          <button id="btnDrawClear" type="button" class="btn-secondary" style="padding: 5px 9px; font-size: 0.76rem;">🗑️ مسح</button>
-          <button id="btnDrawNew" type="button" class="btn-primary host-only" style="padding: 5px 10px; font-size: 0.76rem;">🔄 جولة</button>
-        </div>
-        <!-- Row 3: Organized Full Color Palette + Free Color Picker -->
         <div class="draw-palette-grid">
-          <button type="button" class="draw-color sel" data-c="#111111" style="background:#111111;" title="أسود"></button>
-          <button type="button" class="draw-color" data-c="#64748b" style="background:#64748b;" title="رمادي"></button>
-          <button type="button" class="draw-color" data-c="#ffffff" style="background:#ffffff;" title="أبيض"></button>
-          <button type="button" class="draw-color" data-c="#ef4444" style="background:#ef4444;" title="أحمر"></button>
-          <button type="button" class="draw-color" data-c="#991b1b" style="background:#991b1b;" title="عنابي"></button>
-          <button type="button" class="draw-color" data-c="#ec4899" style="background:#ec4899;" title="وردي"></button>
-          <button type="button" class="draw-color" data-c="#f97316" style="background:#f97316;" title="برتقالي"></button>
-          <button type="button" class="draw-color" data-c="#facc15" style="background:#facc15;" title="أصفر"></button>
-          <button type="button" class="draw-color" data-c="#fde047" style="background:#fde047;" title="أصفر فاتح"></button>
-          <button type="button" class="draw-color" data-c="#22c55e" style="background:#22c55e;" title="أخضر"></button>
-          <button type="button" class="draw-color" data-c="#15803d" style="background:#15803d;" title="أخضر غامق"></button>
-          <button type="button" class="draw-color" data-c="#14b8a6" style="background:#14b8a6;" title="تركواز"></button>
-          <button type="button" class="draw-color" data-c="#38bdf8" style="background:#38bdf8;" title="سماوي"></button>
-          <button type="button" class="draw-color" data-c="#2563eb" style="background:#2563eb;" title="أزرق"></button>
-          <button type="button" class="draw-color" data-c="#1e3a8a" style="background:#1e3a8a;" title="كحلي"></button>
-          <button type="button" class="draw-color" data-c="#9333ea" style="background:#9333ea;" title="بنفسجي"></button>
-          <button type="button" class="draw-color" data-c="#78350f" style="background:#78350f;" title="بني"></button>
-          <input id="drawCustomColor" type="color" class="draw-custom-picker" value="#9b6bff" title="اختر أي لون مخصص" />
+          <button type="button" class="draw-color" data-c="#fde047" style="background:#fde047;"></button>
+          <button type="button" class="draw-color" data-c="#facc15" style="background:#facc15;"></button>
+          <button type="button" class="draw-color" data-c="#f97316" style="background:#f97316;"></button>
+          <button type="button" class="draw-color" data-c="#ef4444" style="background:#ef4444;"></button>
+          <button type="button" class="draw-color" data-c="#ec4899" style="background:#ec4899;"></button>
+          <button type="button" class="draw-color" data-c="#9333ea" style="background:#9333ea;"></button>
+          <button type="button" class="draw-color" data-c="#38bdf8" style="background:#38bdf8;"></button>
+          <button type="button" class="draw-color" data-c="#22c55e" style="background:#22c55e;"></button>
+          <button type="button" class="draw-color" data-c="#ffffff" style="background:#ffffff;"></button>
+
+          <button type="button" class="draw-color" data-c="#a16207" style="background:#a16207;"></button>
+          <button type="button" class="draw-color" data-c="#78350f" style="background:#78350f;"></button>
+          <button type="button" class="draw-color" data-c="#991b1b" style="background:#991b1b;"></button>
+          <button type="button" class="draw-color" data-c="#9d174d" style="background:#9d174d;"></button>
+          <button type="button" class="draw-color" data-c="#581c87" style="background:#581c87;"></button>
+          <button type="button" class="draw-color" data-c="#2563eb" style="background:#2563eb;"></button>
+          <button type="button" class="draw-color" data-c="#15803d" style="background:#15803d;"></button>
+          <button type="button" class="draw-color" data-c="#64748b" style="background:#64748b;"></button>
+          <button type="button" class="draw-color sel" data-c="#111111" style="background:#111111;"></button>
         </div>
       </div>
-      <div id="drawScores" style="margin-top: 8px;"></div>
+
+      <div id="drawScores" style="margin-top: 2px;"></div>
     </section>
 
     <!-- Game 6: Sports Player Guess -->
@@ -2105,6 +2452,38 @@
       <div id="mltScores" style="margin-top:10px;"></div>
     </section>
 
+    <!-- Game 9: Meme Caption Battle (لعبة الميمز) -->
+    <section id="screenGameMeme" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent-2);">😂 لعبة الميمز</span>
+        <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+      </div>
+
+      <div id="memePhaseText" style="text-align:center; font-weight:800; font-size:0.9rem; color:var(--text-muted);"></div>
+
+      <div class="meme-stage-card">
+        <img id="memeStageImg" src="" alt="صورة الميم" class="hidden" style="max-width:100%; max-height:36vh; border-radius:12px; margin:0 auto 8px; display:block; object-fit:contain;" />
+        <div id="memeVisual" class="meme-visual">🙀</div>
+        <div id="memePromptTitle" style="font-weight:900; font-size:1.05rem; color:#fff;">---</div>
+      </div>
+
+      <div id="memeWriteBox" class="hidden" style="margin-bottom:10px;">
+        <div class="inline-guess-bar">
+          <input id="memeCaptionInput" type="text" maxlength="90" placeholder="✍️ اكتب أطرف تعليق على هذه اللقطة..." />
+          <button type="button" class="btn-primary" style="padding:9px 14px; font-size:0.84rem;" onclick="submitMemeCaption()">إرسال</button>
+        </div>
+      </div>
+
+      <div id="memeCaptionsList"></div>
+
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <button id="btnMemeHostNext" class="btn-primary host-only" style="padding:8px 16px; font-size:0.84rem;" onclick="hostAdvanceMeme()"></button>
+        <button type="button" class="btn-secondary host-only" style="padding:8px 12px; font-size:0.82rem;" onclick="$('memeUploadInput').click()">📷 رفع صورة مخصصة</button>
+        <input id="memeUploadInput" type="file" accept="image/*" class="hidden" />
+      </div>
+      <div id="memeScores" class="compact-scores-strip"></div>
+    </section>
+
     <!-- Reactions Bar -->
     <section id="reactSection" class="card hidden" style="padding: 6px 8px; border-radius: 14px;">
       <div class="react-bar">
@@ -2167,6 +2546,29 @@
     </div>
   </div>
 
+  <!-- Punishment / Dare Wheel Modal -->
+  <div id="punishModal" class="hub-modal-backdrop hidden" onclick="if(event.target===this) closePunishModal()">
+    <div class="hub-modal" style="text-align:center;">
+      <div class="hub-header">
+        <div>
+          <h2 style="font-size: 1.05rem; color: #fff;">🎡 عجلة العقاب والتحدي</h2>
+          <span id="punishTargetLabel" style="font-size: 0.78rem; color: var(--warning); font-weight:700;"></span>
+        </div>
+        <button class="btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="closePunishModal()">✕ إغلاق</button>
+      </div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <div id="punishWheelDisc" class="wheel-disc">
+          <div class="wheel-hub">🎡</div>
+        </div>
+      </div>
+      <div id="punishResultBox" style="min-height:48px; padding:10px; border-radius:12px; background:var(--bg-elevated); border:1px solid var(--border); font-weight:800; font-size:0.96rem; color:var(--accent-2); margin:10px 0;">
+        اضغط تدوير العجلة لاختيار العقاب!
+      </div>
+      <button id="btnSpinPunish" class="btn-primary btn-full host-only" onclick="hostSpinPunishWheel()">🎲 تدوير العجلة</button>
+    </div>
+  </div>
+
   <!-- Podium / Season Winner Modal -->
   <div id="podiumModal" class="hub-modal-backdrop hidden">
     <div class="hub-modal" style="text-align:center;">
@@ -2176,6 +2578,7 @@
       <div id="podiumGrid" class="podium-grid"></div>
       <div id="podiumRest" style="margin-bottom:14px;"></div>
       <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary host-only" onclick="closePodiumModal(); openPunishModal(true);">🎡 عقاب الخاسر</button>
         <button id="btnPodiumNewSeason" class="btn-primary host-only" onclick="startNewSeason()">🔄 موسم جديد (تصفير النقاط)</button>
         <button class="btn-secondary" onclick="closePodiumModal()">إغلاق</button>
       </div>
@@ -2292,7 +2695,7 @@
 
     function updateSoundButton() {
       const btn = document.getElementById("btnToggleSound");
-      if (btn) btn.textContent = soundEnabled ? "🔊 صوت" : "🔇 صامت";
+      if (btn) btn.innerHTML = soundEnabled ? '🔊<span class="pill-lbl"> صوت</span>' : '🔇<span class="pill-lbl"> صامت</span>';
     }
     updateSoundButton();
 
@@ -2546,7 +2949,8 @@
         screenGameReflex: "reflex",
         screenGameSport: "sport",
         screenGameDomino: "domino",
-        screenGameMlt: "mlt"
+        screenGameMlt: "mlt",
+        screenGameMeme: "meme"
       };
       const activeKey = map[screenId] || "";
       nav.querySelectorAll(".qnav-btn").forEach(btn => {
@@ -2569,7 +2973,7 @@
 
     function showScreen(screenId) {
       currentScreenId = screenId;
-      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport", "screenGameDomino", "screenGameMlt"].forEach(id => {
+      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport", "screenGameDomino", "screenGameMlt", "screenGameMeme"].forEach(id => {
         $(id).classList.add("hidden");
       });
       $(screenId).classList.remove("hidden");
@@ -2585,6 +2989,9 @@
         $("reactSection").classList.toggle("hidden", screenId === "screenGameDraw");
         if (screenId !== "screenGameDomino") {
           $("screenGameDomino").classList.remove("domino-fullscreen");
+        }
+        if (screenId !== "screenGameDraw") {
+          $("screenGameDraw").classList.remove("draw-fullscreen");
         }
       }
 
@@ -3391,6 +3798,7 @@
       wyrState.active = false;
       lieState.active = false;
       mltState.active = false;
+      memeState.active = false;
       sportState.active = false;
       clearTimeout(sportTimer);
       stopDominoTimers();
@@ -3407,7 +3815,7 @@
       }
 
       if (gameKey === "draw") {
-        startDrawRound();
+        openDrawSetup();
         return;
       }
 
@@ -3423,6 +3831,11 @@
 
       if (gameKey === "mlt") {
         startMltRound();
+        return;
+      }
+
+      if (gameKey === "meme") {
+        startMemeRound();
         return;
       }
 
@@ -3470,6 +3883,7 @@
       lieState.active = false;
       spyState.active = false;
       mltState.active = false;
+      memeState.active = false;
       sportState.active = false;
       clearTimeout(sportTimer);
       stopDominoTimers();
@@ -3668,7 +4082,7 @@
     let drawState = { active: false, drawerId: "", word: "", hint: "", cat: "", phase: "idle", endsAt: 0, guessed: {}, order: 0, left: 0 };
     let drawTimer = null;
     let drawing = false, lastPt = null, fillMode = false;
-    let strokeColor = "#111111", strokeWidth = 7;
+    let strokeColor = "#111111", strokeWidth = 7, strokeOpacity = 1;
     let drawSnapshots = [];
     let rejoinToken = 0, wasKicked = false;
 
@@ -4014,34 +4428,260 @@
     }
 
     let drawHintTimer = null;
-    function getDrawDuration() {
-      return roomSettings.roundSpeed === "fast" ? 45000 : (roomSettings.roundSpeed === "long" ? 100000 : DRAW_MS);
-    }
-    function startDrawRound() {
+    let drawModeCfg = { mode: "classic", timeSec: 75, autoHint: true };
+    let drawMulti = {
+      order: [],
+      words: {},
+      arts1: {},
+      arts2: {},
+      submitted: {},
+      gallery: [],
+      galleryIdx: 0,
+      guessed: {}
+    };
+
+    function openDrawSetup() {
       if (!isHost) return;
-      const ids = activeIds();
-      if (!ids.length) return;
       clearTimeout(drawTimer);
       clearTimeout(drawHintTimer);
-      const drawerId = ids[drawTurnIdx % ids.length];
-      drawTurnIdx++;
+      drawState = {
+        active: true,
+        mode: drawModeCfg.mode,
+        timeSec: drawModeCfg.timeSec,
+        drawerId: "",
+        word: "",
+        hint: "",
+        cat: "",
+        phase: "setup",
+        endsAt: 0,
+        guessed: {},
+        order: 0,
+        left: 0
+      };
+      broadcastDrawState();
+    }
+
+    function hostStartConfiguredDraw() {
+      if (!isHost) return;
+      drawModeCfg = {
+        mode: $("drawModeSelect")?.value || "classic",
+        timeSec: Number($("drawTimeSelect")?.value ?? 75),
+        autoHint: ($("drawHintToggle")?.value || "1") === "1"
+      };
+      if (drawModeCfg.mode !== "classic" && activeIds().length < 2) {
+        SFX.error();
+        showToast("⚠️ وضع الجميع يرسم وإكمال الرسمة يتطلبان لاعبين اثنين على الأقل!");
+        return;
+      }
+      startDrawRound();
+    }
+
+    function getDrawDuration() {
+      return drawModeCfg.timeSec > 0 ? drawModeCfg.timeSec * 1000 : 0;
+    }
+
+    function pickUniqueDrawWord() {
       const pool = getFilteredWordPacks();
       const allPairs = pool.flatMap(pk => pk.words.map(w => ({ cat: pk.cat, word: w })));
       let availPairs = allPairs.filter(x => !usedDrawWords.includes(x.word));
       if (!availPairs.length) { usedDrawWords = []; availPairs = allPairs; }
       const chosen = availPairs[Math.floor(Math.random() * availPairs.length)];
       usedDrawWords.push(chosen.word);
-      const pack = { cat: chosen.cat };
-      const word = chosen.word;
+      return chosen;
+    }
+
+    function startDrawRound() {
+      if (!isHost) return;
+      const ids = activeIds();
+      if (!ids.length) return;
+      clearTimeout(drawTimer);
+      clearTimeout(drawHintTimer);
+
       const dur = getDrawDuration();
-      drawState = { active: true, drawerId, word, hint: hintFor(word), cat: pack.cat, phase: "play",
-        endsAt: Date.now() + dur, guessed: {}, order: 0, left: dur };
+      const mode = drawModeCfg.mode;
+
+      if (mode === "everyone" || mode === "complete") {
+        const words = {};
+        const cats = {};
+        ids.forEach(pid => {
+          const picked = pickUniqueDrawWord();
+          words[pid] = picked.word;
+          cats[pid] = picked.cat;
+        });
+        drawMulti = {
+          order: [...ids],
+          words,
+          cats,
+          arts1: {},
+          arts2: {},
+          submitted: {},
+          gallery: [],
+          galleryIdx: 0,
+          guessed: {}
+        };
+        drawState = {
+          active: true,
+          mode,
+          timeSec: drawModeCfg.timeSec,
+          drawerId: "",
+          word: "",
+          hint: "",
+          cat: "",
+          phase: mode === "everyone" ? "everyone_draw" : "complete_step1",
+          endsAt: dur ? Date.now() + dur : 0,
+          guessed: {},
+          order: 0,
+          left: dur
+        };
+        broadcast({ type: "DRAW_CLEAR" });
+        broadcastDrawState();
+        if (dur > 0) drawTimer = setTimeout(hostForceDrawPhase, dur);
+        return;
+      }
+
+      // Classic Mode
+      const drawerId = ids[drawTurnIdx % ids.length];
+      drawTurnIdx++;
+      const chosen = pickUniqueDrawWord();
+      drawState = {
+        active: true,
+        mode: "classic",
+        timeSec: drawModeCfg.timeSec,
+        drawerId,
+        word: chosen.word,
+        hint: hintFor(chosen.word),
+        cat: chosen.cat,
+        phase: "play",
+        endsAt: dur ? Date.now() + dur : 0,
+        guessed: {},
+        order: 0,
+        left: dur
+      };
       broadcastDrawState();
       broadcast({ type: "DRAW_CLEAR" });
-      drawTimer = setTimeout(endDrawRound, dur);
-      if (dur > 28000) {
-        drawHintTimer = setTimeout(revealOneDrawHintChar, dur - 25000);
+      if (dur > 0) {
+        drawTimer = setTimeout(endDrawRound, dur);
+        if (drawModeCfg.autoHint && dur > 28000) {
+          drawHintTimer = setTimeout(revealOneDrawHintChar, dur - 25000);
+        }
       }
+    }
+
+    function submitMyDrawDone() {
+      if (!canDraw()) return;
+      SFX.click();
+      try {
+        const img = drawCanvas.toDataURL("image/jpeg", 0.72);
+        if (drawState.phase === "play") {
+          if (isHost) endDrawRound();
+          return;
+        }
+        sendToHost({ type: "DRAW_SUBMIT_ART", img });
+        showToast("✅ تم إرسال رسمتك! بانتظار البقية...");
+      } catch (e) {}
+    }
+
+    function handleDrawArtSubmit(pid, img) {
+      if (!isHost || typeof img !== "string" || img.length > 450000) return;
+      if (drawState.phase === "everyone_draw" || drawState.phase === "complete_step1") {
+        drawMulti.arts1[pid] = img;
+        drawMulti.submitted[pid] = true;
+      } else if (drawState.phase === "complete_step2") {
+        drawMulti.arts2[pid] = img;
+        drawMulti.submitted[pid] = true;
+      } else {
+        return;
+      }
+      broadcastDrawState();
+      if (drawMulti.order.every(id => drawMulti.submitted[id])) {
+        hostForceDrawPhase();
+      }
+    }
+
+    function hostForceDrawPhase() {
+      if (!isHost || !drawState.active) return;
+      clearTimeout(drawTimer);
+      clearTimeout(drawHintTimer);
+
+      if (drawState.phase === "play") {
+        endDrawRound();
+        return;
+      }
+
+      if (drawState.phase === "everyone_draw") {
+        drawMulti.gallery = drawMulti.order.map(pid => ({
+          authorId: pid,
+          authorName: players[pid]?.name || "لاعب",
+          word: drawMulti.words[pid],
+          cat: drawMulti.cats[pid],
+          img: drawMulti.arts1[pid] || ""
+        })).filter(g => g.img);
+
+        if (!drawMulti.gallery.length) {
+          showToast("⚠️ لم يرسل أحد رسمة بعد!");
+          return;
+        }
+        drawMulti.galleryIdx = 0;
+        drawMulti.guessed = {};
+        drawState.phase = "everyone_guess";
+        drawState.endsAt = 0;
+        drawState.left = 0;
+        broadcastDrawState();
+        return;
+      }
+
+      if (drawState.phase === "complete_step1") {
+        // Rotate each player's drawing to the next player to complete it!
+        const n = drawMulti.order.length;
+        drawMulti.submitted = {};
+        drawState.phase = "complete_step2";
+        const dur = getDrawDuration();
+        drawState.endsAt = dur ? Date.now() + dur : 0;
+        drawState.left = dur;
+
+        drawMulti.order.forEach((receiverId, idx) => {
+          const prevOwnerId = drawMulti.order[(idx - 1 + n) % n];
+          const baseImg = drawMulti.arts1[prevOwnerId] || "";
+          if (receiverId === myId) {
+            handleClientReceive({ type: "DRAW_LOAD_BASE_IMG", img: baseImg });
+          } else if (guestConns[receiverId]?.open) {
+            guestConns[receiverId].send({ type: "DRAW_LOAD_BASE_IMG", img: baseImg });
+          }
+        });
+        broadcast({ type: "CHAT", sender: "النظام", text: "🤝 انتقلت الرسومات! أكمل الآن رسمة صديقك!", sys: true });
+        broadcastDrawState();
+        if (dur > 0) drawTimer = setTimeout(hostForceDrawPhase, dur);
+        return;
+      }
+
+      if (drawState.phase === "complete_step2") {
+        const n = drawMulti.order.length;
+        drawMulti.gallery = drawMulti.order.map((completerId, idx) => {
+          const starterId = drawMulti.order[(idx - 1 + n) % n];
+          return {
+            starterName: players[starterId]?.name || "لاعب",
+            completerName: players[completerId]?.name || "لاعب",
+            img: drawMulti.arts2[completerId] || drawMulti.arts1[starterId] || ""
+          };
+        }).filter(g => g.img);
+        drawMulti.galleryIdx = 0;
+        drawState.phase = "complete_gallery";
+        drawState.endsAt = 0;
+        drawState.left = 0;
+        broadcastDrawState();
+      }
+    }
+
+    function hostAdvanceDrawGallery() {
+      if (!isHost) return;
+      SFX.click();
+      drawMulti.galleryIdx++;
+      drawMulti.guessed = {};
+      if (drawMulti.galleryIdx >= drawMulti.gallery.length) {
+        drawState.phase = "end";
+        broadcast({ type: "CHAT", sender: "النظام", text: "🎉 انتهى عرض جميع الرسومات!", sys: true });
+      }
+      broadcastDrawState();
     }
 
     function revealOneDrawHintChar() {
@@ -4064,12 +4704,37 @@
 
     function broadcastDrawState() {
       if (!isHost) return;
-      const left = Math.max(0, drawState.endsAt - Date.now());
+      const left = drawState.endsAt ? Math.max(0, drawState.endsAt - Date.now()) : 0;
+      const curGallery = (drawState.phase === "everyone_guess" || drawState.phase === "complete_gallery")
+        ? drawMulti.gallery[drawMulti.galleryIdx]
+        : null;
+
       const build = (pid) => ({
         ...drawState,
-        word: (pid === drawState.drawerId || drawState.phase === "end") ? drawState.word : "",
-        hint: drawState.hint || hintFor(drawState.word),
-        left
+        word: (drawState.phase === "everyone_draw")
+          ? (drawMulti.words[pid] || "")
+          : ((pid === drawState.drawerId || drawState.phase === "end") ? drawState.word : ""),
+        hint: drawState.phase === "everyone_guess" && curGallery
+          ? hintFor(curGallery.word)
+          : (drawState.hint || hintFor(drawState.word)),
+        cat: drawState.phase === "everyone_draw"
+          ? (drawMulti.cats[pid] || "")
+          : (drawState.phase === "everyone_guess" && curGallery ? curGallery.cat : drawState.cat),
+        left,
+        mySubmitted: !!drawMulti.submitted[pid],
+        submittedCount: Object.keys(drawMulti.submitted).length,
+        totalParticipants: drawMulti.order.length,
+        galleryItem: curGallery ? {
+          authorId: curGallery.authorId,
+          authorName: curGallery.authorName,
+          starterName: curGallery.starterName,
+          completerName: curGallery.completerName,
+          cat: curGallery.cat,
+          img: curGallery.img,
+          idx: drawMulti.galleryIdx,
+          total: drawMulti.gallery.length
+        } : null,
+        galleryGuessed: !!drawMulti.guessed[pid]
       });
       Object.entries(guestConns).forEach(([pid, conn]) => {
         if (conn && conn.open) conn.send({ type: "DRAW_UPDATE", state: build(pid) });
@@ -4079,7 +4744,26 @@
 
     function handleGuessChat(senderId, text) {
       if (handleSportChatGuess(senderId, text)) return true;
-      if (!isHost || !drawState.active || drawState.phase !== "play") return false;
+      if (!isHost || !drawState.active) return false;
+
+      if (drawState.phase === "everyone_guess") {
+        const cur = drawMulti.gallery[drawMulti.galleryIdx];
+        if (!cur || senderId === cur.authorId) return false;
+        if (!isAnswerMatch(text, [cur.word])) return false;
+        if (!drawMulti.guessed[senderId]) {
+          drawMulti.guessed[senderId] = true;
+          addScore(senderId, 2);
+          addScore(cur.authorId, 1);
+          broadcast({ type: "CHAT", sender: "النظام", text: `🎉 ${players[senderId]?.name || "لاعب"} خمّن رسمة ${cur.authorName}! (+2)`, sys: true });
+          broadcast({ type: "DRAW_GUESSED", pid: senderId });
+          broadcast({ type: "PLAYERS_UPDATE", players });
+          broadcastDrawState();
+          checkPodiumWinner();
+        }
+        return true;
+      }
+
+      if (drawState.phase !== "play") return false;
       const isCorrect = isAnswerMatch(text, [drawState.word]);
       if (senderId === drawState.drawerId) return isCorrect;
       if (!isCorrect) return false;
@@ -4117,7 +4801,12 @@
       }
     }
 
-    function canDraw() { return drawState.active && drawState.phase === "play" && drawState.drawerId === myId; }
+    function canDraw() {
+      if (!drawState.active) return false;
+      if (drawState.phase === "play") return drawState.drawerId === myId;
+      if ((drawState.phase === "everyone_draw" || drawState.phase === "complete_step1" || drawState.phase === "complete_step2") && !drawState.mySubmitted) return true;
+      return false;
+    }
 
     function kickPlayer(pid) {
       if (!isHost || pid === myId || !players[pid]) return;
@@ -4241,6 +4930,10 @@
         handleDominoHost(senderId, data);
         return true;
       }
+      if (data.type === "MEME_SUBMIT" || data.type === "MEME_VOTE") {
+        handleMemeHost(senderId, data);
+        return true;
+      }
       if (data.type === "MLT_VOTE") {
         handleMltVote(senderId, data.targetId);
         return true;
@@ -4271,6 +4964,27 @@
         }
         return true;
       }
+      if (data.type === "DRAW_SUBMIT_ART") {
+        handleDrawArtSubmit(senderId, data.img);
+        return true;
+      }
+      if (data.type === "DRAW_SHAPE") {
+        if (drawState.phase === "play" && senderId === drawState.drawerId && data.sh) {
+          const c = (x, lo, hi) => Math.max(lo, Math.min(hi, Number(x) || 0));
+          const allowed = ["line", "circle", "circleFill", "rect", "rectFill"];
+          if (!allowed.includes(data.sh.type)) return true;
+          const sh = {
+            type: data.sh.type,
+            x0: c(data.sh.x0, 0, 1), y0: c(data.sh.y0, 0, 1),
+            x1: c(data.sh.x1, 0, 1), y1: c(data.sh.y1, 0, 1),
+            c: /^#[0-9a-fA-F]{6}$/.test(data.sh.c) ? data.sh.c : "#111111",
+            w: c(data.sh.w, 1, 40),
+            a: c(data.sh.a !== undefined ? data.sh.a : 1, 0.1, 1)
+          };
+          broadcast({ type: "DRAW_SHAPE", sh, from: senderId });
+        }
+        return true;
+      }
       if (data.type === "DRAW_SPRAY") {
         if (drawState.phase === "play" && senderId === drawState.drawerId && Array.isArray(data.dots)) {
           const c = /^#[0-9a-fA-F]{6}$/.test(data.c) ? data.c : "#111111";
@@ -4278,7 +4992,8 @@
             x: Math.max(0, Math.min(1, Number(d.x) || 0)),
             y: Math.max(0, Math.min(1, Number(d.y) || 0))
           }));
-          broadcast({ type: "DRAW_SPRAY", dots, c, from: senderId });
+          const a = Math.max(0.1, Math.min(1, Number(data.a !== undefined ? data.a : 1) || 1));
+          broadcast({ type: "DRAW_SPRAY", dots, c, a, from: senderId });
         }
         return true;
       }
@@ -4291,7 +5006,8 @@
           const x = Math.max(0, Math.min(1, Number(data.x) || 0));
           const y = Math.max(0, Math.min(1, Number(data.y) || 0));
           const c = /^#[0-9a-fA-F]{6}$/.test(data.c) ? data.c : "#111111";
-          broadcast({ type: "DRAW_FILL", x, y, c, from: senderId });
+          const a = Math.max(0.1, Math.min(1, Number(data.a !== undefined ? data.a : 1) || 1));
+          broadcast({ type: "DRAW_FILL", x, y, c, a, from: senderId });
         }
         return true;
       }
@@ -4310,9 +5026,18 @@
         case "KICKED": wasKicked = true; SFX.error(); showToast("🚫 تم طردك من الغرفة"); resetToHome(); return true;
         case "DRAW_UPDATE": applyDrawState(data.state); return true;
         case "DRAW_STROKE": if (data.from !== myId) drawSeg(data.seg); return true;
-        case "DRAW_SPRAY": if (data.from !== myId) drawSprayDots(data.dots, data.c); return true;
+        case "DRAW_SPRAY": if (data.from !== myId) drawSprayDots(data.dots, data.c, data.a); return true;
+        case "DRAW_SHAPE": if (data.from !== myId) drawShape(dctx, data.sh); return true;
+        case "DRAW_LOAD_BASE_IMG":
+          resetDrawCanvas();
+          if (data.img) {
+            const bImg = new Image();
+            bImg.onload = () => { dctx.drawImage(bImg, 0, 0, drawCanvas.width, drawCanvas.height); };
+            bImg.src = data.img;
+          }
+          return true;
         case "DRAW_CLEAR": resetDrawCanvas(); drawSnapshots = []; return true;
-        case "DRAW_FILL": if (data.from !== myId) floodFillNormalized(data.x, data.y, data.c); return true;
+        case "DRAW_FILL": if (data.from !== myId) floodFillNormalized(data.x, data.y, data.c, data.a); return true;
         case "ROOM_SETTINGS":
           roomSettings = data.settings || roomSettings;
           renderGuestSettingsInfo();
@@ -4351,6 +5076,8 @@
         case "SPORT_UPDATE": applySportState(data.state); return true;
         case "DOMINO_UPDATE": applyDominoState(data.state); return true;
         case "MLT_UPDATE": applyMltState(data.state); return true;
+        case "MEME_UPDATE": applyMemeState(data.state); return true;
+        case "PUNISH_SPIN": applyPunishSpin(data); return true;
         case "DOMINO_SFX":
           if (data.kind === "place") SFX.dominoPlace();
           else if (data.kind === "draw") SFX.dominoDraw();
@@ -4365,9 +5092,9 @@
       const prevPhase = drawState.phase;
       if (!isHost) {
         drawState = { ...st };
-        drawState.endsAt = Date.now() + (typeof st.left === "number" ? st.left : 0);
+        drawState.endsAt = st.left ? Date.now() + st.left : 0;
       }
-      if (st.phase === "play" && prevPhase !== "play") {
+      if ((st.phase === "play" || st.phase === "everyone_draw" || st.phase === "complete_step1" || st.phase === "complete_step2") && prevPhase !== st.phase) {
         SFX.start();
         drawSnapshots = [];
         try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
@@ -4378,24 +5105,77 @@
 
     function renderDrawGame() {
       const info = $("drawInfo");
-      const drawerName = players[drawState.drawerId]?.name || "لاعب";
-      const isDrawer = drawState.drawerId === myId;
-      if (drawState.phase === "play") {
-        const soloTag = activeIds().length === 1 ? ' <span style="font-size:0.76rem; color:var(--cyan);">(وضع التدريب الحر)</span>' : '';
-        info.innerHTML = isDrawer
-          ? `✏️ أنت ترسم الآن: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span>${soloTag}`
-          : `👀 ${escapeHtml(drawerName)} يرسم الآن · الفئة: <span style="color:var(--accent-2);">${escapeHtml(drawState.cat)}</span> · <span style="letter-spacing:3px;">${escapeHtml((drawState.hint || "").split("").join(" "))}</span>`;
-      } else if (drawState.phase === "end") {
-        info.innerHTML = `⏰ انتهت الجولة! الكلمة كانت: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span>`;
-      } else {
-        info.textContent = "في انتظار المضيف لبدء الجولة";
-      }
+      const setupBox = $("drawSetupBox");
+      const wrapBox = $("drawWrap");
+      const galleryBox = $("drawGalleryBox");
+      const doneBar = $("drawDoneBar");
       const amDrawer = canDraw();
-      $("drawWrap")?.classList.toggle("drawer-large", amDrawer);
+      const phase = drawState.phase;
+
+      setupBox?.classList.toggle("hidden", phase !== "setup");
+      wrapBox?.classList.toggle("hidden", phase === "setup" || phase === "everyone_guess" || phase === "complete_gallery");
+      galleryBox?.classList.toggle("hidden", phase !== "everyone_guess" && phase !== "complete_gallery");
+
+      if (phase === "setup") {
+        $("screenGameDraw")?.classList.remove("draw-fullscreen");
+        $("drawDrawerControls")?.classList.add("hidden");
+        $("drawToolsPanel")?.classList.add("hidden");
+        $("drawGuessBar")?.classList.add("hidden");
+        doneBar?.classList.add("hidden");
+        info.textContent = isHost ? "اختر وضع الرسم والوقت ثم ابدأ!" : "في انتظار المضيف لاختيار وضع الرسم...";
+        $("drawSetupHint").textContent = `اللاعبون المتصلون: ${activeIds().length}`;
+        return;
+      }
+
+      const drawerName = players[drawState.drawerId]?.name || "لاعب";
+      if (phase === "play") {
+        const soloTag = activeIds().length === 1 ? ' <span style="font-size:0.76rem; color:var(--cyan);">(وضع التدريب)</span>' : '';
+        info.innerHTML = amDrawer
+          ? `✏️ ارسم: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span>${soloTag}`
+          : `👀 ${escapeHtml(drawerName)} يرسم · الفئة: <span style="color:var(--accent-2);">${escapeHtml(drawState.cat)}</span> · <span style="letter-spacing:3px;">${escapeHtml((drawState.hint || "").split("").join(" "))}</span>`;
+      } else if (phase === "everyone_draw") {
+        info.innerHTML = drawState.mySubmitted
+          ? `✅ تم إرسال رسمتك! بانتظار البقية (${drawState.submittedCount}/${drawState.totalParticipants})`
+          : `👥 ارسم كلمتك: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span> (${drawState.submittedCount}/${drawState.totalParticipants})`;
+      } else if (phase === "complete_step1") {
+        info.innerHTML = drawState.mySubmitted
+          ? `✅ تم الإرسال! بانتظار البقية (${drawState.submittedCount}/${drawState.totalParticipants})`
+          : `🤝 المرحلة 1: ارسم بداية اللوحة (${drawState.submittedCount}/${drawState.totalParticipants})`;
+      } else if (phase === "complete_step2") {
+        info.innerHTML = drawState.mySubmitted
+          ? `✅ تم الإرسال! بانتظار البقية (${drawState.submittedCount}/${drawState.totalParticipants})`
+          : `🤝 المرحلة 2: أكمل رسمة صديقك! (${drawState.submittedCount}/${drawState.totalParticipants})`;
+      } else if (phase === "everyone_guess" && drawState.galleryItem) {
+        const g = drawState.galleryItem;
+        info.innerHTML = `🖼️ رسمة ${escapeHtml(g.authorName)} (${g.idx + 1}/${g.total}) · الفئة: <span style="color:var(--accent-2);">${escapeHtml(g.cat)}</span> · <span style="letter-spacing:3px;">${escapeHtml((drawState.hint || "").split("").join(" "))}</span>`;
+        $("drawGalleryCaption").textContent = g.authorId === myId ? "🎨 هذه رسمتك (لا تخمّن!)" : "✍️ خمّن ما رسمه صديقك!";
+        $("drawGalleryImg").src = g.img;
+      } else if (phase === "complete_gallery" && drawState.galleryItem) {
+        const g = drawState.galleryItem;
+        info.innerHTML = `🤝 لوحة مشتركة (${g.idx + 1}/${g.total})`;
+        $("drawGalleryCaption").textContent = `بدأها: ${g.starterName} ← أكملها: ${g.completerName}`;
+        $("drawGalleryImg").src = g.img;
+      } else if (phase === "end") {
+        info.innerHTML = drawState.mode === "classic"
+          ? `⏰ انتهت الجولة! الكلمة كانت: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span>`
+          : `🏁 انتهى العرض! يمكنكم بدء جولة جديدة.`;
+      }
+
+      $("screenGameDraw")?.classList.toggle("draw-fullscreen", amDrawer);
+      $("drawDrawerControls")?.classList.toggle("hidden", !amDrawer);
       $("drawToolsPanel")?.classList.toggle("hidden", !amDrawer);
-      $("drawGuessBar")?.classList.toggle("hidden", amDrawer || drawState.phase !== "play");
+
+      const showGuessBar = (phase === "play" && !amDrawer) || (phase === "everyone_guess" && drawState.galleryItem?.authorId !== myId && !drawState.galleryGuessed);
+      $("drawGuessBar")?.classList.toggle("hidden", !showGuessBar);
+
+      const showDoneBar = amDrawer && (phase === "everyone_draw" || phase === "complete_step1" || phase === "complete_step2" || (phase === "play" && drawState.timeSec === 0));
+      doneBar?.classList.toggle("hidden", !showDoneBar);
+
+      $("drawScores")?.classList.toggle("hidden", amDrawer);
+      $("drawLastChatFeed")?.classList.toggle("hidden", amDrawer);
       document.querySelectorAll(".draw-color").forEach(el => el.classList.toggle("sel", el.dataset.c === strokeColor));
       document.querySelectorAll("[data-tool]").forEach(el => el.classList.toggle("sel", el.dataset.tool === drawTool));
+
       const sorted = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
       $("drawScores").className = "compact-scores-strip";
       $("drawScores").innerHTML = sorted.map(p => `<span class="compact-score-pill">${escapeHtml(p.name)}: <strong style="color:var(--warning);">${p.score || 0}</strong></span>`).join("");
@@ -4406,7 +5186,11 @@
     function renderDrawTimer() {
       const el = $("drawTimer");
       if (!el) return;
-      if (drawState.active && drawState.phase === "play") {
+      const isTimedPhase = drawState.active && ["play", "everyone_draw", "complete_step1", "complete_step2"].includes(drawState.phase);
+      if (isTimedPhase && !drawState.endsAt) {
+        el.textContent = "∞ حر";
+        lastTickSec = -1;
+      } else if (isTimedPhase && drawState.endsAt) {
         const sec = Math.max(0, Math.ceil((drawState.endsAt - Date.now()) / 1000));
         el.textContent = `⏱ ${sec} ث`;
         if (sec > 0 && sec <= 10 && sec !== lastTickSec) {
@@ -4421,21 +5205,78 @@
     setInterval(renderDrawTimer, 400);
 
     const drawCanvas = $("drawCanvas");
+    const drawPreviewCanvas = $("drawPreviewCanvas");
+    const drawStageBox = $("drawStageBox");
     const dctx = drawCanvas.getContext("2d");
+    const pctx = drawPreviewCanvas.getContext("2d");
     let drawTool = "pen";
     let drawZoom = 1, drawPanX = 0, drawPanY = 0;
     let isPanning = false, panStart = null;
+    let drawRedoSnapshots = [];
+    const activeDrawPointers = new Map();
+    let pinchState = null;
+    const SHAPE_TOOLS = ["line", "circle", "circleFill", "rect", "rectFill"];
+
+    function toggleDrawPopover(which) {
+      SFX.click();
+      const sizePop = $("drawSizePopover");
+      const toolsPop = $("drawToolsPopover");
+      if (which === "size") {
+        toolsPop?.classList.add("hidden");
+        sizePop?.classList.toggle("hidden");
+      } else {
+        sizePop?.classList.add("hidden");
+        toolsPop?.classList.toggle("hidden");
+      }
+      $("btnToggleSizePop")?.classList.toggle("active", !sizePop?.classList.contains("hidden"));
+      $("btnToggleToolsPop")?.classList.toggle("active", !toolsPop?.classList.contains("hidden"));
+    }
+
+    function closeDrawPopovers() {
+      $("drawSizePopover")?.classList.add("hidden");
+      $("drawToolsPopover")?.classList.add("hidden");
+      $("btnToggleSizePop")?.classList.remove("active");
+      $("btnToggleToolsPop")?.classList.remove("active");
+    }
+
+    function toggleDrawGrid() {
+      SFX.click();
+      const g = $("drawGridOverlay");
+      g?.classList.toggle("hidden");
+      $("btnToggleDrawGrid")?.classList.toggle("sel", !g?.classList.contains("hidden"));
+    }
+
+    function clampDrawPan() {
+      if (drawZoom <= 1.01) {
+        drawZoom = 1; drawPanX = 0; drawPanY = 0;
+        return;
+      }
+      const wrap = $("drawWrap");
+      const w = wrap ? wrap.clientWidth : drawCanvas.clientWidth;
+      const h = wrap ? wrap.clientHeight : drawCanvas.clientHeight;
+      const maxX = Math.max(80, (w * (drawZoom - 1)) / 2 + 40);
+      const maxY = Math.max(80, (h * (drawZoom - 1)) / 2 + 40);
+      drawPanX = Math.max(-maxX, Math.min(maxX, drawPanX));
+      drawPanY = Math.max(-maxY, Math.min(maxY, drawPanY));
+    }
 
     function applyDrawTransform() {
-      drawCanvas.style.transform = `translate(${drawPanX}px, ${drawPanY}px) scale(${drawZoom})`;
+      clampDrawPan();
+      drawStageBox.style.transform = `translate(${drawPanX.toFixed(1)}px, ${drawPanY.toFixed(1)}px) scale(${drawZoom.toFixed(3)})`;
       const zb = $("drawZoomBadge");
       if (zb) zb.textContent = Math.round(drawZoom * 100) + "%";
     }
 
-    function changeDrawZoom(delta) {
-      SFX.click();
-      drawZoom = Math.max(1, Math.min(3.5, +(drawZoom + delta).toFixed(2)));
-      if (drawZoom === 1) { drawPanX = 0; drawPanY = 0; }
+    function zoomDrawAtPoint(newZoom, clientX, clientY, dPanX = 0, dPanY = 0) {
+      const wrap = $("drawWrap");
+      const rect = wrap.getBoundingClientRect();
+      const fx = clientX - (rect.left + rect.width / 2);
+      const fy = clientY - (rect.top + rect.height / 2);
+      const oldZoom = drawZoom;
+      drawZoom = Math.max(1, Math.min(4, newZoom));
+      const ratio = drawZoom / oldZoom;
+      drawPanX = fx - (fx - drawPanX) * ratio + dPanX;
+      drawPanY = fy - (fy - drawPanY) * ratio + dPanY;
       applyDrawTransform();
     }
 
@@ -4443,6 +5284,7 @@
       SFX.click();
       drawZoom = 1; drawPanX = 0; drawPanY = 0;
       applyDrawTransform();
+      closeDrawPopovers();
     }
 
     function setDrawTool(tool) {
@@ -4450,25 +5292,65 @@
       drawTool = tool;
       fillMode = (tool === "fill");
       document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("sel", b.dataset.tool === tool));
-      drawCanvas.style.cursor = tool === "pan" ? "grab" : "crosshair";
+      closeDrawPopovers();
     }
 
     function resetDrawCanvas() {
       dctx.fillStyle = "#ffffff";
       dctx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+      pctx.clearRect(0, 0, drawPreviewCanvas.width, drawPreviewCanvas.height);
       drawZoom = 1; drawPanX = 0; drawPanY = 0;
+      drawRedoSnapshots = [];
       applyDrawTransform();
     }
     function saveDrawSnapshot() {
       try {
-        if (drawSnapshots.length > 15) drawSnapshots.shift();
+        if (drawSnapshots.length > 20) drawSnapshots.shift();
         drawSnapshots.push(drawCanvas.toDataURL("image/png"));
+        drawRedoSnapshots = [];
       } catch (e) {}
+    }
+    function undoDrawAction() {
+      if (!canDraw() || !drawSnapshots.length) return;
+      SFX.click();
+      try { drawRedoSnapshots.push(drawCanvas.toDataURL("image/png")); } catch (e) {}
+      const prev = drawSnapshots.pop();
+      const img = new Image();
+      img.onload = () => {
+        dctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+        sendToHost({ type: "DRAW_SYNC_IMG", img: prev });
+      };
+      img.src = prev;
+    }
+    function redoDrawAction() {
+      if (!canDraw() || !drawRedoSnapshots.length) return;
+      SFX.click();
+      try { drawSnapshots.push(drawCanvas.toDataURL("image/png")); } catch (e) {}
+      const next = drawRedoSnapshots.pop();
+      const img = new Image();
+      img.onload = () => {
+        dctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+        sendToHost({ type: "DRAW_SYNC_IMG", img: next });
+      };
+      img.src = next;
+    }
+    function clearDrawAction() {
+      if (!canDraw()) return;
+      SFX.click();
+      saveDrawSnapshot();
+      resetDrawCanvas();
+      sendToHost({ type: "DRAW_CLEAR" });
+      closeDrawPopovers();
+    }
+    function setBrushOpacity(pct) {
+      strokeOpacity = Math.max(0.1, Math.min(1, (Number(pct) || 100) / 100));
+      const lbl = $("drawOpacityVal");
+      if (lbl) lbl.textContent = Math.round(strokeOpacity * 100) + "%";
     }
     function setBrushSize(w) {
       SFX.click();
       strokeWidth = w;
-      document.querySelectorAll(".brush-btn[data-w]").forEach(b => b.classList.toggle("sel", Number(b.dataset.w) === w));
+      document.querySelectorAll(".size-dot-btn").forEach(b => b.classList.toggle("sel", Number(b.dataset.w) === w));
     }
     function drawSeg(seg) {
       if (!seg) return;
@@ -4485,14 +5367,44 @@
       dctx.stroke();
       dctx.restore();
     }
-    function drawSprayDots(dots, c) {
+    function drawShape(ctx, sh) {
+      if (!sh) return;
+      const W = drawCanvas.width, H = drawCanvas.height;
+      const x0 = sh.x0 * W, y0 = sh.y0 * H, x1 = sh.x1 * W, y1 = sh.y1 * H;
+      ctx.save();
+      ctx.globalAlpha = sh.a !== undefined ? sh.a : 1;
+      ctx.strokeStyle = sh.c;
+      ctx.fillStyle = sh.c;
+      ctx.lineWidth = sh.w;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      if (sh.type === "line") {
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      } else if (sh.type === "rect" || sh.type === "rectFill") {
+        const rx = Math.min(x0, x1), ry = Math.min(y0, y1);
+        const rw = Math.abs(x1 - x0), rh = Math.abs(y1 - y0);
+        if (sh.type === "rectFill") ctx.fillRect(rx, ry, rw, rh);
+        else ctx.strokeRect(rx, ry, rw, rh);
+      } else if (sh.type === "circle" || sh.type === "circleFill") {
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const rx = Math.abs(x1 - x0) / 2, ry = Math.abs(y1 - y0) / 2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+        if (sh.type === "circleFill") ctx.fill();
+        else ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function drawSprayDots(dots, c, a = 1) {
       if (!dots || !dots.length) return;
       const W = drawCanvas.width, H = drawCanvas.height;
       dctx.save();
+      dctx.globalAlpha = a !== undefined ? a : 1;
       dctx.fillStyle = c || "#111111";
-      dots.forEach(d => {
-        dctx.fillRect(d.x * W, d.y * H, 2.2, 2.2);
-      });
+      dots.forEach(d => { dctx.fillRect(d.x * W, d.y * H, 2.2, 2.2); });
       dctx.restore();
     }
     function emitSprayAt(pt) {
@@ -4507,8 +5419,9 @@
         });
       }
       const c = strokeColor;
-      drawSprayDots(dots, c);
-      sendToHost({ type: "DRAW_SPRAY", dots, c });
+      const a = strokeOpacity;
+      drawSprayDots(dots, c, a);
+      sendToHost({ type: "DRAW_SPRAY", dots, c, a });
     }
     function normPt(e) {
       const r = drawCanvas.getBoundingClientRect();
@@ -4519,7 +5432,8 @@
       return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [17, 17, 17];
     }
 
-    function floodFillNormalized(nx, ny, hexColor) {
+    function floodFillNormalized(nx, ny, hexColor, alpha = 1) {
+      const a = Math.max(0.1, Math.min(1, Number(alpha !== undefined ? alpha : 1) || 1));
       const W = drawCanvas.width, H = drawCanvas.height;
       const sx = Math.max(0, Math.min(W - 1, Math.floor(nx * W)));
       const sy = Math.max(0, Math.min(H - 1, Math.floor(ny * H)));
@@ -4528,7 +5442,7 @@
       const startPos = (sy * W + sx) * 4;
       const sr = data[startPos], sg = data[startPos + 1], sb = data[startPos + 2];
       const [fr, fg, fb] = hexToRgb(hexColor);
-      if (Math.abs(sr - fr) < 8 && Math.abs(sg - fg) < 8 && Math.abs(sb - fb) < 8) return;
+      if (a >= 0.99 && Math.abs(sr - fr) < 8 && Math.abs(sg - fg) < 8 && Math.abs(sb - fb) < 8) return;
       const tol = 32;
       const visited = new Uint8Array(W * H);
       const stack = [sx, sy];
@@ -4541,44 +5455,88 @@
         const p = idx * 4;
         if (Math.abs(data[p] - sr) > tol || Math.abs(data[p + 1] - sg) > tol || Math.abs(data[p + 2] - sb) > tol) continue;
         visited[idx] = 1;
-        data[p] = fr; data[p + 1] = fg; data[p + 2] = fb; data[p + 3] = 255;
+        data[p] = Math.round(data[p] * (1 - a) + fr * a);
+        data[p + 1] = Math.round(data[p + 1] * (1 - a) + fg * a);
+        data[p + 2] = Math.round(data[p + 2] * (1 - a) + fb * a);
+        data[p + 3] = 255;
         stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
       }
       dctx.putImageData(imgData, 0, 0);
     }
 
+    function getPinchMetrics() {
+      const pts = Array.from(activeDrawPointers.values());
+      const dx = pts[1].x - pts[0].x;
+      const dy = pts[1].y - pts[0].y;
+      return {
+        dist: Math.hypot(dx, dy) || 1,
+        midX: (pts[0].x + pts[1].x) / 2,
+        midY: (pts[0].y + pts[1].y) / 2
+      };
+    }
+
+    let shapeStartPt = null, shapeEndPt = null;
+
     drawCanvas.addEventListener("pointerdown", (e) => {
       if (!canDraw()) return;
-      if (drawTool === "pan") {
-        isPanning = true;
-        panStart = { x: e.clientX - drawPanX, y: e.clientY - drawPanY };
+      closeDrawPopovers();
+      activeDrawPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activeDrawPointers.size === 2) {
+        drawing = false;
+        shapeStartPt = null;
+        pctx.clearRect(0, 0, drawPreviewCanvas.width, drawPreviewCanvas.height);
+        const m = getPinchMetrics();
+        pinchState = { lastDist: m.dist, lastMidX: m.midX, lastMidY: m.midY };
         e.preventDefault();
         return;
       }
+      if (activeDrawPointers.size > 2) return;
+
       const pt = normPt(e);
       if (drawTool === "fill") {
         saveDrawSnapshot();
-        floodFillNormalized(pt.x, pt.y, strokeColor);
-        sendToHost({ type: "DRAW_FILL", x: pt.x, y: pt.y, c: strokeColor });
+        floodFillNormalized(pt.x, pt.y, strokeColor, strokeOpacity);
+        sendToHost({ type: "DRAW_FILL", x: pt.x, y: pt.y, c: strokeColor, a: strokeOpacity });
         e.preventDefault();
         return;
       }
       saveDrawSnapshot();
       drawing = true;
       lastPt = pt;
-      if (drawTool === "spray") emitSprayAt(pt);
+      if (SHAPE_TOOLS.includes(drawTool)) {
+        shapeStartPt = pt;
+        shapeEndPt = pt;
+      } else if (drawTool === "spray") {
+        emitSprayAt(pt);
+      }
       e.preventDefault();
     });
+
     drawCanvas.addEventListener("pointermove", (e) => {
-      if (isPanning && drawTool === "pan") {
-        const maxPan = (drawZoom - 1) * 180;
-        drawPanX = Math.max(-maxPan, Math.min(maxPan, e.clientX - panStart.x));
-        drawPanY = Math.max(-maxPan, Math.min(maxPan, e.clientY - panStart.y));
-        applyDrawTransform();
+      if (activeDrawPointers.has(e.pointerId)) {
+        activeDrawPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (activeDrawPointers.size === 2 && pinchState) {
+        const m = getPinchMetrics();
+        const scaleFactor = m.dist / pinchState.lastDist;
+        const dMidX = m.midX - pinchState.lastMidX;
+        const dMidY = m.midY - pinchState.lastMidY;
+        zoomDrawAtPoint(drawZoom * scaleFactor, m.midX, m.midY, dMidX, dMidY);
+        pinchState.lastDist = m.dist;
+        pinchState.lastMidX = m.midX;
+        pinchState.lastMidY = m.midY;
+        e.preventDefault();
         return;
       }
-      if (!drawing || !canDraw()) return;
+      if (!drawing || !canDraw() || activeDrawPointers.size > 1) return;
       const p = normPt(e);
+      if (SHAPE_TOOLS.includes(drawTool) && shapeStartPt) {
+        shapeEndPt = p;
+        pctx.clearRect(0, 0, drawPreviewCanvas.width, drawPreviewCanvas.height);
+        drawShape(pctx, { type: drawTool, x0: shapeStartPt.x, y0: shapeStartPt.y, x1: p.x, y1: p.y, c: strokeColor, w: strokeWidth, a: strokeOpacity });
+        return;
+      }
       if (drawTool === "spray") {
         emitSprayAt(p);
         lastPt = p;
@@ -4590,77 +5548,54 @@
         x0: lastPt.x, y0: lastPt.y, x1: p.x, y1: p.y,
         c: isEraser ? "#ffffff" : strokeColor,
         w: isEraser ? Math.max(14, strokeWidth * 1.6) : (isMarker ? strokeWidth * 1.8 : strokeWidth),
-        a: isMarker ? 0.42 : 1
+        a: isEraser ? 1 : (isMarker ? Math.min(0.45, strokeOpacity) : strokeOpacity)
       };
       lastPt = p;
       drawSeg(seg);
       sendToHost({ type: "DRAW_STROKE", seg });
     });
-    window.addEventListener("pointerup", () => { drawing = false; isPanning = false; });
-    resetDrawCanvas();
+
+    $("drawWrap")?.addEventListener("wheel", (e) => {
+      if (!canDraw()) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.25 : -0.25;
+      zoomDrawAtPoint(drawZoom + delta, e.clientX, e.clientY);
+    }, { passive: false });
+
+    function releaseDrawPointer(e) {
+      activeDrawPointers.delete(e.pointerId);
+      if (activeDrawPointers.size < 2) pinchState = null;
+      if (drawing && SHAPE_TOOLS.includes(drawTool) && shapeStartPt && shapeEndPt) {
+        const sh = { type: drawTool, x0: shapeStartPt.x, y0: shapeStartPt.y, x1: shapeEndPt.x, y1: shapeEndPt.y, c: strokeColor, w: strokeWidth, a: strokeOpacity };
+        pctx.clearRect(0, 0, drawPreviewCanvas.width, drawPreviewCanvas.height);
+        drawShape(dctx, sh);
+        sendToHost({ type: "DRAW_SHAPE", sh });
+        shapeStartPt = null;
+        shapeEndPt = null;
+      }
+      if (activeDrawPointers.size === 0) {
+        drawing = false;
+        isPanning = false;
+      }
+    }
+    window.addEventListener("pointerup", releaseDrawPointer);
+    window.addEventListener("pointercancel", releaseDrawPointer);
 
     document.querySelectorAll(".draw-color").forEach(btn => {
       btn.onclick = () => {
         SFX.click();
         strokeColor = btn.dataset.c;
-        if (drawTool === "eraser" || drawTool === "pan") setDrawTool("pen");
+        if ($("drawActiveSwatch")) $("drawActiveSwatch").style.background = strokeColor;
+        if (drawTool === "eraser") setDrawTool("pen");
         renderDrawGame();
       };
     });
     $("drawCustomColor")?.addEventListener("input", (e) => {
       strokeColor = e.target.value;
-      if (drawTool === "eraser" || drawTool === "pan") setDrawTool("pen");
+      if ($("drawActiveSwatch")) $("drawActiveSwatch").style.background = strokeColor;
+      if (drawTool === "eraser") setDrawTool("pen");
       document.querySelectorAll(".draw-color").forEach(el => el.classList.remove("sel"));
     });
-    $("btnDrawUndo").onclick = () => {
-      if (!canDraw() || !drawSnapshots.length) return;
-      SFX.click();
-      const prev = drawSnapshots.pop();
-      const img = new Image();
-      img.onload = () => {
-        dctx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
-        sendToHost({ type: "DRAW_SYNC_IMG", img: prev });
-      };
-      img.src = prev;
-    };
-    $("btnDrawClear").onclick = () => {
-      if (!canDraw()) return;
-      SFX.click();
-      saveDrawSnapshot();
-      resetDrawCanvas();
-      sendToHost({ type: "DRAW_CLEAR" });
-    };
-    $("btnDrawNew").onclick = () => { if (isHost) startDrawRound(); };
-
-    document.querySelectorAll(".react-btn").forEach(btn => {
-      btn.onclick = () => sendToHost({ type: "REACT", e: btn.dataset.e });
-    });
-    function showReaction(name, e) {
-      const layer = $("reactLayer");
-      const d = document.createElement("div");
-      d.className = "react-float";
-      d.style.left = (10 + Math.random() * 80) + "%";
-      d.innerHTML = `${escapeHtml(e)}<small>${escapeHtml(name)}</small>`;
-      layer.appendChild(d);
-      setTimeout(() => d.remove(), 2100);
-    }
-
-    $("btnShare").onclick = () => {
-      SFX.click();
-      const shareUrl = window.location.origin + window.location.pathname + "#" + roomCode;
-      const text = `🎮 انضم لغرفتي في VOID PARTY! الكود: ${roomCode}`;
-      if (navigator.share) {
-        navigator.share({ title: "VOID PARTY", text, url: shareUrl }).catch(() => {});
-      } else {
-        navigator.clipboard?.writeText(`${text}\n${shareUrl}`);
-        showToast("📋 تم نسخ رابط الدعوة والكود");
-      }
-    };
-
-    function confirmKick(pid) {
-      if (!isHost || !pid || pid === myId) return;
-      if (confirm(`طرد ${players[pid]?.name || "هذا اللاعب"} من الغرفة؟`)) kickPlayer(pid);
-    }
 
     // =====================================================
     // ===== أيهما تفضّل؟ =====
@@ -5064,7 +5999,77 @@
       { name: "فيل فودين", aliases: ["فودين", "فيل", "phil", "foden", "phil foden"], wiki: "Phil_Foden", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "مانشستر سيتي", pos: "وسط" },
       { name: "هاري كين", aliases: ["كين", "هاري", "harry", "kane", "harry kane"], wiki: "Harry_Kane", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "بايرن ميونخ", pos: "مهاجم" },
       { name: "أنطوان غريزمان", aliases: ["غريزمان", "جريزمان", "أنطوان", "antoine", "griezmann", "antoine griezmann"], wiki: "Antoine_Griezmann", nat: "🇫🇷 فرنسا", club: "أتلتيكو مدريد", pos: "مهاجم" },
-      { name: "أنخيل دي ماريا", aliases: ["دي ماريا", "أنخيل", "angel", "di maria", "maria", "angel di maria"], wiki: "Ángel_Di_María", nat: "🇦🇷 الأرجنتين", club: "بنفيكا", pos: "جناح" }
+      { name: "أنخيل دي ماريا", aliases: ["دي ماريا", "أنخيل", "angel", "di maria", "maria", "angel di maria"], wiki: "Ángel_Di_María", nat: "🇦🇷 الأرجنتين", club: "بنفيكا", pos: "جناح" },
+      { name: "سفيان فيغولي", aliases: ["فيغولي", "سفيان", "sofiane", "feghouli", "sofiane feghouli"], wiki: "Sofiane_Feghouli", nat: "🇩🇿 الجزائر", club: "أسطورة الخضر", pos: "جناح" },
+      { name: "رايس مبولحي", aliases: ["مبولحي", "رايس", "rais", "mbolhi", "m'bolhi", "rais m'bolhi"], wiki: "Raïs_M'Bolhi", nat: "🇩🇿 الجزائر", club: "حارس الخضر", pos: "حارس مرمى" },
+      { name: "سعيد بن رحمة", aliases: ["بن رحمة", "سعيد", "said", "benrahma", "said benrahma"], wiki: "Saïd_Benrahma", nat: "🇩🇿 الجزائر", club: "نيوم / ليون", pos: "جناح" },
+      { name: "عيسى ماندي", aliases: ["ماندي", "عيسى", "aissa", "mandi", "aissa mandi"], wiki: "Aïssa_Mandi", nat: "🇩🇿 الجزائر", club: "ليل", pos: "مدافع" },
+      { name: "رامي بن سبعيني", aliases: ["بن سبعيني", "رامي", "ramy", "bensebaini", "ramy bensebaini"], wiki: "Ramy_Bensebaini", nat: "🇩🇿 الجزائر", club: "بوروسيا دورتموند", pos: "مدافع" },
+      { name: "يوسف عطال", aliases: ["عطال", "يوسف", "youcef", "atal", "youcef atal"], wiki: "Youcef_Atal", nat: "🇩🇿 الجزائر", club: "السد", pos: "ظهير" },
+      { name: "ياسين براهيمي", aliases: ["براهيمي", "ياسين", "yacine", "brahimi", "yacine brahimi"], wiki: "Yacine_Brahimi", nat: "🇩🇿 الجزائر", club: "الغرافة", pos: "جناح" },
+      { name: "أمين غويري", aliases: ["غويري", "أمين", "amine", "gouiri", "amine gouiri"], wiki: "Amine_Gouiri", nat: "🇩🇿 الجزائر", club: "مارسيليا", pos: "مهاجم" },
+      { name: "حسام عوار", aliases: ["عوار", "حسام", "houssem", "aouar", "houssem aouar"], wiki: "Houssem_Aouar", nat: "🇩🇿 الجزائر", club: "الاتحاد", pos: "وسط" },
+      { name: "فارس شايبي", aliases: ["شايبي", "فارس", "fares", "chaibi", "fares chaibi"], wiki: "Farès_Chaïbi", nat: "🇩🇿 الجزائر", club: "آينتراخت فرانكفورت", pos: "وسط" },
+      { name: "إبراهيم دياز", aliases: ["دياز", "إبراهيم", "brahim", "diaz", "brahim diaz"], wiki: "Brahim_Díaz", nat: "🇲🇦 المغرب", club: "ريال مدريد", pos: "جناح" },
+      { name: "ياسين بونو", aliases: ["بونو", "ياسين", "yassine", "bounou", "bono", "yassine bounou"], wiki: "Yassine_Bounou", nat: "🇲🇦 المغرب", club: "الهلال", pos: "حارس مرمى" },
+      { name: "حكيم زياش", aliases: ["زياش", "حكيم", "hakim", "ziyech", "hakim ziyech"], wiki: "Hakim_Ziyech", nat: "🇲🇦 المغرب", club: "جناح", pos: "جناح" },
+      { name: "سفيان أمرابط", aliases: ["أمرابط", "سفيان", "sofyan", "amrabat", "sofyan amrabat"], wiki: "Sofyan_Amrabat", nat: "🇲🇦 المغرب", club: "فنربخشة", pos: "وسط" },
+      { name: "سالم الدوسري", aliases: ["الدوسري", "سالم", "salem", "aldawsari", "al-dawsari"], wiki: "Salem_Al-Dawsari", nat: "🇸🇦 السعودية", club: "الهلال", pos: "جناح" },
+      { name: "عمر مرموش", aliases: ["مرموش", "عمر", "omar", "marmoush", "omar marmoush"], wiki: "Omar_Marmoush", nat: "🇪🇬 مصر", club: "مانشستر سيتي", pos: "مهاجم" },
+      { name: "بوكايو ساكا", aliases: ["ساكا", "بوكايو", "bukayo", "saka", "bukayo saka"], wiki: "Bukayo_Saka", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "أرسنال", pos: "جناح" },
+      { name: "كول بالمر", aliases: ["بالمر", "كول", "cole", "palmer", "cole palmer"], wiki: "Cole_Palmer", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "تشيلسي", pos: "وسط" },
+      { name: "ديكلان رايس", aliases: ["رايس", "ديكلان", "declan", "rice", "declan rice"], wiki: "Declan_Rice", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "أرسنال", pos: "وسط" },
+      { name: "ماركوس راشفورد", aliases: ["راشفورد", "ماركوس", "marcus", "rashford", "marcus rashford"], wiki: "Marcus_Rashford", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "أستون فيلا / يونايتد", pos: "مهاجم" },
+      { name: "ترينت ألكسندر أرنولد", aliases: ["أرنولد", "ترينت", "trent", "arnold", "alexander-arnold"], wiki: "Trent_Alexander-Arnold", nat: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 إنجلترا", club: "ليفربول", pos: "ظهير" },
+      { name: "فيديريكو فالفيردي", aliases: ["فالفيردي", "فيديريكو", "federico", "valverde", "fede valverde"], wiki: "Federico_Valverde", nat: "🇺🇾 الأوروغواي", club: "ريال مدريد", pos: "وسط" },
+      { name: "لويس سواريز", aliases: ["سواريز", "لويس", "luis", "suarez", "luis suarez"], wiki: "Luis_Suárez", nat: "🇺🇾 الأوروغواي", club: "إنتر ميامي", pos: "مهاجم" },
+      { name: "داروين نونيز", aliases: ["نونيز", "داروين", "darwin", "nunez", "darwin nunez"], wiki: "Darwin_Núñez", nat: "🇺🇾 الأوروغواي", club: "ليفربول", pos: "مهاجم" },
+      { name: "رونالد أراوخو", aliases: ["أراوخو", "رونالد", "ronald", "araujo", "ronald araujo"], wiki: "Ronald_Araújo", nat: "🇺🇾 الأوروغواي", club: "برشلونة", pos: "مدافع" },
+      { name: "رودريغو", aliases: ["رودريغو غوس", "rodrygo", "rodrygo goes"], wiki: "Rodrygo", nat: "🇧🇷 البرازيل", club: "ريال مدريد", pos: "جناح" },
+      { name: "كاسيميرو", aliases: ["casemiro", "كاسميرو"], wiki: "Casemiro", nat: "🇧🇷 البرازيل", club: "مانشستر يونايتد", pos: "وسط" },
+      { name: "أليسون بيكر", aliases: ["أليسون", "بيكر", "alisson", "becker", "alisson becker"], wiki: "Alisson_Becker", nat: "🇧🇷 البرازيل", club: "ليفربول", pos: "حارس مرمى" },
+      { name: "إيدرسون", aliases: ["ederson", "إيديرسون"], wiki: "Ederson_(footballer,_born_1993)", nat: "🇧🇷 البرازيل", club: "مانشستر سيتي", pos: "حارس مرمى" },
+      { name: "ماركينيوس", aliases: ["marquinhos", "ماركينيوش"], wiki: "Marquinhos", nat: "🇧🇷 البرازيل", club: "باريس سان جيرمان", pos: "مدافع" },
+      { name: "لاوتارو مارتينيز", aliases: ["لاوتارو", "مارتينيز", "lautaro", "martinez", "lautaro martinez"], wiki: "Lautaro_Martínez", nat: "🇦🇷 الأرجنتين", club: "إنتر ميلان", pos: "مهاجم" },
+      { name: "جوليان ألفاريز", aliases: ["ألفاريز", "جوليان", "julian", "alvarez", "julian alvarez"], wiki: "Julián_Alvarez", nat: "🇦🇷 الأرجنتين", club: "أتلتيكو مدريد", pos: "مهاجم" },
+      { name: "إيميليانو مارتينيز", aliases: ["ديبو", "إيميليانو", "emiliano", "martinez", "dibu", "emiliano martinez"], wiki: "Emiliano_Martínez", nat: "🇦🇷 الأرجنتين", club: "أستون فيلا", pos: "حارس مرمى" },
+      { name: "أليكسيس ماك أليستر", aliases: ["ماك أليستر", "أليستر", "mac allister", "alexis mac allister"], wiki: "Alexis_Mac_Allister", nat: "🇦🇷 الأرجنتين", club: "ليفربول", pos: "وسط" },
+      { name: "إنزو فرنانديز", aliases: ["إنزو", "فرنانديز", "enzo", "fernandez", "enzo fernandez"], wiki: "Enzo_Fernández", nat: "🇦🇷 الأرجنتين", club: "تشيلسي", pos: "وسط" },
+      { name: "عثمان ديمبيلي", aliases: ["ديمبيلي", "عثمان", "ousmane", "dembele", "ousmane dembele"], wiki: "Ousmane_Dembélé", nat: "🇫🇷 فرنسا", club: "باريس سان جيرمان", pos: "جناح" },
+      { name: "ويليام ساليبا", aliases: ["ساليبا", "ويليام", "william", "saliba", "william saliba"], wiki: "William_Saliba", nat: "🇫🇷 فرنسا", club: "أرسنال", pos: "مدافع" },
+      { name: "إدواردو كامافينغا", aliases: ["كامافينغا", "إدواردو", "eduardo", "camavinga", "camavinga"], wiki: "Eduardo_Camavinga", nat: "🇫🇷 فرنسا", club: "ريال مدريد", pos: "وسط" },
+      { name: "أوريلين تشواميني", aliases: ["تشواميني", "أوريلين", "tchouameni", "aurelien tchouameni"], wiki: "Aurélien_Tchouaméni", nat: "🇫🇷 فرنسا", club: "ريال مدريد", pos: "وسط" },
+      { name: "نغولو كانتي", aliases: ["كانتي", "نغولو", "ngolo", "kante", "n'golo kante"], wiki: "N'Golo_Kanté", nat: "🇫🇷 فرنسا", club: "الاتحاد", pos: "وسط" },
+      { name: "تيبو كورتوا", aliases: ["كورتوا", "تيبو", "thibaut", "courtois", "thibaut courtois"], wiki: "Thibaut_Courtois", nat: "🇧🇪 بلجيكا", club: "ريال مدريد", pos: "حارس مرمى" },
+      { name: "روميلو لوكاكو", aliases: ["لوكاكو", "روميلو", "romelu", "lukaku", "romelu lukaku"], wiki: "Romelu_Lukaku", nat: "🇧🇪 بلجيكا", club: "نابولي", pos: "مهاجم" },
+      { name: "جيريمي دوكو", aliases: ["دوكو", "جيريمي", "jeremy", "doku", "jeremy doku"], wiki: "Jérémy_Doku", nat: "🇧🇪 بلجيكا", club: "مانشستر سيتي", pos: "جناح" },
+      { name: "رودري", aliases: ["رودريغو هيرنانديز", "rodri", "rodrigo hernandez"], wiki: "Rodri_(footballer,_born_1996)", nat: "🇪🇸 إسبانيا", club: "مانشستر سيتي", pos: "وسط" },
+      { name: "غافي", aliases: ["جافي", "gavi", "pablo gavi"], wiki: "Gavi_(footballer)", nat: "🇪🇸 إسبانيا", club: "برشلونة", pos: "وسط" },
+      { name: "نيكو ويليامز", aliases: ["ويليامز", "نيكو", "nico", "williams", "nico williams"], wiki: "Nico_Williams", nat: "🇪🇸 إسبانيا", club: "أتلتيك بلباو", pos: "جناح" },
+      { name: "داني كارفاخال", aliases: ["كارفاخال", "داني", "dani", "carvajal", "dani carvajal"], wiki: "Dani_Carvajal", nat: "🇪🇸 إسبانيا", club: "ريال مدريد", pos: "ظهير" },
+      { name: "جمال موسيالا", aliases: ["موسيالا", "جمال", "jamal", "musiala", "jamal musiala"], wiki: "Jamal_Musiala", nat: "🇩🇪 ألمانيا", club: "بايرن ميونخ", pos: "وسط" },
+      { name: "فلوريان فيرتز", aliases: ["فيرتز", "فلوريان", "florian", "wirtz", "florian wirtz"], wiki: "Florian_Wirtz", nat: "🇩🇪 ألمانيا", club: "باير ليفركوزن", pos: "وسط" },
+      { name: "توني كروس", aliases: ["كروس", "توني", "toni", "kroos", "toni kroos"], wiki: "Toni_Kroos", nat: "🇩🇪 ألمانيا", club: "أسطورة ريال مدريد", pos: "وسط" },
+      { name: "مانويل نوير", aliases: ["نوير", "مانويل", "manuel", "neuer", "manuel neuer"], wiki: "Manuel_Neuer", nat: "🇩🇪 ألمانيا", club: "بايرن ميونخ", pos: "حارس مرمى" },
+      { name: "أنطونيو روديغر", aliases: ["روديغر", "أنطونيو", "antonio", "rudiger", "antonio rudiger"], wiki: "Antonio_Rüdiger", nat: "🇩🇪 ألمانيا", club: "ريال مدريد", pos: "مدافع" },
+      { name: "كاي هافيرتز", aliases: ["هافيرتز", "كاي", "kai", "havertz", "kai havertz"], wiki: "Kai_Havertz", nat: "🇩🇪 ألمانيا", club: "أرسنال", pos: "مهاجم" },
+      { name: "رافاييل لياو", aliases: ["لياو", "رافاييل", "rafael", "leao", "rafael leao"], wiki: "Rafael_Leão", nat: "🇵🇹 البرتغال", club: "ميلان", pos: "جناح" },
+      { name: "برونو فرنانديز", aliases: ["برونو", "فرنانديز", "bruno", "fernandes", "bruno fernandes"], wiki: "Bruno_Fernandes", nat: "🇵🇹 البرتغال", club: "مانشستر يونايتد", pos: "وسط" },
+      { name: "برناردو سيلفا", aliases: ["برناردو", "سيلفا", "bernardo", "silva", "bernardo silva"], wiki: "Bernardo_Silva", nat: "🇵🇹 البرتغال", club: "مانشستر سيتي", pos: "وسط" },
+      { name: "روبن دياز", aliases: ["روبن", "دياز", "ruben", "dias", "ruben dias"], wiki: "Rúben_Dias", nat: "🇵🇹 البرتغال", club: "مانشستر سيتي", pos: "مدافع" },
+      { name: "فيتينيا", aliases: ["vitinha", "فيتينها"], wiki: "Vitinha_(footballer,_born_February_2000)", nat: "🇵🇹 البرتغال", club: "باريس سان جيرمان", pos: "وسط" },
+      { name: "فيرجيل فان دايك", aliases: ["فان دايك", "فيرجيل", "virgil", "van dijk", "virgil van dijk"], wiki: "Virgil_van_Dijk", nat: "🇳🇱 هولندا", club: "ليفربول", pos: "مدافع" },
+      { name: "فرينكي دي يونغ", aliases: ["دي يونغ", "فرينكي", "frenkie", "de jong", "frenkie de jong"], wiki: "Frenkie_de_Jong", nat: "🇳🇱 هولندا", club: "برشلونة", pos: "وسط" },
+      { name: "كودي جاكبو", aliases: ["جاكبو", "كودي", "cody", "gakpo", "cody gakpo"], wiki: "Cody_Gakpo", nat: "🇳🇱 هولندا", club: "ليفربول", pos: "جناح" },
+      { name: "مارتن أوديغارد", aliases: ["أوديغارد", "مارتن", "martin", "odegaard", "martin odegaard"], wiki: "Martin_Ødegaard", nat: "🇳🇴 النرويج", club: "أرسنال", pos: "وسط" },
+      { name: "سون هيونغ مين", aliases: ["سون", "هيونغ مين", "son", "heung-min", "son heung-min"], wiki: "Son_Heung-min", nat: "🇰🇷 كوريا الجنوبية", club: "توتنهام", pos: "مهاجم" },
+      { name: "فيكتور أوسيمين", aliases: ["أوسيمين", "فيكتور", "victor", "osimhen", "victor osimhen"], wiki: "Victor_Osimhen", nat: "🇳🇬 نيجيريا", club: "غلطة سراي", pos: "مهاجم" },
+      { name: "ساديو ماني", aliases: ["ماني", "ساديو", "sadio", "mane", "sadio mane"], wiki: "Sadio_Mane", nat: "🇸🇳 السنغال", club: "النصر", pos: "جناح" },
+      { name: "جيانلويجي دوناروما", aliases: ["دوناروما", "جيانلويجي", "donnarumma", "gianluigi donnarumma"], wiki: "Gianluigi_Donnarumma", nat: "🇮🇹 إيطاليا", club: "باريس سان جيرمان", pos: "حارس مرمى" },
+      { name: "نيكولو باريلا", aliases: ["باريلا", "نيكولو", "nicolo", "barella", "nicolo barella"], wiki: "Nicolò_Barella", nat: "🇮🇹 إيطاليا", club: "إنتر ميلان", pos: "وسط" },
+      { name: "مارادونا", aliases: ["دييغو مارادونا", "maradona", "diego maradona"], wiki: "Diego_Maradona", nat: "🇦🇷 الأرجنتين", club: "أسطورة كرة القدم", pos: "صانع ألعاب" },
+      { name: "بيليه", aliases: ["pele", "بيلي"], wiki: "Pelé", nat: "🇧🇷 البرازيل", club: "أسطورة كرة القدم", pos: "مهاجم" },
+      { name: "رونالدو الظاهرة", aliases: ["الظاهرة", "رونالدو البرازيلي", "ronaldo nazario", "r9"], wiki: "Ronaldo_(Brazilian_footballer)", nat: "🇧🇷 البرازيل", club: "أسطورة البرازيل", pos: "مهاجم" }
     ];
 
     const SPORT_ROUND_MS = 25000;
@@ -6126,7 +7131,7 @@
     // ===== مبدّل الثيمات + وضع البث + لعبة من فينا؟ =====
     // =====================================================
     const THEMES = ["void", "neon", "classic"];
-    const THEME_LABELS = { void: "🎨 فويد", neon: "🎨 نيون", classic: "🎨 كلاسيك" };
+    const THEME_LABELS = { void: '🎨<span class="pill-lbl"> فويد</span>', neon: '🎨<span class="pill-lbl"> نيون</span>', classic: '🎨<span class="pill-lbl"> كلاسيك</span>' };
     let currentTheme = localStorage.getItem("void_theme") || "void";
     function applyTheme(t) {
       if (!THEMES.includes(t)) t = "void";
@@ -6134,7 +7139,7 @@
       document.body.setAttribute("data-theme", t);
       localStorage.setItem("void_theme", t);
       const btn = $("btnThemeSwitch");
-      if (btn) btn.textContent = THEME_LABELS[t];
+      if (btn) btn.innerHTML = THEME_LABELS[t];
     }
     applyTheme(currentTheme);
     $("btnThemeSwitch").onclick = () => {
@@ -6147,7 +7152,7 @@
     $("btnStreamMode").onclick = () => {
       SFX.click();
       streamMode = !streamMode;
-      $("btnStreamMode").textContent = streamMode ? "🙈 بث مخفي" : "👁️ بث";
+      $("btnStreamMode").innerHTML = streamMode ? '🙈<span class="pill-lbl"> مخفي</span>' : '👁️<span class="pill-lbl"> بث</span>';
       $("displayRoomCode")?.classList.toggle("stream-masked", streamMode);
       $("spyRoleTitle")?.classList.toggle("stream-masked", streamMode);
       $("drawInfo")?.classList.toggle("stream-masked", streamMode);
@@ -6256,6 +7261,360 @@
       if (mltState.revealed) return;
       SFX.click();
       sendToHost({ type: "MLT_VOTE", targetId });
+    }
+
+
+    // =====================================================
+    // ===== عجلة العقاب + لعبة الميمز (أفضل تعليق) =====
+    // =====================================================
+    const PUNISH_LIST = [
+      "🗣️ تكلم باللغة العربية الفصحى لمدة دقيقتين!",
+      "🎤 غنِّ بيتاً من أغنية أو أنشودة في المكالمة!",
+      "🦁 قلّد صوت حيوان يختاره صاحب المركز الأول!",
+      "🤐 ممنوع تضحك في الجولة القادمة!",
+      "👑 امدح الفائز بكلمتين فخمتين أمام الجميع!",
+      "🤡 اكتب جملة 'أنا خسرت بكل فخر' في الشات!",
+      "🔄 ابدأ كل جملة في المكالمة بـ 'يا سيدي الفاضل' لدقيقة!",
+      "✨ نجاة! عفو خاص عن العقاب هذه المرة!"
+    ];
+    let wheelAngle = 0;
+
+    function openPunishModal(fromPodium = false) {
+      SFX.click();
+      const sorted = Object.values(players).sort((a, b) => (a.score || 0) - (b.score || 0));
+      const loser = sorted[0];
+      $("punishTargetLabel").textContent = loser
+        ? `المستهدف (أقل نقاط): ${loser.name} (${loser.score || 0} نقطة)`
+        : "تحدي عشوائي للشلة";
+      $("punishResultBox").textContent = "اضغط تدوير العجلة لاختيار العقاب!";
+      $("punishModal").classList.remove("hidden");
+    }
+
+    function closePunishModal() {
+      $("punishModal").classList.add("hidden");
+    }
+
+    function hostSpinPunishWheel() {
+      if (!isHost) return;
+      const sorted = Object.values(players).sort((a, b) => (a.score || 0) - (b.score || 0));
+      const loserName = sorted[0]?.name || "الخاسر";
+      const idx = Math.floor(Math.random() * PUNISH_LIST.length);
+      const extraSpins = 4 + Math.floor(Math.random() * 3);
+      const targetDeg = wheelAngle + extraSpins * 360 + (360 - (idx * 45 + 22));
+      broadcast({
+        type: "PUNISH_SPIN",
+        targetDeg,
+        punishText: PUNISH_LIST[idx],
+        loserName
+      });
+    }
+
+    function applyPunishSpin(data) {
+      $("punishModal").classList.remove("hidden");
+      $("punishTargetLabel").textContent = `المستهدف: ${data.loserName}`;
+      $("punishResultBox").textContent = "🎡 جاري تدوير العجلة...";
+      const disc = $("punishWheelDisc");
+      wheelAngle = data.targetDeg;
+      if (disc) disc.style.transform = `rotate(${wheelAngle}deg)`;
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => SFX.tick(), i * 320);
+      }
+      setTimeout(() => {
+        SFX.win();
+        $("punishResultBox").textContent = `${data.loserName}: ${data.punishText}`;
+      }, 3350);
+    }
+
+    // ====== GAME 9: MEME CAPTION BATTLE ======
+    const MEME_PROMPTS = [
+      { img: "https://i.imgflip.com/1tkjq9.jpg", visual: "🕷️👈👉🕷️", title: "لما تتهم صديقك إنه الجاسوس وهو يتهمك" },
+      { img: "https://i.imgflip.com/wxica.jpg", visual: "🐶☕🔥", title: "الإنترنت 999ms وأنت تقول: كل شيء تمام!" },
+      { img: "https://i.imgflip.com/1g8my4.jpg", visual: "😰🔴🔵", title: "لما يبقالك خيارين والاثنين أصعب من بعض" },
+      { img: "https://i.imgflip.com/345v97.jpg", visual: "😾🥗🗣️", title: "لما تدافع عن نفسك في التصويت والكل ضدك" },
+      { img: "https://i.imgflip.com/30b1gx.jpg", visual: "🙅‍♂️👉✅", title: "اختيارك في اللعب ضد اختيار الشلة" },
+      { img: "https://i.imgflip.com/1ur9b0.jpg", visual: "👀🚶‍♂️😤", title: "لما تترك لعبتك المفضلة عشان تلعب مع الشلة" },
+      { img: "https://i.imgflip.com/1jwhww.jpg", visual: "🧠✨⚡", title: "تفكيرك العبقري قبل ما تخسر الجولة" },
+      { img: "https://i.imgflip.com/24y43o.jpg", visual: "☕🪑💬", title: "رأيك الجريء في المكالمة: أقنعوني بالعكس!" }
+    ];
+    let usedMemeIdxs = [];
+    let memeApiPool = [];
+    let memeApiLoaded = false;
+    let memeState = { active: false, phase: "idle", img: "", visual: "", title: "", subs: {}, votes: {}, order: [], revealWinner: null };
+
+    async function loadTop100Memes() {
+      if (memeApiLoaded) return memeApiPool;
+      try {
+        const res = await fetch("https://api.imgflip.com/get_memes");
+        if (!res.ok) return memeApiPool;
+        const json = await res.json();
+        const list = json?.data?.memes || [];
+        if (Array.isArray(list) && list.length) {
+          memeApiPool = list.slice(0, 100).map(m => ({
+            img: m.url,
+            visual: "😂",
+            title: "اكتب أطرف تعليق على هذه اللقطة!"
+          }));
+          memeApiLoaded = true;
+        }
+      } catch (e) {}
+      return memeApiPool;
+    }
+
+    async function startMemeRound(customImgData = "") {
+      if (!isHost) return;
+      if (activeIds().length < 2) {
+        SFX.error();
+        showToast("⚠️ لعبة الميمز تحتاج لاعبين اثنين على الأقل!");
+        return;
+      }
+      let img = customImgData || "";
+      let visual = "📷";
+      let title = "اكتب أطرف تعليق على هذه الصورة!";
+      if (!customImgData) {
+        await loadTop100Memes();
+        const pool = memeApiPool.length ? memeApiPool : MEME_PROMPTS;
+        let avail = pool.map((_, i) => i).filter(i => !usedMemeIdxs.includes(i));
+        if (!avail.length) { usedMemeIdxs = []; avail = pool.map((_, i) => i); }
+        const pick = avail[Math.floor(Math.random() * avail.length)];
+        usedMemeIdxs.push(pick);
+        const pr = pool[pick];
+        img = pr.img;
+        visual = pr.visual;
+        title = pr.title;
+      }
+      memeState = {
+        active: true,
+        phase: "write",
+        img,
+        visual,
+        title,
+        subs: {},
+        votes: {},
+        order: [],
+        revealWinner: null
+      };
+      broadcastMemeState();
+    }
+
+    $("memeUploadInput")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file || !isHost) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const maxW = 500;
+          const scale = Math.min(1, maxW / im.width);
+          const cw = Math.round(im.width * scale);
+          const ch = Math.round(im.height * scale);
+          const off = document.createElement("canvas");
+          off.width = cw;
+          off.height = ch;
+          off.getContext("2d").drawImage(im, 0, 0, cw, ch);
+          const compressed = off.toDataURL("image/jpeg", 0.72);
+          startMemeRound(compressed);
+        };
+        im.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function handleMemeHost(senderId, data) {
+      if (!isHost || !memeState.active) return;
+      if (data.type === "MEME_SUBMIT" && memeState.phase === "write") {
+        const text = String(data.text || "").trim().slice(0, 90);
+        if (!text || memeState.subs[senderId]) return;
+        memeState.subs[senderId] = text;
+        if (activeIds().every(id => memeState.subs[id])) {
+          memeStartVote();
+        } else {
+          broadcastMemeState();
+        }
+      } else if (data.type === "MEME_VOTE" && memeState.phase === "vote") {
+        const targetId = data.targetId;
+        if (!targetId || targetId === senderId || !memeState.subs[targetId] || memeState.votes[senderId]) return;
+        memeState.votes[senderId] = targetId;
+        if (activeIds().every(id => !memeState.subs[id] || memeState.votes[id] || Object.keys(memeState.subs).length < 2)) {
+          if (Object.keys(memeState.votes).length >= activeIds().length) {
+            memeReveal();
+          } else {
+            broadcastMemeState();
+          }
+        } else {
+          broadcastMemeState();
+        }
+      }
+    }
+
+    function memeStartVote() {
+      const keys = Object.keys(memeState.subs);
+      if (!keys.length) { showToast("⚠️ لا توجد تعليقات بعد!"); return; }
+      memeState.order = shuffleArr(keys);
+      memeState.votes = {};
+      memeState.phase = "vote";
+      broadcastMemeState();
+    }
+
+    function memeReveal() {
+      if (memeState.phase === "reveal") return;
+      memeState.phase = "reveal";
+      const tally = {};
+      Object.values(memeState.votes).forEach(t => { tally[t] = (tally[t] || 0) + 1; });
+      const top = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+      if (top.length) {
+        const winId = top[0][0];
+        addScore(winId, 3);
+        memeState.revealWinner = { id: winId, name: players[winId]?.name || "لاعب", votes: top[0][1] };
+        broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
+        checkPodiumWinner();
+      }
+      broadcastMemeState();
+    }
+
+    function hostAdvanceMeme() {
+      if (!isHost || !memeState.active) return;
+      SFX.click();
+      if (memeState.phase === "write") memeStartVote();
+      else if (memeState.phase === "vote") memeReveal();
+      else if (memeState.phase === "reveal") startMemeRound();
+    }
+
+    function buildMemeView(pid) {
+      const counts = {};
+      Object.values(memeState.votes).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+      return {
+        active: memeState.active,
+        phase: memeState.phase,
+        img: memeState.img,
+        visual: memeState.visual,
+        title: memeState.title,
+        submittedCount: Object.keys(memeState.subs).length,
+        totalPlayers: activeIds().length,
+        mySub: memeState.subs[pid] || null,
+        myVote: memeState.votes[pid] || null,
+        votedCount: Object.keys(memeState.votes).length,
+        captions: (memeState.phase === "vote" || memeState.phase === "reveal")
+          ? memeState.order.map(authorId => ({
+              id: authorId,
+              text: memeState.subs[authorId],
+              isMine: authorId === pid,
+              authorName: memeState.phase === "reveal" ? (players[authorId]?.name || "لاعب") : "",
+              votes: memeState.phase === "reveal" ? (counts[authorId] || 0) : 0
+            }))
+          : [],
+        revealWinner: memeState.revealWinner
+      };
+    }
+
+    function broadcastMemeState() {
+      if (!isHost) return;
+      Object.entries(guestConns).forEach(([pid, conn]) => {
+        if (conn && conn.open) conn.send({ type: "MEME_UPDATE", state: buildMemeView(pid) });
+      });
+      handleClientReceive({ type: "MEME_UPDATE", state: buildMemeView(myId) });
+    }
+
+    let memeView = {};
+    function applyMemeState(st) {
+      const prevPhase = memeView.phase;
+      memeView = st;
+      if (st.phase === "write" && prevPhase !== "write") SFX.start();
+      if (st.phase === "reveal" && prevPhase !== "reveal") {
+        SFX.win();
+        if (st.revealWinner?.id === myId) launchConfetti(60);
+        recordGameStat(null, st.revealWinner?.id === myId);
+      }
+      renderMemeGame();
+      showScreen("screenGameMeme");
+    }
+
+    function renderMemeGame() {
+      const imgEl = $("memeStageImg");
+      const visEl = $("memeVisual");
+      if (memeView.img && imgEl) {
+        if (imgEl.dataset.cur !== memeView.img) {
+          imgEl.dataset.cur = memeView.img;
+          imgEl.src = memeView.img;
+        }
+        imgEl.onload = () => {
+          imgEl.classList.remove("hidden");
+          visEl?.classList.add("hidden");
+        };
+        imgEl.onerror = () => {
+          imgEl.classList.add("hidden");
+          visEl?.classList.remove("hidden");
+        };
+        if (imgEl.complete && imgEl.naturalWidth > 0) {
+          imgEl.classList.remove("hidden");
+          visEl?.classList.add("hidden");
+        }
+      } else {
+        imgEl?.classList.add("hidden");
+        visEl?.classList.remove("hidden");
+      }
+      visEl.textContent = memeView.visual || "😂";
+      $("memePromptTitle").textContent = memeView.title || "---";
+
+      const ptxt = {
+        write: memeView.mySub
+          ? `✅ تم إرسال تعليقك! بانتظار البقية (${memeView.submittedCount}/${memeView.totalPlayers})`
+          : `1️⃣ اكتب أطرف تعليق (${memeView.submittedCount}/${memeView.totalPlayers})`,
+        vote: `2️⃣ صوّت لأطرف تعليق (${memeView.votedCount}/${memeView.totalPlayers})`,
+        reveal: memeView.revealWinner
+          ? `🏆 أطرف تعليق: ${memeView.revealWinner.name} (${memeView.revealWinner.votes} أصوات)!`
+          : "📊 النتائج النهائية!"
+      };
+      $("memePhaseText").textContent = ptxt[memeView.phase] || "";
+      $("memeWriteBox")?.classList.toggle("hidden", !(memeView.phase === "write" && !memeView.mySub));
+
+      const listEl = $("memeCaptionsList");
+      if (memeView.phase === "vote" || memeView.phase === "reveal") {
+        listEl.innerHTML = (memeView.captions || []).map(c => {
+          const sel = memeView.myVote === c.id;
+          const disabled = memeView.phase === "reveal" || c.isMine || !!memeView.myVote;
+          const rightLabel = memeView.phase === "reveal"
+            ? `<span style="color:var(--warning); font-size:0.8rem;">${escapeHtml(c.authorName)} (${c.votes})</span>`
+            : (c.isMine ? `<span style="color:var(--text-muted); font-size:0.75rem;">تعليقك</span>` : (sel ? "✔" : ""));
+          return `
+            <button type="button" class="meme-caption-btn ${sel ? 'sel' : ''}" ${disabled ? 'disabled' : ''} onclick="voteMemeCaption('${escapeHtml(c.id)}')">
+              <span>"${escapeHtml(c.text)}"</span>
+              ${rightLabel}
+            </button>
+          `;
+        }).join("");
+      } else {
+        listEl.innerHTML = "";
+      }
+
+      const btn = $("btnMemeHostNext");
+      if (btn) {
+        const lbl = memeView.phase === "write" ? "ابدأ التصويت ⏭️"
+          : (memeView.phase === "vote" ? "اكشف الفائز 👀" : "ميم جديد 🔄");
+        btn.textContent = lbl;
+      }
+
+      const sorted = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
+      $("memeScores").innerHTML = sorted.map(p => `<span class="compact-score-pill">${escapeHtml(p.name)}: <strong style="color:var(--warning);">${p.score || 0}</strong></span>`).join("");
+    }
+
+    function submitMemeCaption() {
+      const inp = $("memeCaptionInput");
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) { SFX.error(); showToast("⚠️ اكتب تعليقاً أولاً!"); return; }
+      SFX.click();
+      inp.value = "";
+      sendToHost({ type: "MEME_SUBMIT", text });
+    }
+    $("memeCaptionInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitMemeCaption();
+    });
+
+    function voteMemeCaption(targetId) {
+      if (memeView.phase !== "vote") return;
+      SFX.click();
+      sendToHost({ type: "MEME_VOTE", targetId });
     }
 
   </script>
