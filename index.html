@@ -90,11 +90,11 @@
     .container {
       width: 100%;
       max-width: 740px;
-      padding: 14px;
+      padding: 8px;
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 7px;
     }
 
     #fxCanvas {
@@ -388,8 +388,8 @@
       background: var(--bg-card);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
+      border-radius: 18px;
+      padding: 12px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
       animation: screenIn 0.25s ease;
     }
@@ -828,34 +828,94 @@
       border-radius: 15px;
       overflow: hidden;
       border: 2px solid var(--border);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      background: #e2e8f0;
+      touch-action: none;
+    }
+    .draw-wrap.drawer-large {
+      min-height: 36vh;
+      max-height: 45vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #drawCanvas {
+      width: 100%;
+      max-height: 44vh;
+      object-fit: contain;
+      display: block;
+      background: #fff;
+      touch-action: none;
+      cursor: crosshair;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+    }
+    .compact-scores-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .compact-score-pill {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
     }
 
     .draw-tools {
       display: flex;
+      flex-direction: column;
       gap: 7px;
-      justify-content: center;
-      align-items: center;
-      margin-top: 10px;
-      flex-wrap: wrap;
+      margin-top: 8px;
       background: var(--bg-elevated);
-      padding: 8px;
+      padding: 9px;
       border-radius: 14px;
       border: 1px solid var(--border);
     }
+    .draw-tool-row {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .draw-palette-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+      justify-items: center;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    @media (max-width: 440px) {
+      .draw-palette-grid { grid-template-columns: repeat(6, 1fr); }
+    }
 
     .draw-color {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       padding: 0;
       border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.2);
+      border: 2px solid rgba(255,255,255,0.25);
       cursor: pointer;
     }
 
     .draw-color.sel {
       outline: 3px solid var(--accent-2);
-      transform: scale(1.12);
+      transform: scale(1.14);
+    }
+    .draw-custom-picker {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+      cursor: pointer;
+      overflow: hidden;
     }
 
     .brush-btn {
@@ -943,7 +1003,7 @@
     }
 
     .chat-messages {
-      height: 120px;
+      height: 86px;
       overflow-y: auto;
       background: var(--bg-elevated);
       border-radius: 13px;
@@ -1247,6 +1307,25 @@
       position: relative;
       transform-origin: center center;
     }
+    .ping-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--success);
+      margin-right: 2px;
+    }
+    .ping-badge.mid { background: rgba(251, 191, 36, 0.16); color: var(--warning); }
+    .ping-badge.bad { background: rgba(248, 113, 113, 0.18); color: var(--danger); }
+
+    .dom-tile.last-played {
+      box-shadow: 0 0 0 2px var(--warning), 0 0 14px rgba(251, 191, 36, 0.85), 0 4px 0 #a89574;
+      z-index: 5;
+    }
+
+
+
     .dom-tile.placed {
       position: absolute;
       margin: 0;
@@ -1434,17 +1513,18 @@
     }
     .setting-item select:focus { border-color: var(--accent); }
 
-    .chat-box.sticky-guess {
-      position: sticky;
-      bottom: 8px;
-      z-index: 400;
-      background: rgba(19, 17, 26, 0.97);
-      border-color: var(--accent);
-      box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.65), 0 0 18px var(--accent-glow);
-      padding: 10px 12px;
+
+
+    .inline-guess-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
     }
-    .chat-box.sticky-guess .chat-messages {
-      height: 74px;
+    .inline-guess-bar input {
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      border-radius: 11px;
     }
 
     .podium-grid {
@@ -1515,6 +1595,7 @@
         <div id="connStatus" class="status-pill">
           <span class="status-dot"></span>
           <span id="connText">غير متصل</span>
+          <span id="pingBadge" class="ping-badge hidden">0ms</span>
         </div>
       </div>
     </header>
@@ -1812,32 +1893,67 @@
     <section id="screenGameDraw" class="card hidden">
       <div class="game-topbar">
         <span style="font-weight: 800; color: var(--accent-2);">🎨 رسم وتخمين</span>
-        <div style="display:flex; gap:8px; align-items:center;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="drawZoomBadge" style="font-size:0.75rem; color:var(--cyan); font-weight:700;">100%</span>
           <span id="drawTimer" style="color: var(--warning); font-weight: 800; font-size: 0.86rem;"></span>
           <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
         </div>
       </div>
-      <div id="drawInfo" style="font-weight: 800; text-align: center; margin-bottom: 8px; font-size: 0.98rem;"></div>
-      <div class="draw-wrap">
-        <canvas id="drawCanvas" width="600" height="390" style="width: 100%; display: block; background: #fff; touch-action: none; cursor: crosshair;"></canvas>
+      <div id="drawInfo" style="font-weight: 800; text-align: center; margin-bottom: 6px; font-size: 0.96rem;"></div>
+      <div id="drawWrap" class="draw-wrap">
+        <canvas id="drawCanvas" width="800" height="560"></canvas>
       </div>
-      <div class="draw-tools">
-        <button class="draw-color" data-c="#111111" style="background:#111111;" title="أسود"></button>
-        <button class="draw-color" data-c="#e63946" style="background:#e63946;" title="أحمر"></button>
-        <button class="draw-color" data-c="#2a9d8f" style="background:#2a9d8f;" title="أخضر"></button>
-        <button class="draw-color" data-c="#1d4ed8" style="background:#1d4ed8;" title="أزرق"></button>
-        <button class="draw-color" data-c="#f4a261" style="background:#f4a261;" title="برتقالي"></button>
-        <button class="draw-color" data-c="#9b5de5" style="background:#9b5de5;" title="بنفسجي"></button>
-        <button class="draw-color" data-c="#ffffff" style="background:#ffffff;" title="ممحاة">🧽</button>
-        <button class="brush-btn" data-w="4" onclick="setBrushSize(4)">• رفيع</button>
-        <button class="brush-btn sel" data-w="7" onclick="setBrushSize(7)">● وسط</button>
-        <button class="brush-btn" data-w="14" onclick="setBrushSize(14)">⬤ عريض</button>
-        <button id="btnDrawFill" class="brush-btn" title="تعبئة مساحة باللون">🪣 تعبئة</button>
-        <button id="btnDrawUndo" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;">↩️ تراجع</button>
-        <button id="btnDrawClear" class="btn-secondary" style="padding: 6px 10px; font-size: 0.78rem;">🗑️ مسح</button>
-        <button id="btnDrawNew" class="btn-primary host-only" style="padding: 6px 12px; font-size: 0.78rem;">🔄 جولة جديدة</button>
+      <div id="drawGuessBar" class="inline-guess-bar hidden">
+        <input id="drawGuessInput" type="text" maxlength="60" placeholder="✍️ اكتب تخمينك للكلمة هنا..." />
+        <button type="button" class="btn-primary" style="padding:9px 14px; font-size:0.84rem;" onclick="sendQuickGuess('drawGuessInput')">تخمين</button>
       </div>
-      <div id="drawScores" style="margin-top: 10px;"></div>
+      <div id="drawLastChatFeed" style="font-size:0.76rem; color:var(--text-muted); margin-top:4px; padding:0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+      <div id="drawToolsPanel" class="draw-tools">
+        <!-- Row 1: Paint Types & Zoom -->
+        <div class="draw-tool-row">
+          <button type="button" class="brush-btn sel" data-tool="pen" onclick="setDrawTool('pen')">✏️ قلم</button>
+          <button type="button" class="brush-btn" data-tool="marker" onclick="setDrawTool('marker')">🖌️ ماركر</button>
+          <button type="button" class="brush-btn" data-tool="spray" onclick="setDrawTool('spray')">🌫️ بخاخ</button>
+          <button type="button" class="brush-btn" data-tool="fill" onclick="setDrawTool('fill')">🪣 تعبئة</button>
+          <button type="button" class="brush-btn" data-tool="eraser" onclick="setDrawTool('eraser')">🧽 ممحاة</button>
+          <button type="button" class="brush-btn" data-tool="pan" onclick="setDrawTool('pan')" title="تحريك اللوحة عند التكبير">✋ تحريك</button>
+        </div>
+        <!-- Row 2: Brush Sizes, Zoom & Actions -->
+        <div class="draw-tool-row">
+          <button type="button" class="brush-btn" data-w="3" onclick="setBrushSize(3)">• دقيق</button>
+          <button type="button" class="brush-btn sel" data-w="7" onclick="setBrushSize(7)">● وسط</button>
+          <button type="button" class="brush-btn" data-w="15" onclick="setBrushSize(15)">⬤ عريض</button>
+          <button type="button" class="brush-btn" data-w="26" onclick="setBrushSize(26)">⚫ ضخم</button>
+          <button type="button" class="brush-btn" onclick="changeDrawZoom(0.35)" title="تكبير">🔍+</button>
+          <button type="button" class="brush-btn" onclick="changeDrawZoom(-0.35)" title="تصغير">🔍−</button>
+          <button type="button" class="brush-btn" onclick="resetDrawZoom()" title="إعادة ضبط">⟲</button>
+          <button id="btnDrawUndo" type="button" class="btn-secondary" style="padding: 5px 9px; font-size: 0.76rem;">↩️ تراجع</button>
+          <button id="btnDrawClear" type="button" class="btn-secondary" style="padding: 5px 9px; font-size: 0.76rem;">🗑️ مسح</button>
+          <button id="btnDrawNew" type="button" class="btn-primary host-only" style="padding: 5px 10px; font-size: 0.76rem;">🔄 جولة</button>
+        </div>
+        <!-- Row 3: Organized Full Color Palette + Free Color Picker -->
+        <div class="draw-palette-grid">
+          <button type="button" class="draw-color sel" data-c="#111111" style="background:#111111;" title="أسود"></button>
+          <button type="button" class="draw-color" data-c="#64748b" style="background:#64748b;" title="رمادي"></button>
+          <button type="button" class="draw-color" data-c="#ffffff" style="background:#ffffff;" title="أبيض"></button>
+          <button type="button" class="draw-color" data-c="#ef4444" style="background:#ef4444;" title="أحمر"></button>
+          <button type="button" class="draw-color" data-c="#991b1b" style="background:#991b1b;" title="عنابي"></button>
+          <button type="button" class="draw-color" data-c="#ec4899" style="background:#ec4899;" title="وردي"></button>
+          <button type="button" class="draw-color" data-c="#f97316" style="background:#f97316;" title="برتقالي"></button>
+          <button type="button" class="draw-color" data-c="#facc15" style="background:#facc15;" title="أصفر"></button>
+          <button type="button" class="draw-color" data-c="#fde047" style="background:#fde047;" title="أصفر فاتح"></button>
+          <button type="button" class="draw-color" data-c="#22c55e" style="background:#22c55e;" title="أخضر"></button>
+          <button type="button" class="draw-color" data-c="#15803d" style="background:#15803d;" title="أخضر غامق"></button>
+          <button type="button" class="draw-color" data-c="#14b8a6" style="background:#14b8a6;" title="تركواز"></button>
+          <button type="button" class="draw-color" data-c="#38bdf8" style="background:#38bdf8;" title="سماوي"></button>
+          <button type="button" class="draw-color" data-c="#2563eb" style="background:#2563eb;" title="أزرق"></button>
+          <button type="button" class="draw-color" data-c="#1e3a8a" style="background:#1e3a8a;" title="كحلي"></button>
+          <button type="button" class="draw-color" data-c="#9333ea" style="background:#9333ea;" title="بنفسجي"></button>
+          <button type="button" class="draw-color" data-c="#78350f" style="background:#78350f;" title="بني"></button>
+          <input id="drawCustomColor" type="color" class="draw-custom-picker" value="#9b6bff" title="اختر أي لون مخصص" />
+        </div>
+      </div>
+      <div id="drawScores" style="margin-top: 8px;"></div>
     </section>
 
     <!-- Game 6: Sports Player Guess -->
@@ -1862,9 +1978,14 @@
 
       <div id="sportHintsRow" class="sport-hints-row"></div>
 
-      <div id="sportChatPrompt" style="text-align:center; margin: 10px 0; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-        <button type="button" class="btn-primary" style="padding: 8px 16px; font-size: 0.85rem;" onclick="focusSportChat()">✍️ اكتب اسم اللاعب في الشات</button>
-        <button type="button" class="btn-secondary host-only" style="padding: 8px 14px; font-size: 0.82rem;" onclick="endSportRound()">👀 كشف اللاعب</button>
+      <div id="sportChatPrompt" style="margin: 8px 0;">
+        <div class="inline-guess-bar">
+          <input id="sportGuessInput" type="text" maxlength="60" placeholder="✍️ اكتب اسم اللاعب بالعربية أو الإنجليزية..." />
+          <button type="button" class="btn-primary" style="padding:9px 14px; font-size:0.84rem;" onclick="sendQuickGuess('sportGuessInput')">إرسال</button>
+        </div>
+        <div style="text-align:center; margin-top:6px;">
+          <button type="button" class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.78rem;" onclick="endSportRound()">👀 كشف اللاعب</button>
+        </div>
       </div>
 
       <div id="sportRevealBox" class="hidden" style="margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--accent); text-align: center;">
@@ -1885,6 +2006,7 @@
         <span style="font-weight: 800; color: var(--accent-2);">🁫 الدومينو الكلاسيكية</span>
         <div style="display:flex; gap:8px; align-items:center;">
           <span id="dominoTimerBadge" style="color: var(--warning); font-weight: 800; font-size: 0.84rem;"></span>
+
           <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
         </div>
       </div>
@@ -1947,9 +2069,17 @@
 
           <div id="dominoSouthSeatRow" style="display:flex; justify-content:space-between; align-items:center; padding:0 4px;"></div>
           <div id="dominoHandTray" class="domino-hand-tray"></div>
+          <div style="display:flex; flex-direction:column; gap:2px; margin-top:2px;">
+            <div id="dominoLastChatMsg" style="font-size:0.74rem; color:var(--text-muted); padding:0 4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">💬 الشات: جاهز</div>
+            <div class="chat-input-row">
+              <input id="dominoChatInput" type="text" maxlength="120" placeholder="💬 اكتب رسالة..." style="padding:6px 10px; font-size:0.82rem; border-radius:10px;" />
+              <button type="button" class="btn-primary" style="padding:6px 12px; font-size:0.8rem; border-radius:10px;" onclick="sendDominoChat()">إرسال</button>
+            </div>
+          </div>
 
           <div id="dominoResultBox" class="hidden" style="padding:10px; border-radius:12px; background:var(--bg-elevated); border:1px solid var(--accent); text-align:center;">
             <div id="dominoResultText" style="font-weight:900; font-size:0.96rem; color:var(--success); margin-bottom:6px;"></div>
+            <div id="dominoAllHandsBox" style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;"></div>
             <button class="btn-primary host-only" style="padding:8px 16px; font-size:0.84rem;" onclick="hostStartDominoMatch()">🔄 جولة جديدة</button>
           </div>
         </div>
@@ -1976,7 +2106,7 @@
     </section>
 
     <!-- Reactions Bar -->
-    <section id="reactSection" class="card hidden" style="padding: 9px;">
+    <section id="reactSection" class="card hidden" style="padding: 6px 8px; border-radius: 14px;">
       <div class="react-bar">
         <button class="react-btn" data-e="🔥">🔥</button>
         <button class="react-btn" data-e="😂">😂</button>
@@ -1988,13 +2118,13 @@
     </section>
     <div id="reactLayer" class="react-layer"></div>
 
-    <!-- Shared Quick Chat -->
-    <section id="chatSection" class="card chat-box hidden">
-      <div style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">💬 شات الغرفة والتخمين السريع</div>
+    <!-- Shared Quick Chat (Static below the board, compact height) -->
+    <section id="chatSection" class="card chat-box hidden" style="padding: 12px;">
+      <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">💬 شات الغرفة</div>
       <div id="chatMessages" class="chat-messages"></div>
       <div class="chat-input-row">
-        <input id="chatInput" type="text" maxlength="120" placeholder="اكتب رسالة أو تخمينك هنا..." />
-        <button id="btnSendChat" class="btn-primary" style="padding: 10px 16px;">إرسال</button>
+        <input id="chatInput" type="text" maxlength="120" placeholder="اكتب رسالتك هنا..." style="padding: 9px 12px; font-size: 0.88rem;" />
+        <button id="btnSendChat" class="btn-primary" style="padding: 9px 14px; font-size: 0.86rem;">إرسال</button>
       </div>
     </section>
   </div>
@@ -2323,6 +2453,11 @@
     };
     let spyHiddenMask = false;
     let spyQIndex = 0;
+    let usedSpyWords = [];
+    let usedDrawWords = [];
+    let drawTurnIdx = 0;
+    let usedWyrIdxs = [];
+    let usedMltIdxs = [];
 
     let reflexState = {
       phase: "idle",
@@ -2361,12 +2496,30 @@
       setTimeout(() => t.classList.remove("show"), 3400);
     }
 
+    function updatePingBadge(ms) {
+      const badge = $("pingBadge");
+      if (!badge) return;
+      if (ms === null || ms === undefined) {
+        badge.classList.add("hidden");
+        return;
+      }
+      badge.classList.remove("hidden", "mid", "bad");
+      badge.textContent = `${ms}ms`;
+      if (ms > 220) badge.classList.add("bad");
+      else if (ms > 100) badge.classList.add("mid");
+    }
+
     function setConnStatus(state, text) {
       const pill = $("connStatus");
       $("connText").textContent = text;
       pill.classList.remove("connected", "reconnecting");
-      if (state === true || state === "connected") pill.classList.add("connected");
-      else if (state === "reconnecting") pill.classList.add("reconnecting");
+      if (state === true || state === "connected") {
+        pill.classList.add("connected");
+        if (isHost) updatePingBadge(0);
+      } else {
+        updatePingBadge(null);
+        if (state === "reconnecting") pill.classList.add("reconnecting");
+      }
     }
 
     function avatarColor(name) {
@@ -2425,15 +2578,14 @@
       const chatSec = $("chatSection");
       if (screenId === "screenHome") {
         chatSec.classList.add("hidden");
-        chatSec.classList.remove("sticky-guess");
         $("reactSection").classList.add("hidden");
       } else {
-        chatSec.classList.remove("hidden");
-        $("reactSection").classList.remove("hidden");
-        chatSec.classList.toggle("sticky-guess", screenId === "screenGameDraw" || screenId === "screenGameSport");
-      if (screenId !== "screenGameDomino") {
-        $("screenGameDomino").classList.remove("domino-fullscreen");
-      }
+        const hideBottomChat = (screenId === "screenGameDraw" || screenId === "screenGameDomino");
+        chatSec.classList.toggle("hidden", hideBottomChat);
+        $("reactSection").classList.toggle("hidden", screenId === "screenGameDraw");
+        if (screenId !== "screenGameDomino") {
+          $("screenGameDomino").classList.remove("domino-fullscreen");
+        }
       }
 
       document.querySelectorAll(".host-only").forEach(el => {
@@ -2606,7 +2758,7 @@
           try { peer.reconnect(); } catch (e) {}
         }
         if (!isHost && hostConn && hostConn.open) {
-          try { hostConn.send({ type: "PING" }); } catch (e) {}
+          try { hostConn.send({ type: "PING", ts: Date.now() }); } catch (e) {}
         }
       }, 4000);
     }
@@ -2778,8 +2930,7 @@
       joinTimer = setTimeout(() => {
         if (!hostConn || !hostConn.open) {
           if (!forceRelay && !useRelayFallback) {
-            useRelayFallback = false;
-      podiumShownForScore = false;
+            useRelayFallback = true;
             showToast("🛡️ جاري تفعيل جسر TURN لتجاوز قيود شبكة الجوال...");
             joinAsGuest(code, true);
           } else {
@@ -2932,7 +3083,8 @@
       players = {};
       isHost = false;
       roomCode = "";
-      useRelayFallback = true;
+      useRelayFallback = false;
+      podiumShownForScore = false;
       $("btnCreateRoom").disabled = false;
       $("btnJoinRoom").disabled = false;
       window.history.replaceState(null, "", window.location.pathname);
@@ -2963,7 +3115,14 @@
     }
 
     function handleHostReceive(senderId, data) {
-      if (!data || !data.type || data.type === "PING") return;
+      if (!data || !data.type) return;
+      if (data.type === "PING") {
+        const conn = guestConns[senderId];
+        if (conn && conn.open && data.ts) {
+          try { conn.send({ type: "PONG", ts: data.ts }); } catch (e) {}
+        }
+        return;
+      }
       if (handleExtraHost(senderId, data)) return;
 
       if (data.type === "TOGGLE_READY") {
@@ -3044,6 +3203,10 @@
 
     function handleClientReceive(data) {
       if (!data || !data.type) return;
+      if (data.type === "PONG" && data.ts) {
+        updatePingBadge(Math.max(1, Date.now() - Number(data.ts)));
+        return;
+      }
       if (handleExtraClient(data)) return;
 
       if (data.type === "PLAYERS_UPDATE") {
@@ -3111,6 +3274,12 @@
     function renderPlayers() {
       const list = Object.values(players).sort((x, y) => (y.score || 0) - (x.score || 0));
       $("playerCount").textContent = list.length;
+      if (isHost && $("hostHint")) {
+        const onlineCount = list.filter(x => !x.offline).length;
+        $("hostHint").textContent = onlineCount === 1
+          ? "⏳ وضع الانتظار التفاعلي: يمكنك تجربة ⚡ تحدي البرق أو ⚽ خمن اللاعب أو 🎨 الرسم أو 🁫 الدومينو ريثما ينضم أصدقاؤك!"
+          : "اختر أي تطبيق لعبة للبدء للجميع.";
+      }
       $("playersList").innerHTML = list.map((p, idx) => {
         const initial = (p.name || "?").charAt(0).toUpperCase();
         const crown = (idx === 0 && (p.score || 0) > 0) ? "👑 " : "";
@@ -3136,6 +3305,18 @@
     }
 
     // ====== CHAT ======
+    function sendDominoChat() {
+      const inp = $("dominoChatInput");
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      sendToHost({ type: "CHAT", text });
+    }
+    $("dominoChatInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendDominoChat();
+    });
+
     function addChatMessage(sender, text, isSys = false) {
       const box = $("chatMessages");
       const div = document.createElement("div");
@@ -3143,6 +3324,15 @@
       div.innerHTML = `<span class="sender">${escapeHtml(sender)}:</span><span>${escapeHtml(text)}</span>`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
+
+      const dLast = $("dominoLastChatMsg");
+      if (dLast) {
+        dLast.textContent = `💬 ${sender}: ${text}`;
+      }
+      const drawLast = $("drawLastChatFeed");
+      if (drawLast) {
+        drawLast.textContent = `💬 ${sender}: ${text}`;
+      }
     }
 
     function sendChat() {
@@ -3151,6 +3341,21 @@
       $("chatInput").value = "";
       sendToHost({ type: "CHAT", text });
     }
+
+    function sendQuickGuess(inputId) {
+      const inp = $(inputId);
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      sendToHost({ type: "CHAT", text });
+    }
+    $("drawGuessInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendQuickGuess("drawGuessInput");
+    });
+    $("sportGuessInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendQuickGuess("sportGuessInput");
+    });
 
     $("btnSendChat").onclick = sendChat;
     $("chatInput").addEventListener("keydown", (e) => {
@@ -3171,22 +3376,23 @@
         return;
       }
       const playerIds = activeIds();
-      if (gameKey !== "domino" && playerIds.length < 2) {
+      const soloAllowed = ["domino", "reflex", "sport", "draw"].includes(gameKey);
+      if (!soloAllowed && playerIds.length < 2) {
         SFX.error();
-        showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!");
+        showToast("⚠️ هذه اللعبة تتطلب لاعبين على الأقل — جرّب تحدي البرق أو خمن اللاعب أو الدومينو أثناء الانتظار!");
         return;
       }
 
       cancelAutoNext();
       clearTimeout(drawTimer);
+      clearTimeout(drawHintTimer);
       clearTimeout(reflexTimeout);
       drawState.active = false;
       wyrState.active = false;
       lieState.active = false;
+      mltState.active = false;
       sportState.active = false;
       clearTimeout(sportTimer);
-      stopDominoTimers();
-      dominoState.active = false;
       stopDominoTimers();
       dominoState.active = false;
 
@@ -3222,8 +3428,13 @@
 
       if (gameKey === "spy") {
         const pool = getFilteredWordPacks();
-        const pack = pool[Math.floor(Math.random() * pool.length)];
-        const word = pack.words[Math.floor(Math.random() * pack.words.length)];
+        const allPairs = pool.flatMap(pk => pk.words.map(w => ({ cat: pk.cat, word: w })));
+        let availPairs = allPairs.filter(x => !usedSpyWords.includes(x.word));
+        if (!availPairs.length) { usedSpyWords = []; availPairs = allPairs; }
+        const chosen = availPairs[Math.floor(Math.random() * availPairs.length)];
+        usedSpyWords.push(chosen.word);
+        const pack = { cat: chosen.cat };
+        const word = chosen.word;
         const spyId = playerIds[Math.floor(Math.random() * playerIds.length)];
         const spyDur = roomSettings.roundSpeed === "fast" ? 120000 : (roomSettings.roundSpeed === "long" ? 240000 : 180000);
 
@@ -3252,13 +3463,17 @@
       if (!isHost) return;
       cancelAutoNext();
       clearTimeout(drawTimer);
+      clearTimeout(drawHintTimer);
       clearTimeout(reflexTimeout);
       drawState.active = false;
       wyrState.active = false;
       lieState.active = false;
       spyState.active = false;
+      mltState.active = false;
       sportState.active = false;
       clearTimeout(sportTimer);
+      stopDominoTimers();
+      dominoState.active = false;
       broadcast({ type: "RETURN_LOBBY" });
     }
 
@@ -3309,9 +3524,10 @@
       $("spyVoteButtons").innerHTML = Object.values(players).map(p => {
         const count = voteCounts[p.id] || 0;
         const isSelected = myVote === p.id;
+        const hasVoted = spyState.votes[p.id] !== undefined;
         return `
           <button class="vote-btn ${isSelected ? 'voted' : ''}" onclick="castSpyVote('${p.id}')">
-            <span>${escapeHtml(p.name)}</span>
+            <span>${hasVoted ? '<span style="color:var(--success);">✔</span> ' : ''}${escapeHtml(p.name)}</span>
             <span style="color: var(--accent-2); font-weight: bold;">${count} صوت</span>
           </button>
         `;
@@ -3340,6 +3556,10 @@
         const m = Math.floor(sec / 60);
         const s = String(sec % 60).padStart(2, "0");
         badge.textContent = `⏱ ${m}:${s}`;
+        if (sec > 0 && sec <= 5 && badge.dataset.lastTick !== String(sec)) {
+          badge.dataset.lastTick = String(sec);
+          SFX.tick();
+        }
         if (sec === 0 && isHost) {
           hostForceRevealSpy();
         }
@@ -3734,9 +3954,15 @@
           </div>
         </div>` : "";
       $("podiumGrid").innerHTML = col(p2, "podium-2", "🥈") + col(p1, "podium-1", "🥇") + col(p3, "podium-3", "🥉");
+      const bestReflex = localStorage.getItem("void_reflex_best");
+      const awardsHtml = `
+        <div style="margin-top:8px; font-size:0.8rem; color:var(--cyan);">
+          ${p1 ? `👑 بطل الموسم: <strong>${escapeHtml(p1.name)}</strong> (${p1.score || 0} نقطة)` : ""}
+          ${bestReflex ? ` · ⚡ أسرع رقمك: <strong>${bestReflex} ms</strong>` : ""}
+        </div>`;
       $("podiumRest").innerHTML = sorted.slice(3).map((p, i) =>
         `<div class="scoreboard-row"><span>#${i + 4} ${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`
-      ).join("");
+      ).join("") + awardsHtml;
       $("podiumModal").classList.remove("hidden");
       SFX.win();
       launchConfetti(90);
@@ -3794,13 +4020,19 @@
     function startDrawRound() {
       if (!isHost) return;
       const ids = activeIds();
-      if (ids.length < 2) { showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!"); return; }
+      if (!ids.length) return;
       clearTimeout(drawTimer);
       clearTimeout(drawHintTimer);
-      const drawerId = ids[Math.floor(Math.random() * ids.length)];
+      const drawerId = ids[drawTurnIdx % ids.length];
+      drawTurnIdx++;
       const pool = getFilteredWordPacks();
-      const pack = pool[Math.floor(Math.random() * pool.length)];
-      const word = pack.words[Math.floor(Math.random() * pack.words.length)];
+      const allPairs = pool.flatMap(pk => pk.words.map(w => ({ cat: pk.cat, word: w })));
+      let availPairs = allPairs.filter(x => !usedDrawWords.includes(x.word));
+      if (!availPairs.length) { usedDrawWords = []; availPairs = allPairs; }
+      const chosen = availPairs[Math.floor(Math.random() * availPairs.length)];
+      usedDrawWords.push(chosen.word);
+      const pack = { cat: chosen.cat };
+      const word = chosen.word;
       const dur = getDrawDuration();
       drawState = { active: true, drawerId, word, hint: hintFor(word), cat: pack.cat, phase: "play",
         endsAt: Date.now() + dur, guessed: {}, order: 0, left: dur };
@@ -3872,6 +4104,7 @@
 
     function endDrawRound() {
       clearTimeout(drawTimer);
+      clearTimeout(drawHintTimer);
       if (!isHost || !drawState.active || drawState.phase !== "play") return;
       drawState.phase = "end";
       drawState.left = 0;
@@ -4027,9 +4260,25 @@
       if (data.type === "DRAW_STROKE") {
         if (drawState.phase === "play" && senderId === drawState.drawerId && data.seg) {
           const c = (x, lo, hi) => Math.max(lo, Math.min(hi, Number(x) || 0));
-          const seg = { x0: c(data.seg.x0, 0, 1), y0: c(data.seg.y0, 0, 1), x1: c(data.seg.x1, 0, 1), y1: c(data.seg.y1, 0, 1),
-            c: /^#[0-9a-fA-F]{6}$/.test(data.seg.c) ? data.seg.c : "#111111", w: c(data.seg.w, 1, 24) };
+          const seg = {
+            x0: c(data.seg.x0, 0, 1), y0: c(data.seg.y0, 0, 1),
+            x1: c(data.seg.x1, 0, 1), y1: c(data.seg.y1, 0, 1),
+            c: /^#[0-9a-fA-F]{6}$/.test(data.seg.c) ? data.seg.c : "#111111",
+            w: c(data.seg.w, 1, 40),
+            a: c(data.seg.a !== undefined ? data.seg.a : 1, 0.1, 1)
+          };
           broadcast({ type: "DRAW_STROKE", seg, from: senderId });
+        }
+        return true;
+      }
+      if (data.type === "DRAW_SPRAY") {
+        if (drawState.phase === "play" && senderId === drawState.drawerId && Array.isArray(data.dots)) {
+          const c = /^#[0-9a-fA-F]{6}$/.test(data.c) ? data.c : "#111111";
+          const dots = data.dots.slice(0, 40).map(d => ({
+            x: Math.max(0, Math.min(1, Number(d.x) || 0)),
+            y: Math.max(0, Math.min(1, Number(d.y) || 0))
+          }));
+          broadcast({ type: "DRAW_SPRAY", dots, c, from: senderId });
         }
         return true;
       }
@@ -4061,6 +4310,7 @@
         case "KICKED": wasKicked = true; SFX.error(); showToast("🚫 تم طردك من الغرفة"); resetToHome(); return true;
         case "DRAW_UPDATE": applyDrawState(data.state); return true;
         case "DRAW_STROKE": if (data.from !== myId) drawSeg(data.seg); return true;
+        case "DRAW_SPRAY": if (data.from !== myId) drawSprayDots(data.dots, data.c); return true;
         case "DRAW_CLEAR": resetDrawCanvas(); drawSnapshots = []; return true;
         case "DRAW_FILL": if (data.from !== myId) floodFillNormalized(data.x, data.y, data.c); return true;
         case "ROOM_SETTINGS":
@@ -4131,21 +4381,24 @@
       const drawerName = players[drawState.drawerId]?.name || "لاعب";
       const isDrawer = drawState.drawerId === myId;
       if (drawState.phase === "play") {
+        const soloTag = activeIds().length === 1 ? ' <span style="font-size:0.76rem; color:var(--cyan);">(وضع التدريب الحر)</span>' : '';
         info.innerHTML = isDrawer
-          ? `✏️ أنت ترسم الآن: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span>`
+          ? `✏️ أنت ترسم الآن: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span>${soloTag}`
           : `👀 ${escapeHtml(drawerName)} يرسم الآن · الفئة: <span style="color:var(--accent-2);">${escapeHtml(drawState.cat)}</span> · <span style="letter-spacing:3px;">${escapeHtml((drawState.hint || "").split("").join(" "))}</span>`;
       } else if (drawState.phase === "end") {
         info.innerHTML = `⏰ انتهت الجولة! الكلمة كانت: <span style="color:var(--success);">${escapeHtml(drawState.word)}</span>`;
       } else {
         info.textContent = "في انتظار المضيف لبدء الجولة";
       }
-      document.querySelectorAll(".draw-color, .brush-btn, #btnDrawClear, #btnDrawUndo, #btnDrawFill").forEach(el => {
-        el.style.display = canDraw() ? "" : "none";
-      });
-      $("btnDrawFill")?.classList.toggle("sel", fillMode);
+      const amDrawer = canDraw();
+      $("drawWrap")?.classList.toggle("drawer-large", amDrawer);
+      $("drawToolsPanel")?.classList.toggle("hidden", !amDrawer);
+      $("drawGuessBar")?.classList.toggle("hidden", amDrawer || drawState.phase !== "play");
       document.querySelectorAll(".draw-color").forEach(el => el.classList.toggle("sel", el.dataset.c === strokeColor));
+      document.querySelectorAll("[data-tool]").forEach(el => el.classList.toggle("sel", el.dataset.tool === drawTool));
       const sorted = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
-      $("drawScores").innerHTML = sorted.map(p => `<div class="scoreboard-row"><span>${escapeHtml(p.name)}</span><strong>${p.score || 0}</strong></div>`).join("");
+      $("drawScores").className = "compact-scores-strip";
+      $("drawScores").innerHTML = sorted.map(p => `<span class="compact-score-pill">${escapeHtml(p.name)}: <strong style="color:var(--warning);">${p.score || 0}</strong></span>`).join("");
       renderDrawTimer();
     }
 
@@ -4169,9 +4422,42 @@
 
     const drawCanvas = $("drawCanvas");
     const dctx = drawCanvas.getContext("2d");
+    let drawTool = "pen";
+    let drawZoom = 1, drawPanX = 0, drawPanY = 0;
+    let isPanning = false, panStart = null;
+
+    function applyDrawTransform() {
+      drawCanvas.style.transform = `translate(${drawPanX}px, ${drawPanY}px) scale(${drawZoom})`;
+      const zb = $("drawZoomBadge");
+      if (zb) zb.textContent = Math.round(drawZoom * 100) + "%";
+    }
+
+    function changeDrawZoom(delta) {
+      SFX.click();
+      drawZoom = Math.max(1, Math.min(3.5, +(drawZoom + delta).toFixed(2)));
+      if (drawZoom === 1) { drawPanX = 0; drawPanY = 0; }
+      applyDrawTransform();
+    }
+
+    function resetDrawZoom() {
+      SFX.click();
+      drawZoom = 1; drawPanX = 0; drawPanY = 0;
+      applyDrawTransform();
+    }
+
+    function setDrawTool(tool) {
+      SFX.click();
+      drawTool = tool;
+      fillMode = (tool === "fill");
+      document.querySelectorAll("[data-tool]").forEach(b => b.classList.toggle("sel", b.dataset.tool === tool));
+      drawCanvas.style.cursor = tool === "pan" ? "grab" : "crosshair";
+    }
+
     function resetDrawCanvas() {
       dctx.fillStyle = "#ffffff";
       dctx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+      drawZoom = 1; drawPanX = 0; drawPanY = 0;
+      applyDrawTransform();
     }
     function saveDrawSnapshot() {
       try {
@@ -4182,11 +4468,13 @@
     function setBrushSize(w) {
       SFX.click();
       strokeWidth = w;
-      document.querySelectorAll(".brush-btn").forEach(b => b.classList.toggle("sel", Number(b.dataset.w) === w));
+      document.querySelectorAll(".brush-btn[data-w]").forEach(b => b.classList.toggle("sel", Number(b.dataset.w) === w));
     }
     function drawSeg(seg) {
       if (!seg) return;
       const W = drawCanvas.width, H = drawCanvas.height;
+      dctx.save();
+      dctx.globalAlpha = seg.a !== undefined ? seg.a : 1;
       dctx.strokeStyle = seg.c;
       dctx.lineWidth = seg.w;
       dctx.lineCap = "round";
@@ -4195,6 +4483,32 @@
       dctx.moveTo(seg.x0 * W, seg.y0 * H);
       dctx.lineTo(seg.x1 * W, seg.y1 * H);
       dctx.stroke();
+      dctx.restore();
+    }
+    function drawSprayDots(dots, c) {
+      if (!dots || !dots.length) return;
+      const W = drawCanvas.width, H = drawCanvas.height;
+      dctx.save();
+      dctx.fillStyle = c || "#111111";
+      dots.forEach(d => {
+        dctx.fillRect(d.x * W, d.y * H, 2.2, 2.2);
+      });
+      dctx.restore();
+    }
+    function emitSprayAt(pt) {
+      const radius = (strokeWidth * 1.9) / drawCanvas.width;
+      const dots = [];
+      for (let i = 0; i < 18; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const r = Math.random() * radius;
+        dots.push({
+          x: Math.max(0, Math.min(1, pt.x + Math.cos(ang) * r)),
+          y: Math.max(0, Math.min(1, pt.y + Math.sin(ang) * r * (drawCanvas.width / drawCanvas.height)))
+        });
+      }
+      const c = strokeColor;
+      drawSprayDots(dots, c);
+      sendToHost({ type: "DRAW_SPRAY", dots, c });
     }
     function normPt(e) {
       const r = drawCanvas.getBoundingClientRect();
@@ -4233,48 +4547,70 @@
       dctx.putImageData(imgData, 0, 0);
     }
 
-    $("btnDrawFill").onclick = () => {
-      if (!canDraw()) return;
-      SFX.click();
-      fillMode = !fillMode;
-      $("btnDrawFill").classList.toggle("sel", fillMode);
-    };
-
     drawCanvas.addEventListener("pointerdown", (e) => {
       if (!canDraw()) return;
+      if (drawTool === "pan") {
+        isPanning = true;
+        panStart = { x: e.clientX - drawPanX, y: e.clientY - drawPanY };
+        e.preventDefault();
+        return;
+      }
       const pt = normPt(e);
-      if (fillMode) {
+      if (drawTool === "fill") {
         saveDrawSnapshot();
         floodFillNormalized(pt.x, pt.y, strokeColor);
         sendToHost({ type: "DRAW_FILL", x: pt.x, y: pt.y, c: strokeColor });
-        fillMode = false;
-        $("btnDrawFill").classList.remove("sel");
         e.preventDefault();
         return;
       }
       saveDrawSnapshot();
       drawing = true;
       lastPt = pt;
+      if (drawTool === "spray") emitSprayAt(pt);
       e.preventDefault();
     });
     drawCanvas.addEventListener("pointermove", (e) => {
+      if (isPanning && drawTool === "pan") {
+        const maxPan = (drawZoom - 1) * 180;
+        drawPanX = Math.max(-maxPan, Math.min(maxPan, e.clientX - panStart.x));
+        drawPanY = Math.max(-maxPan, Math.min(maxPan, e.clientY - panStart.y));
+        applyDrawTransform();
+        return;
+      }
       if (!drawing || !canDraw()) return;
       const p = normPt(e);
-      const seg = { x0: lastPt.x, y0: lastPt.y, x1: p.x, y1: p.y, c: strokeColor, w: strokeWidth };
+      if (drawTool === "spray") {
+        emitSprayAt(p);
+        lastPt = p;
+        return;
+      }
+      const isEraser = drawTool === "eraser";
+      const isMarker = drawTool === "marker";
+      const seg = {
+        x0: lastPt.x, y0: lastPt.y, x1: p.x, y1: p.y,
+        c: isEraser ? "#ffffff" : strokeColor,
+        w: isEraser ? Math.max(14, strokeWidth * 1.6) : (isMarker ? strokeWidth * 1.8 : strokeWidth),
+        a: isMarker ? 0.42 : 1
+      };
       lastPt = p;
       drawSeg(seg);
       sendToHost({ type: "DRAW_STROKE", seg });
     });
-    window.addEventListener("pointerup", () => { drawing = false; });
+    window.addEventListener("pointerup", () => { drawing = false; isPanning = false; });
     resetDrawCanvas();
 
     document.querySelectorAll(".draw-color").forEach(btn => {
       btn.onclick = () => {
         SFX.click();
         strokeColor = btn.dataset.c;
-        if (strokeColor === "#ffffff" && strokeWidth < 14) strokeWidth = 16;
+        if (drawTool === "eraser" || drawTool === "pan") setDrawTool("pen");
         renderDrawGame();
       };
+    });
+    $("drawCustomColor")?.addEventListener("input", (e) => {
+      strokeColor = e.target.value;
+      if (drawTool === "eraser" || drawTool === "pan") setDrawTool("pen");
+      document.querySelectorAll(".draw-color").forEach(el => el.classList.remove("sel"));
     });
     $("btnDrawUndo").onclick = () => {
       if (!canDraw() || !drawSnapshots.length) return;
@@ -4356,7 +4692,11 @@
 
     function wyrRealIds() { return activeIds(); }
     function wyrPickQuestion() {
-      return WYR_BANK[Math.floor(Math.random() * WYR_BANK.length)];
+      let avail = WYR_BANK.map((_, i) => i).filter(i => !usedWyrIdxs.includes(i));
+      if (!avail.length) { usedWyrIdxs = []; avail = WYR_BANK.map((_, i) => i); }
+      const pick = avail[Math.floor(Math.random() * avail.length)];
+      usedWyrIdxs.push(pick);
+      return WYR_BANK[pick];
     }
 
     function startWyrRound() {
@@ -4764,10 +5104,7 @@
 
     async function startSportRound() {
       if (!isHost) return;
-      if (activeIds().length < 2) {
-        showToast("⚠️ تحتاج إلى صديق واحد على الأقل في الغرفة!");
-        return;
-      }
+      if (!activeIds().length) return;
       clearTimeout(sportTimer);
       const arabCountries = ["الجزائر", "مصر", "المغرب"];
       const matchingIndices = FOOTBALL_PLAYERS.map((p, i) => {
@@ -5003,7 +5340,20 @@
       if (sportState.active && sportState.phase === "play") {
         const sec = Math.max(0, Math.ceil((sportState.endsAt - Date.now()) / 1000));
         el.textContent = `⏱ ${sec} ث`;
+        if (sec > 0 && sec <= 5 && el.dataset.lastTick !== String(sec)) {
+          el.dataset.lastTick = String(sec);
+          SFX.tick();
+        }
+        if (sec <= 8 && !sportState.guessed[myId]) {
+          const target = FOOTBALL_PLAYERS[sportState.playerIdx];
+          if (target && $("sportStatusText") && !$("sportStatusText").dataset.hintShown) {
+            $("sportStatusText").dataset.hintShown = "1";
+            $("sportStatusText").innerHTML = `💡 تلميح: يبدأ الاسم بحرف <span style="color:var(--warning);">${escapeHtml(target.name.charAt(0))}</span>`;
+          }
+        }
         updateSportBlur();
+      } else if ($("sportStatusText")) {
+        delete $("sportStatusText").dataset.hintShown;
       } else {
         el.textContent = "";
       }
@@ -5084,8 +5434,8 @@
         turnEndsAt: 0,
         lastAction: "",
         winnerText: "",
-        targetPoints,
-        matchPoints: keepMatchPts,
+        targetPoints: 0,
+        matchPoints: {},
         matchFinished: false
       };
       broadcastDominoState();
@@ -5179,7 +5529,10 @@
         consecutivePasses: 0,
         turnEndsAt: Date.now() + DOMINO_TURN_MS,
         lastAction: `🎴 تم توزيع القطع! الدور يبدأ عند ${seats[startIdx].name}`,
-        winnerText: ""
+        winnerText: "",
+        targetPoints,
+        matchPoints: keepMatchPts,
+        matchFinished: false
       };
 
       broadcast({ type: "DOMINO_SFX", kind: "shuffle" });
@@ -5288,19 +5641,20 @@
       hand.splice(tileIdx, 1);
       const isDouble = tile.a === tile.b;
 
+      dominoState.board.forEach(x => { x.isLast = false; });
       if (dominoState.board.length === 0) {
-        dominoState.board.push({ a: tile.a, b: tile.b, left: tile.a, right: tile.b, isDouble });
+        dominoState.board.push({ a: tile.a, b: tile.b, left: tile.a, right: tile.b, isDouble, isLast: true });
       } else if (side === "left") {
         const target = dominoState.board[0].left;
         const placed = (tile.b === target)
-          ? { a: tile.a, b: tile.b, left: tile.a, right: tile.b, isDouble }
-          : { a: tile.a, b: tile.b, left: tile.b, right: tile.a, isDouble };
+          ? { a: tile.a, b: tile.b, left: tile.a, right: tile.b, isDouble, isLast: true }
+          : { a: tile.a, b: tile.b, left: tile.b, right: tile.a, isDouble, isLast: true };
         dominoState.board.unshift(placed);
       } else {
         const target = dominoState.board[dominoState.board.length - 1].right;
         const placed = (tile.a === target)
-          ? { a: tile.a, b: tile.b, left: tile.a, right: tile.b, isDouble }
-          : { a: tile.a, b: tile.b, left: tile.b, right: tile.a, isDouble };
+          ? { a: tile.a, b: tile.b, left: tile.a, right: tile.b, isDouble, isLast: true }
+          : { a: tile.a, b: tile.b, left: tile.b, right: tile.a, isDouble, isLast: true };
         dominoState.board.push(placed);
       }
 
@@ -5364,6 +5718,7 @@
       dominoState.phase = "end";
       let winText = "";
       let winnerIds = [];
+      let resolvedWinnerSeat = winnerSeat;
 
       if (!isBlocked && winnerSeat) {
         if (dominoState.mode === "2v2") {
@@ -5381,6 +5736,7 @@
           .map(s => ({ seat: s, sum: handPipSum(dominoState.hands[s.id]) }))
           .sort((a, b) => a.sum - b.sum);
         const topSeat = ranked[0].seat;
+        resolvedWinnerSeat = topSeat;
         if (dominoState.mode === "2v2") {
           const teamName = topSeat.team === 0 ? "الفريق الأزرق 🔵" : "الفريق الذهبي 🟡";
           const mates = dominoState.seats.filter(s => s.team === topSeat.team);
@@ -5394,9 +5750,9 @@
 
       // Calculate remaining pips of losers for 100-point cumulative mode
       let roundEarnedPips = 0;
-      if (dominoState.targetPoints > 0) {
+      if (dominoState.targetPoints > 0 && resolvedWinnerSeat) {
         if (dominoState.mode === "2v2") {
-          const winTeam = winnerSeat ? winnerSeat.team : 0;
+          const winTeam = resolvedWinnerSeat.team;
           dominoState.seats.filter(s => s.team !== winTeam).forEach(s => {
             roundEarnedPips += handPipSum(dominoState.hands[s.id]);
           });
@@ -5408,16 +5764,16 @@
             dominoState.matchFinished = true;
             winText = `👑 مبروك! حسم الفريق المباراة بـ ${totalPts} نقطة!`;
           }
-        } else if (winnerSeat) {
-          dominoState.seats.filter(s => s.id !== winnerSeat.id).forEach(s => {
+        } else {
+          dominoState.seats.filter(s => s.id !== resolvedWinnerSeat.id).forEach(s => {
             roundEarnedPips += handPipSum(dominoState.hands[s.id]);
           });
-          dominoState.matchPoints[winnerSeat.id] = (dominoState.matchPoints[winnerSeat.id] || 0) + roundEarnedPips;
-          const totalPts = dominoState.matchPoints[winnerSeat.id];
+          dominoState.matchPoints[resolvedWinnerSeat.id] = (dominoState.matchPoints[resolvedWinnerSeat.id] || 0) + roundEarnedPips;
+          const totalPts = dominoState.matchPoints[resolvedWinnerSeat.id];
           winText += ` (+${roundEarnedPips} نقطة · المجموع: ${totalPts}/${dominoState.targetPoints})`;
           if (totalPts >= dominoState.targetPoints) {
             dominoState.matchFinished = true;
-            winText = `👑 مبروك! ${winnerSeat.name} وصل إلى ${totalPts} نقطة وفاز بالمباراة!`;
+            winText = `👑 مبروك! ${resolvedWinnerSeat.name} وصل إلى ${totalPts} نقطة وفاز بالمباراة!`;
           }
         }
       }
@@ -5446,7 +5802,10 @@
         myHand: dominoState.hands[pid] || [],
         left,
         lastAction: dominoState.lastAction,
-        winnerText: dominoState.winnerText
+        winnerText: dominoState.winnerText,
+        allHands: dominoState.phase === "end"
+          ? dominoState.seats.map(s => ({ name: s.name, hand: dominoState.hands[s.id] || [] }))
+          : null
       };
     }
 
@@ -5605,16 +5964,16 @@
             const stepW = t.isDouble ? VW : HW;
             if (cx > 0 && cx + stepW > maxRowW) {
               // Corner turn down on the right end
-              placed.push({ x: cx - VW, y: rowY + HH, cls: "vert", first: t.left, second: t.right });
+              placed.push({ x: cx - VW, y: rowY + HH, cls: "vert", first: t.left, second: t.right, isLast: t.isLast });
               rowY = rowY + HH + VH - HH; // = rowY + 32
               cx = cx - VW;
               dir = -1;
             } else {
               if (t.isDouble) {
-                placed.push({ x: cx, y: rowY - 8, cls: "vert", first: t.left, second: t.right });
+                placed.push({ x: cx, y: rowY - 8, cls: "vert", first: t.left, second: t.right, isLast: t.isLast });
                 cx += VW;
               } else {
-                placed.push({ x: cx, y: rowY, cls: "horiz", first: t.left, second: t.right });
+                placed.push({ x: cx, y: rowY, cls: "horiz", first: t.left, second: t.right, isLast: t.isLast });
                 cx += HW;
               }
             }
@@ -5622,16 +5981,16 @@
             const stepW = t.isDouble ? VW : HW;
             if (cx - stepW < 0) {
               // Corner turn down on the left end
-              placed.push({ x: cx, y: rowY + HH, cls: "vert", first: t.left, second: t.right });
+              placed.push({ x: cx, y: rowY + HH, cls: "vert", first: t.left, second: t.right, isLast: t.isLast });
               rowY = rowY + HH + VH - HH;
               cx = cx + VW;
               dir = 1;
             } else {
               if (t.isDouble) {
-                placed.push({ x: cx - VW, y: rowY - 8, cls: "vert", first: t.left, second: t.right });
+                placed.push({ x: cx - VW, y: rowY - 8, cls: "vert", first: t.left, second: t.right, isLast: t.isLast });
                 cx -= VW;
               } else {
-                placed.push({ x: cx - HW, y: rowY, cls: "horiz rtl-tile", first: t.left, second: t.right });
+                placed.push({ x: cx - HW, y: rowY, cls: "horiz rtl-tile", first: t.left, second: t.right, isLast: t.isLast });
                 cx -= HW;
               }
             }
@@ -5655,7 +6014,7 @@
         const tilesHtml = placed.map(p => {
           const px = p.x - minX;
           const py = p.y - minY;
-          return `<div class="dom-tile placed ${p.cls}" style="left:${px}px; top:${py}px;">${renderDominoHalfHtml(p.first)}${renderDominoHalfHtml(p.second)}</div>`;
+          return `<div class="dom-tile placed ${p.cls}${p.isLast ? ' last-played' : ''}" style="left:${px}px; top:${py}px;">${renderDominoHalfHtml(p.first)}${renderDominoHalfHtml(p.second)}</div>`;
         }).join("");
 
         boardEl.innerHTML = `<div class="domino-chain-stage" style="width:${chainW}px; height:${chainH}px; transform:scale(${scale.toFixed(3)});">${tilesHtml}</div>`;
@@ -5685,6 +6044,12 @@
       if (dominoView.phase === "end") {
         $("dominoResultBox").classList.remove("hidden");
         $("dominoResultText").textContent = dominoView.winnerText;
+        const allHandsEl = $("dominoAllHandsBox");
+        if (allHandsEl) {
+          allHandsEl.innerHTML = (dominoView.allHands || [])
+            .map(h => `${escapeHtml(h.name)}: ${h.hand.length ? h.hand.map(t => `[${t.a}|${t.b}]`).join(" ") : "✅ أنهى"}`)
+            .join(" · ");
+        }
       } else {
         $("dominoResultBox").classList.add("hidden");
       }
@@ -5735,12 +6100,22 @@
       sendToHost({ type: "DOMINO_PASS" });
     }
 
+    window.addEventListener("resize", () => {
+      if (currentScreenId === "screenGameDomino" && dominoView.active && dominoView.phase !== "setup") {
+        renderDominoGame();
+      }
+    });
+
     setInterval(() => {
       const badge = $("dominoTimerBadge");
       if (!badge) return;
       if (dominoView.active && dominoView.phase === "play" && dominoView.turnEndsAt) {
         const sec = Math.max(0, Math.ceil((dominoView.turnEndsAt - Date.now()) / 1000));
         badge.textContent = `⏱ ${sec} ث`;
+        if (sec > 0 && sec <= 5 && badge.dataset.lastTick !== String(sec)) {
+          badge.dataset.lastTick = String(sec);
+          SFX.tick();
+        }
       } else {
         badge.textContent = "";
       }
@@ -5796,7 +6171,11 @@
 
     function startMltRound() {
       if (!isHost) return;
-      const q = MLT_QUESTIONS[Math.floor(Math.random() * MLT_QUESTIONS.length)];
+      let avail = MLT_QUESTIONS.map((_, i) => i).filter(i => !usedMltIdxs.includes(i));
+      if (!avail.length) { usedMltIdxs = []; avail = MLT_QUESTIONS.map((_, i) => i); }
+      const pick = avail[Math.floor(Math.random() * avail.length)];
+      usedMltIdxs.push(pick);
+      const q = MLT_QUESTIONS[pick];
       mltState = { active: true, q, votes: {}, revealed: false };
       broadcast({ type: "MLT_UPDATE", state: mltState });
     }
