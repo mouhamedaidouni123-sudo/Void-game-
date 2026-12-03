@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VOID PARTY — ألعاب الفويد الجماعية</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -64,7 +64,7 @@
 
     .wheel-wrap {
       position: relative;
-      width: 240px;
+      width: min(240px, 70vw);
       height: 240px;
       margin: 12px auto;
     }
@@ -152,7 +152,7 @@
     body {
       background-color: var(--bg-main);
       color: var(--text-main);
-      min-height: 100vh;
+      min-height: 100vh; min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1316,7 +1316,7 @@
 
     .sport-img-box {
       position: relative;
-      width: 210px;
+      width: min(210px, 70vw);
       height: 240px;
       margin: 10px auto;
       border-radius: 18px;
@@ -3217,8 +3217,21 @@
       $("btnCreateRoom").disabled = true;
 
       peer = new Peer(ROOM_PREFIX + code, buildPeerConfig(false));
+      const attemptPeer = peer;
+      let createOpened = false;
+      // مهلة: إذا لم يكتمل الإنشاء خلال 15 ثانية نعيد الزر ونوضح السبب
+      const createGuard = setTimeout(() => {
+        if (createOpened || peer !== attemptPeer) return;
+        showToast("⏳ لم يكتمل إنشاء الغرفة. تحقق من الإنترنت وحاول مجدداً.");
+        setConnStatus(false, "فشل إنشاء الغرفة");
+        $("btnCreateRoom").disabled = false;
+        try { attemptPeer.destroy(); } catch (e) {}
+        peer = null;
+      }, 15000);
 
       peer.on("open", (id) => {
+        createOpened = true;
+        clearTimeout(createGuard);
         $("btnCreateRoom").disabled = false;
         myId = id;
         if (!players[myId]) {
@@ -3523,6 +3536,7 @@
 
     function handleHostReceive(senderId, data) {
       if (!data || !data.type) return;
+      if (players[senderId] && players[senderId].spectator && !["PING", "JOIN", "CHAT", "REACT"].includes(data.type)) return;
       if (data.type === "PING") {
         const conn = guestConns[senderId];
         if (conn && conn.open && data.ts) {
@@ -3550,7 +3564,8 @@
         let cleanName = String(data.name || "لاعب").trim().slice(0, 16) || "لاعب";
         const oldKey = Object.keys(players).find(k => players[k].offline && players[k].name === cleanName);
         let keptScore = 0;
-        if (oldKey) { keptScore = players[oldKey].score || 0; delete players[oldKey]; }
+        let keptSpectator = anyGameRunning();
+        if (oldKey) { keptScore = players[oldKey].score || 0; keptSpectator = !!players[oldKey].spectator; delete players[oldKey]; }
         else {
           const existingNames = new Set(Object.values(players).filter(p => p.id !== senderId).map(p => p.name.toLowerCase()));
           if (existingNames.has(cleanName.toLowerCase())) {
@@ -3565,11 +3580,18 @@
           name: cleanName,
           isHost: false,
           score: keptScore,
+          spectator: keptSpectator,
           ready: false,
           title: String(data.title || "✨ عضو جديد").slice(0, 24)
         };
-        if (!playerOrder.includes(senderId)) playerOrder.push(senderId);
+        if (!keptSpectator && !playerOrder.includes(senderId)) playerOrder.push(senderId);
         playerOrder = playerOrder.filter(id => players[id]);
+        if (keptSpectator && guestConns[senderId] && guestConns[senderId].open) {
+          guestConns[senderId].send({ type: "CHAT", sender: "النظام", text: "👁️ تشاهد الجولة الحالية، ستشارك في الجولة القادمة.", sys: true });
+        }
+        if (migrationResetPending && guestConns[senderId] && guestConns[senderId].open) {
+          guestConns[senderId].send({ type: "RETURN_LOBBY" });
+        }
         broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
         broadcast({ type: "ROOM_SETTINGS", settings: roomSettings });
         if (isNew) {
@@ -3577,7 +3599,7 @@
         }
       }
       else if (data.type === "CHAT") {
-        if (handleGuessChat(senderId, data.text)) return;
+        if (!(players[senderId] && players[senderId].spectator) && handleGuessChat(senderId, data.text)) return;
         const senderName = players[senderId]?.name || "لاعب";
         broadcast({ type: "CHAT", sender: senderName, text: data.text });
       }
@@ -3608,8 +3630,79 @@
       }
     }
 
+
+    // ===== النقاط الإجمالية المحفوظة في المتصفح =====
+    const LIFE_KEY = "void_lifetime_points";
+    let lifeRoom = null, lastMyScore = 0, lastGameKey = null;
+    const GAME_LABELS = { spy: "الجاسوس", reflex: "تحدي البرق", draw: "رسم وتخمين", wyr: "أيهما تفضّل؟", lie: "الكذبة", sport: "خمّن اللاعب", domino: "الدومينو", meme: "الميم", mlt: "أكذوبة" };
+    function lifetimePoints() { return Number(localStorage.getItem(LIFE_KEY) || 0) || 0; }
+    function trackLifetime(pl) {
+      const me = pl && myId && pl[myId];
+      if (!me) return;
+      const cur = me.score || 0;
+      if (lifeRoom !== roomCode) { lifeRoom = roomCode; lastMyScore = cur; renderLifetime(); return; }
+      if (cur > lastMyScore) {
+        try { localStorage.setItem(LIFE_KEY, String(lifetimePoints() + cur - lastMyScore)); } catch (e) {}
+        renderLifetime();
+      }
+      lastMyScore = cur;
+    }
+    function renderLifetime() {
+      let el = document.getElementById("lifetimeLine");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "lifetimeLine";
+        el.style.cssText = "text-align:center;font-weight:800;margin:6px 0;color:var(--accent)";
+        const home = document.getElementById("screenHome");
+        if (home) home.prepend(el);
+      }
+      el.textContent = "🏆 إجمالي نقاطك: " + lifetimePoints();
+    }
+    renderLifetime();
+
+    // ===== زر إعادة آخر لعبة وزر «كيف تُلعب؟» في اللوبي =====
+    (function addLobbyExtras() {
+      const lobby = document.getElementById("screenLobby");
+      if (!lobby) return;
+      const rb = document.createElement("button");
+      rb.id = "btnRematch";
+      rb.className = "btn-secondary host-only";
+      rb.style.cssText = "width:100%;margin:6px 0;display:none";
+      rb.onclick = () => { if (lastGameKey) requestStartGame(lastGameKey); };
+      const rules = document.createElement("button");
+      rules.id = "btnRules";
+      rules.className = "btn-secondary";
+      rules.style.cssText = "width:100%;margin:6px 0";
+      rules.textContent = "❓ كيف تُلعب؟";
+      rules.onclick = showRules;
+      lobby.prepend(rules);
+      lobby.prepend(rb);
+      setInterval(() => {
+        rb.textContent = "🔁 إعادة آخر لعبة: " + (GAME_LABELS[lastGameKey] || "");
+        rb.style.display = (lastGameKey && isHost && !anyGameRunning()) ? "" : "none";
+      }, 700);
+    })();
+
+    function showRules() {
+      const o = document.createElement("div");
+      o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px";
+      o.innerHTML = `<div class="card" style="max-width:420px;max-height:85vh;overflow:auto;line-height:1.8;font-size:0.9rem;">
+        <h3 style="margin-top:0">❓ كيف تُلعب؟</h3>
+        <p><b>🕵️ الجاسوس:</b> الكل يعرف الكلمة إلا الجاسوس. ناقشوا بالشات ثم صوّتوا على الجاسوس.</p>
+        <p><b>⚡ تحدي البرق:</b> انتظر الإشارة واضغط فوراً. الأسرع 3 نقاط، ثم 2 و1.</p>
+        <p><b>🎨 رسم وتخمين:</b> واحد يرسم الكلمة والباقون يخمّنون بالشات. الأسرع يأخذ أكثر.</p>
+        <p><b>🤔 أيهما تفضّل؟:</b> صوّت سراً ثم توقّع الخيار الأكثر شعبية.</p>
+        <p><b>🤥 الكذبة:</b> اكتب جملة عنك حقيقية أو كاذبة، ثم خمّنوا: صادقة أم كاذبة؟</p>
+        <p><b>⚽ خمّن اللاعب:</b> تلميحات عن لاعب كرة قدم، اكتب اسمه في الشات قبل الآخرين.</p>
+        <p style="font-size:0.8rem;color:var(--text-muted)">المشاهد الذي ينضم أثناء الجولة يلعب في الجولة التالية. إذا خرج المضيف يصبح أول لاعب في القائمة مضيفاً.</p>
+        <button class="btn-primary" style="width:100%">حسناً</button></div>`;
+      o.onclick = (e) => { if (e.target === o || e.target.tagName === "BUTTON") o.remove(); };
+      document.body.appendChild(o);
+    }
+
     function handleClientReceive(data) {
       if (!data || !data.type) return;
+      if (data.type === "PLAYERS_UPDATE") trackLifetime(data.players);
       if (data.type === "PONG" && data.ts) {
         updatePingBadge(Math.max(1, Date.now() - Number(data.ts)));
         return;
@@ -3702,7 +3795,7 @@
           <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
             ${p.isHost ? '<span class="tag">HOST</span>' : ''}
             ${(!p.isHost && !p.offline && p.ready) ? '<span class="ready-badge">جاهز ✔</span>' : ''}
-            ${p.offline ? '<span class="tag">غير متصل</span>' : ''}
+            ${p.offline ? '<span class="tag">غير متصل</span>' : ''}${p.spectator ? '<span class="tag">👁️ مشاهد</span>' : ''}
             <span class="pscore">${p.score || 0}</span>
             ${(isHost && p.id !== myId) ? `<button type="button" class="kick-btn" title="طرد اللاعب" onclick="event.stopPropagation(); confirmKick('${escapeHtml(p.id)}')">✕</button>` : ''}
           </div>
@@ -3782,6 +3875,8 @@
         showToast("⚠️ فقط منشئ الغرفة يمكنه بدء اللعبة");
         return;
       }
+      lastGameKey = gameKey;
+      activateSpectators();
       const playerIds = activeIds();
       const soloAllowed = ["domino", "reflex", "sport", "draw"].includes(gameKey);
       if (!soloAllowed && playerIds.length < 2) {
@@ -3888,6 +3983,7 @@
       clearTimeout(sportTimer);
       stopDominoTimers();
       dominoState.active = false;
+      activateSpectators();
       broadcast({ type: "RETURN_LOBBY" });
     }
 
@@ -3935,7 +4031,7 @@
       });
 
       const myVote = spyState.votes[myId];
-      $("spyVoteButtons").innerHTML = Object.values(players).map(p => {
+      $("spyVoteButtons").innerHTML = Object.values(players).filter(p => !p.spectator).map(p => {
         const count = voteCounts[p.id] || 0;
         const isSelected = myVote === p.id;
         const hasVoted = spyState.votes[p.id] !== undefined;
@@ -4155,7 +4251,7 @@
       return false;
     }
 
-    function activeIds() { return Object.keys(players).filter(id => !players[id].offline); }
+    function activeIds() { return Object.keys(players).filter(id => !players[id].offline && !players[id].spectator); }
     function addScore(id, n) {
       if (players[id]) players[id].score = (players[id].score || 0) + n;
     }
@@ -4821,6 +4917,50 @@
       if (drawState.active && drawState.drawerId === pid) endDrawRound();
     }
 
+    // ----- تأكيد الطرد من زر ✕ بجانب اسم اللاعب (المضيف فقط)
+    function confirmKick(pid) {
+      if (!isHost || pid === myId || !players[pid]) return;
+      const name = players[pid].name;
+      if (confirm(`طرد ${name} من الغرفة؟`)) kickPlayer(pid);
+    }
+
+    // ----- عرض ردّ الفعل (إيموجي + اسم المرسل) فوق الشاشة لثانيتين
+    function showReaction(name, emoji) {
+      const layer = document.getElementById("reactLayer");
+      if (!layer) return;
+      const d = document.createElement("div");
+      d.className = "react-float";
+      d.style.left = (10 + Math.random() * 80) + "%";
+      d.innerHTML = `${escapeHtml(emoji)}<small>${escapeHtml(name || "لاعب")}</small>`;
+      layer.appendChild(d);
+      setTimeout(() => d.remove(), 2200);
+    }
+
+    let migrationResetPending = false;
+    function activateSpectators() {
+      let changed = false;
+      Object.values(players).forEach(p => {
+        if (p.spectator) { p.spectator = false; changed = true; }
+      });
+      Object.keys(players).forEach(pid => { if (!playerOrder.includes(pid)) playerOrder.push(pid); });
+      playerOrder = playerOrder.filter(pid => players[pid]);
+      if (changed) broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
+    }
+    function anyGameRunning() {
+      return !!(drawState.active || wyrState.active || lieState.active || spyState.active ||
+        mltState.active || memeState.active || sportState.active || dominoState.active);
+    }
+    function resetGamesAfterMigration() {
+      cancelAutoNext();
+      clearTimeout(drawTimer);
+      clearTimeout(drawHintTimer);
+      clearTimeout(reflexTimeout);
+      clearTimeout(sportTimer);
+      stopDominoTimers();
+      drawState.active = false; wyrState.active = false; lieState.active = false; spyState.active = false;
+      mltState.active = false; memeState.active = false; sportState.active = false; dominoState.active = false;
+    }
+
     function promoteToNewHost(attempt = 1) {
       if (attempt > 4) {
         showToast("❌ تعذّر نقل استضافة الغرفة");
@@ -4829,8 +4969,11 @@
       }
       setConnStatus("reconnecting", "نقل الاستضافة إليك...");
       const oldPlayers = { ...players };
+      const oldSelfId = myId;
+      const oldOrder = [...(playerOrder || [])];
       const oldHostId = Object.keys(oldPlayers).find(id => oldPlayers[id].isHost);
       if (oldHostId) delete oldPlayers[oldHostId];
+      migrationResetPending = anyGameRunning();
 
       try { if (peer) peer.destroy(); } catch (e) {}
       peer = new Peer(ROOM_PREFIX + roomCode, buildPeerConfig(false));
@@ -4839,13 +4982,27 @@
         isHost = true;
         myId = id;
         players = {};
-        if (oldPlayers[myId]) {
-          players[myId] = { ...oldPlayers[myId], id: myId, isHost: true, offline: false };
-        } else {
-          const prevMe = Object.values(oldPlayers).find(p => p.name === myName);
-          players[myId] = { id: myId, name: myName, isHost: true, score: prevMe?.score || 0, ready: true, title: computeTitleFromStats(getMyStats()) };
-        }
-        playerOrder = [myId];
+        const selfEntry = oldPlayers[oldSelfId] || Object.values(oldPlayers).find(p => p.name === myName);
+        players[myId] = { id: myId, name: myName, isHost: true, score: selfEntry?.score || 0, ready: true, title: computeTitleFromStats(getMyStats()) };
+        // استعادة بقية اللاعبين كمنقطعين مؤقتاً: يعودون بالاسم ويحتفظون بنقاطهم
+        const restored = [];
+        Object.keys(oldPlayers).forEach(oid => {
+          if (oid === oldSelfId || !oldPlayers[oid]) return;
+          players[oid] = { ...oldPlayers[oid], id: oid, isHost: false, offline: true, ready: false };
+          restored.push(oid);
+        });
+        playerOrder = [myId, ...oldOrder.filter(oid => restored.includes(oid)), ...restored.filter(oid => !oldOrder.includes(oid))];
+        resetGamesAfterMigration();
+        setTimeout(() => {
+          let removed = false;
+          restored.forEach(oid => {
+            if (players[oid] && players[oid].offline) { delete players[oid]; removed = true; }
+          });
+          if (removed) {
+            playerOrder = playerOrder.filter(pid => players[pid]);
+            broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
+          }
+        }, 60000);
         guestConns = {};
         setConnStatus("connected", "مضيف الغرفة الجديد 👑");
         $("hostHint").textContent = "تم نقل استضافة الغرفة إليك تلقائياً بعد خروج المضيف السابق!";
@@ -7232,7 +7389,7 @@
       Object.values(mltState.votes || {}).forEach(id => { counts[id] = (counts[id] || 0) + 1; });
       const myVote = mltState.votes?.[myId];
 
-      $("mltVoteGrid").innerHTML = Object.values(players).map(p => {
+      $("mltVoteGrid").innerHTML = Object.values(players).filter(p => !p.spectator).map(p => {
         const sel = myVote === p.id;
         const c = mltState.revealed ? `${counts[p.id] || 0} صوت` : (sel ? "✔" : "");
         return `
