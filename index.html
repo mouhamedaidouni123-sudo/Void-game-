@@ -61,6 +61,99 @@
     }
     .app-mlt { background: linear-gradient(135deg, #e11d48, #881337); }
     .app-meme { background: linear-gradient(135deg, #f97316, #c2410c); }
+    .app-lg { background: linear-gradient(135deg, #4c1d95, #1e1b4b); }
+    .lg-banner {
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      margin-bottom: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: background 0.3s ease;
+    }
+    .lg-banner.night { background: linear-gradient(135deg, rgba(30,27,75,0.95), rgba(76,29,149,0.75)); }
+    .lg-banner.day { background: linear-gradient(135deg, rgba(180,83,9,0.45), rgba(245,158,11,0.25)); }
+    .lg-banner.hunter { background: linear-gradient(135deg, rgba(153,27,27,0.85), rgba(127,29,29,0.65)); }
+    .lg-banner.end { background: linear-gradient(135deg, rgba(6,95,70,0.85), rgba(16,185,129,0.35)); }
+    .lg-role-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .lg-private-box {
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+    .lg-action-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .lg-players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lg-pcard {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .lg-pcard.dead {
+      opacity: 0.62;
+      background: rgba(24,24,27,0.65);
+    }
+    .lg-pcard.selected {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+    .lg-log-box {
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      max-height: 120px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+    .lg-role-checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .lg-check-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
 
     .wheel-wrap {
       position: relative;
@@ -2162,6 +2255,7 @@
       <button class="qnav-btn" data-nav="domino" onclick="quickSwitchGame('domino')">🁫 دومينو</button>
       <button class="qnav-btn" data-nav="mlt" onclick="quickSwitchGame('mlt')">🎭 من فينا</button>
       <button class="qnav-btn" data-nav="meme" onclick="quickSwitchGame('meme')">😂 الميمز</button>
+      <button class="qnav-btn" data-nav="lg" onclick="quickSwitchGame('lg')">🐺 المستذئبون</button>
     </nav>
 
     <!-- Screen 1: Welcome / Connect -->
@@ -2182,7 +2276,7 @@
           <div class="void-server-desc">مجتمع وصالة ألعاب الفويد الجماعية — الجميع مرحّب بهم للّعب والتحدي!</div>
           <div class="void-meta-row">
             <span><span class="void-dot-online"></span>متاح للعب الفوري</span>
-            <span>🎮 9 ألعاب جماعية</span>
+            <span>🎮 10 ألعاب جماعية</span>
             <span>🔊 صوت وتفاعل حي</span>
           </div>
         </div>
@@ -2214,6 +2308,7 @@
           <div class="game-app" onclick="quickCreateFromApp('domino')"><div class="app-icon app-domino">🁫</div><span class="app-name">الدومينو</span></div>
           <div class="game-app" onclick="quickCreateFromApp('mlt')"><div class="app-icon app-mlt">🎭</div><span class="app-name">من فينا؟</span></div>
           <div class="game-app" onclick="quickCreateFromApp('meme')"><div class="app-icon app-meme">😂</div><span class="app-name">الميمز</span></div>
+          <div class="game-app" onclick="quickCreateFromApp('lg')"><div class="app-icon app-lg">🐺</div><span class="app-name">المستذئبون</span></div>
         </div>
       </div>
     </section>
@@ -2291,6 +2386,10 @@
         <button type="button" class="game-app" onclick="requestStartGame('meme')">
           <div class="app-icon app-meme">😂</div>
           <span class="app-name">الميمز</span>
+        </button>
+        <button type="button" class="game-app" onclick="requestStartGame('lg')">
+          <div class="app-icon app-lg">🐺</div>
+          <span class="app-name">المستذئبون</span>
         </button>
       </div>
 
@@ -2788,6 +2887,94 @@
       <div id="memeScores" class="compact-scores-strip"></div>
     </section>
 
+    <!-- Game 10: Loup-Garou VOID Edition (المستذئبون) -->
+    <section id="screenGameLg" class="card hidden">
+      <div class="game-topbar">
+        <span style="font-weight: 800; color: var(--accent-2);">🐺 المستذئبون — VOID Edition</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="lgTimerBadge" class="badge" style="font-size:0.78rem;">--:--</span>
+          <button class="btn-secondary host-only" style="padding: 6px 12px; font-size: 0.8rem;" onclick="requestReturnLobby()">العودة للوبي</button>
+        </div>
+      </div>
+
+      <!-- Setup Box -->
+      <div id="lgSetupBox" class="hidden">
+        <div class="lg-banner night">
+          <div style="font-weight:900; font-size:1rem;">🌙 إعداد أدوار المستذئبون (VOID)</div>
+          <div id="lgSetupHint" style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">اختر الأدوار الخاصة ثم ابدأ توزيع البطاقات</div>
+        </div>
+        <div class="host-only">
+          <div style="font-size:0.78rem; color:var(--accent-2); font-weight:700; margin-top:6px;">🐺 أدوار الذئاب الخاصة:</div>
+          <div class="lg-role-checks">
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptLoupNoir" checked /> 🖤 الذئب الأسود</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptLoupRouge" checked /> ❤️‍🔥 الذئب الأحمر</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptLoupVert" /> 💚 الذئب الأخضر</label>
+          </div>
+          <div style="font-size:0.78rem; color:var(--accent-2); font-weight:700; margin-top:6px;">🏘️ أدوار القرية والمحايدين:</div>
+          <div class="lg-role-checks">
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptDetective" checked /> 🔍 المحقق</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptAlchemist" checked /> 🧪 الخيميائي</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptGuard" checked /> 🛡️ الحارس</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptCorbeau" checked /> 🐦‍⬛ الغراب</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptPretre" /> ⛪ الكاهن</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptDragon" /> 🐉 التنين</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptTripleFace" /> 🎭 ثلاثي الوجوه</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptDictateur" /> 👑 الحاكم</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptAlien" /> 👽 الفضائي</label>
+            <label class="lg-check-pill"><input type="checkbox" id="lgOptHunter" checked /> 🏹 الصياد</label>
+          </div>
+          <button type="button" class="btn-primary btn-full" onclick="startLgMatch()">▶️ توزيع البطاقات وبدء اللعب</button>
+        </div>
+      </div>
+
+      <!-- Play Area -->
+      <div id="lgPlayArea" class="hidden">
+        <div id="lgPhaseBanner" class="lg-banner night">
+          <div id="lgPhaseTitle" style="font-weight:900; font-size:1.05rem;">---</div>
+          <div id="lgPhaseSub" style="font-size:0.83rem; color:var(--text-muted); margin-top:3px;">---</div>
+        </div>
+
+        <div id="lgRoleBox" class="lg-role-card" onclick="toggleLgRoleMask()">
+          <div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">بطاقتك السرية (اضغط للإخفاء/الإظهار)</div>
+            <div id="lgMyRoleTitle" style="font-weight:900; font-size:1rem; margin-top:2px;">---</div>
+            <div id="lgMyRoleDesc" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">---</div>
+          </div>
+          <span id="lgRoleEye" style="font-size:1.2rem;">👁️</span>
+        </div>
+
+        <div id="lgPrivateHint" class="lg-private-box hidden"></div>
+
+        <!-- Role-specific action controls -->
+        <div id="lgRoleActionBar" class="lg-action-bar hidden"></div>
+
+        <!-- Alien Guess Role Selector -->
+        <div id="lgAlienGuessBox" class="hidden" style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:12px; padding:9px; margin-bottom:10px;">
+          <div style="font-size:0.8rem; font-weight:700; margin-bottom:6px;">👽 اختر الدور الذي تتوقعه للاعب قبل الضغط على «تخمين»:</div>
+          <select id="lgAlienRoleSelect" style="width:100%; padding:7px; border-radius:8px; background:var(--bg-main); color:#fff; border:1px solid var(--border);"></select>
+        </div>
+
+        <!-- Alchemist (Night 2) Actions -->
+        <div id="lgWitchActions" class="hidden lg-action-bar">
+          <button type="button" id="btnLgWitchHeal" class="btn-primary" style="flex:1; padding:8px 10px; font-size:0.82rem;" onclick="lgWitchHealAction()">💚 جرعة العلاج</button>
+          <button type="button" id="btnLgWitchPoisonMode" class="btn-secondary" style="flex:1; padding:8px 10px; font-size:0.82rem;" onclick="toggleLgWitchPoisonMode()">☠️ جرعة السم</button>
+          <button type="button" id="btnLgWitchDone" class="btn-secondary" style="padding:8px 12px; font-size:0.82rem;" onclick="lgWitchFinish()">⏭️ إنهاء الدور</button>
+        </div>
+
+        <div id="lgPlayersGrid" class="lg-players-grid"></div>
+
+        <div id="lgLogBox" class="lg-log-box hidden"></div>
+
+        <div id="lgHostControls" class="host-only" style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <button type="button" id="btnLgNudge" class="btn-secondary" style="padding:7px 12px; font-size:0.8rem;" onclick="hostNudgePending()">🔔 تنبيه المتأخرين</button>
+          <button type="button" id="btnLgSkipPhase" class="btn-secondary" style="padding:7px 12px; font-size:0.8rem;" onclick="hostSkipLgPhase()">⏭️ تخطي المرحلة</button>
+          <button type="button" id="btnLgNewMatch" class="btn-primary hidden" style="padding:8px 16px; font-size:0.85rem;" onclick="openLgSetup()">🔄 جولة جديدة</button>
+        </div>
+      </div>
+
+      <div id="lgScores" class="compact-scores-strip"></div>
+    </section>
+
     <!-- Reactions Bar -->
     <section id="reactSection" class="card hidden" style="padding: 6px 8px; border-radius: 14px;">
       <div class="react-bar">
@@ -3266,7 +3453,8 @@
         screenGameSport: "sport",
         screenGameDomino: "domino",
         screenGameMlt: "mlt",
-        screenGameMeme: "meme"
+        screenGameMeme: "meme",
+        screenGameLg: "lg"
       };
       const activeKey = map[screenId] || "";
       nav.querySelectorAll(".qnav-btn").forEach(btn => {
@@ -3289,7 +3477,7 @@
 
     function showScreen(screenId) {
       currentScreenId = screenId;
-      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport", "screenGameDomino", "screenGameMlt", "screenGameMeme"].forEach(id => {
+      ["screenHome", "screenLobby", "screenGameSpy", "screenGameReflex", "screenGameDraw", "screenGameWyr", "screenGameLie", "screenGameSport", "screenGameDomino", "screenGameMlt", "screenGameMeme", "screenGameLg"].forEach(id => {
         $(id).classList.add("hidden");
       });
       $(screenId).classList.remove("hidden");
@@ -3865,6 +4053,11 @@
         }
       }
       else if (data.type === "CHAT") {
+        if (lgState.active && lgState.phase === "day" && lgState.silencedId === senderId) {
+          if (senderId === myId) showToast("🔇 تم إسكاتك طوال هذا النهار بواسطة الذئب الأسود!");
+          else if (guestConns[senderId]?.open) guestConns[senderId].send({ type: "CHAT", sender: "النظام", text: "🔇 تم إسكاتك طوال هذا النهار بواسطة الذئب الأسود!", sys: true });
+          return;
+        }
         if (!(players[senderId] && players[senderId].spectator) && handleGuessChat(senderId, data.text)) return;
         const senderName = players[senderId]?.name || "لاعب";
         broadcast({ type: "CHAT", sender: senderName, text: data.text });
@@ -3900,7 +4093,7 @@
     // ===== النقاط الإجمالية المحفوظة في المتصفح =====
     const LIFE_KEY = "void_lifetime_points";
     let lifeRoom = null, lastMyScore = 0, lastGameKey = null;
-    const GAME_LABELS = { spy: "الجاسوس", reflex: "تحدي البرق", draw: "رسم وتخمين", wyr: "أيهما تفضّل؟", lie: "الكذبة", sport: "خمّن اللاعب", domino: "الدومينو", meme: "الميم", mlt: "أكذوبة" };
+    const GAME_LABELS = { spy: "الجاسوس", reflex: "تحدي البرق", draw: "رسم وتخمين", wyr: "أيهما تفضّل؟", lie: "الكذبة", sport: "خمّن اللاعب", domino: "الدومينو", meme: "الميم", mlt: "أكذوبة", lg: "المستذئبون" };
     function lifetimePoints() { return Number(localStorage.getItem(LIFE_KEY) || 0) || 0; }
     function trackLifetime(pl) {
       const me = pl && myId && pl[myId];
@@ -3960,6 +4153,7 @@
         <p><b>🤔 أيهما تفضّل؟:</b> صوّت سراً ثم توقّع الخيار الأكثر شعبية.</p>
         <p><b>🤥 الكذبة:</b> اكتب جملة عنك حقيقية أو كاذبة، ثم خمّنوا: صادقة أم كاذبة؟</p>
         <p><b>⚽ خمّن اللاعب:</b> تلميحات عن لاعب كرة قدم، اكتب اسمه في الشات قبل الآخرين.</p>
+        <p><b>🐺 المستذئبون (VOID):</b> في الليل تتعاون الذئاب (المتوحش، الأسود، الأحمر، الأخضر) وتعمل أدوار القرية (المحقق، الحارس، الخيميائي، الغراب، الكاهن، التنين، ثلاثي الوجوه، الصياد) والفضائي المحايد، وفي النهار تتناقشون وتصوّتون لطرد المشتبه بهم!</p>
         <p style="font-size:0.8rem;color:var(--text-muted)">المشاهد الذي ينضم أثناء الجولة يلعب في الجولة التالية. إذا خرج المضيف يصبح أول لاعب في القائمة مضيفاً.</p>
         <button class="btn-primary" style="width:100%">حسناً</button></div>`;
       o.onclick = (e) => { if (e.target === o || e.target.tagName === "BUTTON") o.remove(); };
@@ -4166,6 +4360,13 @@
       clearTimeout(sportTimer);
       stopDominoTimers();
       dominoState.active = false;
+      stopLgTimers();
+      lgState.active = false;
+
+      if (gameKey === "lg") {
+        openLgSetup();
+        return;
+      }
 
       if (gameKey === "lie") {
         startLieRound();
@@ -4251,6 +4452,8 @@
       clearTimeout(sportTimer);
       stopDominoTimers();
       dominoState.active = false;
+      stopLgTimers();
+      lgState.active = false;
       activateSpectators();
       broadcast({ type: "RETURN_LOBBY" });
     }
@@ -4723,6 +4926,8 @@
       } else if (currentScreenId === "screenGameLie") {
         if (lieState.phase === "write") targets = activeIds().filter(id => id !== myId && !lieState.subs[id]);
         else if (lieState.phase === "vote") targets = lieVoters().filter(id => id !== myId && lieState.votes[id] === undefined);
+      } else if (currentScreenId === "screenGameLg" && lgState.active) {
+        targets = getLgPendingActors().filter(id => id !== myId);
       }
       if (!targets.length) {
         showToast("✅ الجميع تفاعل بالفعل!");
@@ -5349,7 +5554,7 @@
     }
     function anyGameRunning() {
       return !!(drawState.active || wyrState.active || lieState.active || spyState.active ||
-        mltState.active || memeState.active || sportState.active || dominoState.active);
+        mltState.active || memeState.active || sportState.active || dominoState.active || lgState.active);
     }
     function resetGamesAfterMigration() {
       cancelAutoNext();
@@ -5360,6 +5565,7 @@
       stopDominoTimers();
       drawState.active = false; wyrState.active = false; lieState.active = false; spyState.active = false;
       mltState.active = false; memeState.active = false; sportState.active = false; dominoState.active = false;
+      stopLgTimers(); lgState.active = false;
     }
 
     function promoteToNewHost(attempt = 1) {
@@ -5492,6 +5698,10 @@
         handleMemeHost(senderId, data);
         return true;
       }
+      if (data.type === "LG_NIGHT_ACTION" || data.type === "LG_DAY_VOTE" || data.type === "LG_HUNTER_SHOT" || data.type === "LG_DICTATOR_COUP") {
+        handleLgHost(senderId, data);
+        return true;
+      }
       if (data.type === "MLT_VOTE") {
         handleMltVote(senderId, data.targetId);
         return true;
@@ -5583,6 +5793,7 @@
         case "REACT": showReaction(data.name, data.e); SFX.react(); return true;
         case "KICKED": wasKicked = true; SFX.error(); showToast("🚫 تم طردك من الغرفة"); resetToHome(); return true;
         case "DRAW_UPDATE": applyDrawState(data.state); return true;
+        case "LG_UPDATE": applyLgState(data.state); return true;
         case "DRAW_STROKE": if (data.from !== myId) drawSeg(data.seg); return true;
         case "DRAW_SPRAY": if (data.from !== myId) drawSprayDots(data.dots, data.c, data.a); return true;
         case "DRAW_SHAPE": if (data.from !== myId) drawShape(dctx, data.sh); return true;
@@ -8339,6 +8550,1204 @@
       if (memeView.phase !== "vote") return;
       SFX.click();
       sendToHost({ type: "MEME_VOTE", targetId });
+    }
+
+    // ====== GAME 10: LOUP-GAROU VOID EDITION (المستذئبون) ======
+    const LG_ROLES = {
+      wolf:        { name: "🐺 الذئب المتوحش", team: "wolves",  isWolf: true,  desc: "تستيقظ ليلاً مع الذئاب لاختيار ضحية من القرية." },
+      loup_noir:   { name: "🖤 الذئب الأسود",   team: "wolves",  isWolf: true,  desc: "يستيقظ مع الذئاب ويختار لاعباً لإسكاته طوال النهار التالي." },
+      loup_rouge:  { name: "❤️‍🔥 الذئب الأحمر",  team: "wolves",  isWolf: true,  desc: "يشل قدرة لاعب يملك قدرة خاصة لليلة واحدة فقط." },
+      loup_vert:   { name: "💚 الذئب الأخضر",  team: "wolves",  isWolf: true,  desc: "يلعب مع الذئاب ويمكنه سرقة بطاقة لاعب ليلاً ليتحول المسروق إلى قروي بسيط." },
+      villager:    { name: "👨‍🌾 قروي بسيط",     team: "village", isWolf: false, desc: "لا يمتلك قدرة خاصة سوى النقاش والتصويت نهاراً لكشف الذئاب." },
+      detective:   { name: "🔍 المحقق",        team: "village", isWolf: false, desc: "كل ليلة يفحص لاعباً واحداً سراً ليعرف إن كان ذئباً أم لا." },
+      alchemist:   { name: "🧪 الخيميائي",     team: "village", isWolf: false, desc: "يملك جرعة علاج واحدة وجرعة سم واحدة طوال اللعبة." },
+      guard:       { name: "🛡️ الحارس",        team: "village", isWolf: false, desc: "يحمي لاعباً كل ليلة من هجوم الذئاب المتوحشين." },
+      corbeau:     { name: "🐦‍⬛ الغراب",        team: "village", isWolf: false, desc: "يعيّن لاعباً كل ليلة ليحصل تلقائياً على صوتين إضافيين ضده نهاراً." },
+      pretre:      { name: "⛪ الكاهن",        team: "village", isWolf: false, desc: "يملك «تير» واحداً: على ذئب يموت الذئب، وعلى غير ذئب يموت الكاهن." },
+      dragon:      { name: "🐉 التنين",        team: "village", isWolf: false, desc: "يطلق النار ليلاً: إذا أصاب ذئباً يطلق مجدداً الليلة التالية، وإن أصاب قروياً يموت التنين." },
+      triple_face: { name: "🎭 ثلاثي الوجوه",  team: "village", isWolf: false, desc: "ليلة 1 يكشف دوراً، ليلة 2 يقتل أو يُحيي لاعباً، وإذا قُتل في ليلة 3 يطلق رصاصة كالصياد." },
+      dictateur:   { name: "👑 الحاكم",        team: "village", isWolf: false, desc: "مرة واحدة نهاراً يقلب التصويت على لاعب: إن كان ذئباً يُطرد، وإن كان قروياً يخرجان معاً." },
+      hunter:      { name: "🏹 الصياد",        team: "village", isWolf: false, desc: "عند موته ليلاً أو نهاراً يطلق رصاصة أخيرة على لاعب يختاره." },
+      alien:       { name: "👽 الفضائي",       team: "neutral", isWolf: false, desc: "دور محايد يفوز إذا بقي حياً وقضى على القرويين والذئاب. يخمّن بطاقة لاعب لقتله ليلاً." }
+    };
+
+    let lgState = {
+      active: false,
+      phase: "setup",
+      round: 0,
+      roles: {},
+      stolenRole: {},
+      alive: {},
+      options: {},
+      nightActions: {},
+      lastGuardTarget: null,
+      alchemistState: { healLeft: true, poisonLeft: true },
+      loupVertStealLeft: true,
+      pretreUsed: false,
+      dragonCanFire: true,
+      dictateurUsed: false,
+      alienGuessesLeft: 3,
+      silencedId: null,
+      corbeauTarget: null,
+      dayVotes: {},
+      hunterId: null,
+      hunterNextPhase: "day",
+      announcement: "",
+      logs: [],
+      winner: null,
+      endsAt: 0
+    };
+    let lgPhaseTimeout = null;
+    let lgTickInterval = null;
+    let lgSecretMasked = false;
+    let lgWitchPoisonMode = false;
+    let lgSubMode = ""; // "", "noir_silence", "rouge_paralyze", "vert_steal", "tf_kill", "tf_revive", "dictateur_coup"
+    let lgView = {};
+
+    function emptyLgNightActions() {
+      return {
+        wolfVotes: {},
+        wolfTarget: null,
+        silenceTarget: null,
+        paralyzeTarget: null,
+        stealTarget: null,
+        detectiveTarget: null,
+        detectiveResult: null,
+        guardTarget: null,
+        corbeauTarget: null,
+        pretreTarget: null,
+        dragonTarget: null,
+        tfPeekTarget: null,
+        tfPeekResult: null,
+        tfActionType: null,
+        tfActionTarget: null,
+        alienTarget: null,
+        alienGuessRole: null,
+        witchHeal: false,
+        witchPoisonTarget: null,
+        witchDone: false,
+        skippedIds: {}
+      };
+    }
+
+    function stopLgTimers() {
+      clearTimeout(lgPhaseTimeout);
+      clearInterval(lgTickInterval);
+      lgPhaseTimeout = null;
+      lgTickInterval = null;
+    }
+
+    function isLgWolf(roleKey) {
+      return !!(LG_ROLES[roleKey] && LG_ROLES[roleKey].isWolf);
+    }
+
+    function openLgSetup() {
+      if (!isHost) return;
+      stopLgTimers();
+      activateSpectators();
+      const ids = activeIds();
+      if (ids.length < 3) {
+        SFX.error();
+        showToast("⚠️ المستذئبون تحتاج 3 لاعبين على الأقل (يفضل 4+ لاعبين)!");
+        return;
+      }
+      lgState = {
+        active: true,
+        phase: "setup",
+        round: 0,
+        roles: {},
+        stolenRole: {},
+        alive: {},
+        options: {},
+        nightActions: emptyLgNightActions(),
+        lastGuardTarget: null,
+        alchemistState: { healLeft: true, poisonLeft: true },
+        loupVertStealLeft: true,
+        pretreUsed: false,
+        dragonCanFire: true,
+        dictateurUsed: false,
+        alienGuessesLeft: 3,
+        silencedId: null,
+        corbeauTarget: null,
+        dayVotes: {},
+        hunterId: null,
+        hunterNextPhase: "day",
+        announcement: "",
+        logs: [],
+        winner: null,
+        endsAt: 0
+      };
+      broadcastLgState();
+    }
+
+    function startLgMatch() {
+      if (!isHost) return;
+      activateSpectators();
+      const ids = activeIds();
+      if (ids.length < 3) {
+        SFX.error();
+        showToast("⚠️ تحتاج 3 لاعبين على الأقل للبدء!");
+        return;
+      }
+      const chk = (id) => !!($(id) && $(id).checked);
+      const opts = {
+        loup_noir: chk("lgOptLoupNoir"),
+        loup_rouge: chk("lgOptLoupRouge"),
+        loup_vert: chk("lgOptLoupVert"),
+        detective: chk("lgOptDetective"),
+        alchemist: chk("lgOptAlchemist"),
+        guard: chk("lgOptGuard"),
+        corbeau: chk("lgOptCorbeau"),
+        pretre: chk("lgOptPretre"),
+        dragon: chk("lgOptDragon"),
+        triple_face: chk("lgOptTripleFace"),
+        dictateur: chk("lgOptDictateur"),
+        alien: chk("lgOptAlien"),
+        hunter: chk("lgOptHunter")
+      };
+
+      const n = ids.length;
+      const wolfCount = n >= 10 ? 3 : (n >= 6 ? 2 : 1);
+      const wolfPool = [];
+      if (opts.loup_noir && wolfPool.length < wolfCount) wolfPool.push("loup_noir");
+      if (opts.loup_rouge && wolfPool.length < wolfCount) wolfPool.push("loup_rouge");
+      if (opts.loup_vert && wolfPool.length < wolfCount) wolfPool.push("loup_vert");
+      while (wolfPool.length < wolfCount) wolfPool.push("wolf");
+
+      const rolePool = [...wolfPool];
+      const villageSpecials = [
+        "detective", "alchemist", "guard", "corbeau", "hunter",
+        "pretre", "dragon", "triple_face", "dictateur", "alien"
+      ];
+      for (const sp of villageSpecials) {
+        if (opts[sp] && rolePool.length < n) rolePool.push(sp);
+      }
+      while (rolePool.length < n) rolePool.push("villager");
+
+      const shuffledRoles = shuffleArr(rolePool);
+      const roles = {};
+      const alive = {};
+      ids.forEach((pid, idx) => {
+        roles[pid] = shuffledRoles[idx];
+        alive[pid] = true;
+      });
+
+      lgState = {
+        active: true,
+        phase: "night_1",
+        round: 1,
+        roles,
+        stolenRole: {},
+        alive,
+        options: opts,
+        nightActions: emptyLgNightActions(),
+        lastGuardTarget: null,
+        alchemistState: { healLeft: true, poisonLeft: true },
+        loupVertStealLeft: true,
+        pretreUsed: false,
+        dragonCanFire: true,
+        dictateurUsed: false,
+        alienGuessesLeft: 3,
+        silencedId: null,
+        corbeauTarget: null,
+        dayVotes: {},
+        hunterId: null,
+        hunterNextPhase: "day",
+        announcement: "🌙 حلّ الليل الأول! المستذئبون والأدوار الخاصة يبدأون عملهم.",
+        logs: ["🌙 بدأت الليلة 1 — تم توزيع بطاقات VOID سراً."],
+        winner: null,
+        endsAt: 0
+      };
+      startLgPhaseTimer("night_1");
+      broadcastLgState();
+    }
+
+    function getLgDuration(phase) {
+      const sp = roomSettings.roundSpeed || "normal";
+      if (phase === "night_1") return sp === "fast" ? 45 : (sp === "long" ? 80 : 60);
+      if (phase === "night_2") return sp === "fast" ? 20 : (sp === "long" ? 35 : 25);
+      if (phase === "hunter_shot") return 20;
+      if (phase === "day") return sp === "fast" ? 75 : (sp === "long" ? 140 : 100);
+      return 0;
+    }
+
+    function startLgPhaseTimer(phase) {
+      stopLgTimers();
+      const sec = getLgDuration(phase);
+      if (!sec) { lgState.endsAt = 0; return; }
+      lgState.endsAt = Date.now() + sec * 1000;
+      lgPhaseTimeout = setTimeout(() => {
+        if (!isHost || !lgState.active) return;
+        hostSkipLgPhase();
+      }, sec * 1000);
+    }
+
+    function getLgAliveIds() {
+      return Object.keys(lgState.roles).filter(id => lgState.alive[id]);
+    }
+
+    function getEffectiveNightRole(id) {
+      const r = lgState.roles[id];
+      if (r === "loup_vert" && lgState.stolenRole[id]) return lgState.stolenRole[id];
+      return r;
+    }
+
+    function getLgPendingActors() {
+      const alive = getLgAliveIds();
+      const na = lgState.nightActions;
+      if (lgState.phase === "night_1") {
+        const pending = [];
+        alive.forEach(id => {
+          if (na.skippedIds[id]) return;
+          const r = lgState.roles[id];
+          if (isLgWolf(r) && !na.wolfVotes[id]) pending.push(id);
+          else if (r === "detective" && !na.detectiveTarget) pending.push(id);
+          else if (r === "guard" && !na.guardTarget) pending.push(id);
+          else if (r === "corbeau" && !na.corbeauTarget) pending.push(id);
+          else if (r === "triple_face" && lgState.round === 1 && !na.tfPeekTarget) pending.push(id);
+          else if (r === "triple_face" && lgState.round === 2 && !na.tfActionTarget) pending.push(id);
+        });
+        return pending;
+      }
+      if (lgState.phase === "night_2") {
+        return alive.filter(id => getEffectiveNightRole(id) === "alchemist" && !na.witchDone);
+      }
+      if (lgState.phase === "hunter_shot") {
+        return lgState.hunterId ? [lgState.hunterId] : [];
+      }
+      if (lgState.phase === "day") {
+        return alive.filter(id => !lgState.dayVotes[id]);
+      }
+      return [];
+    }
+
+    function computeLgWolfTarget() {
+      const votes = Object.values(lgState.nightActions.wolfVotes || {});
+      if (!votes.length) return null;
+      const counts = {};
+      votes.forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+      let best = null, bestC = 0;
+      Object.entries(counts).forEach(([tid, c]) => {
+        if (c > bestC) { bestC = c; best = tid; }
+      });
+      return best;
+    }
+
+    function advanceFromNight1() {
+      const na = lgState.nightActions;
+      na.wolfTarget = computeLgWolfTarget();
+      const alchId = getLgAliveIds().find(id => getEffectiveNightRole(id) === "alchemist");
+      const paralyzedAlch = alchId && na.paralyzeTarget === alchId;
+      if (alchId && !paralyzedAlch && (lgState.alchemistState.healLeft || lgState.alchemistState.poisonLeft)) {
+        lgState.phase = "night_2";
+        lgState.announcement = "🧪 دور الخيميائي في الظلام...";
+        startLgPhaseTimer("night_2");
+        broadcastLgState();
+        return;
+      }
+      if (paralyzedAlch) {
+        lgState.logs.unshift("❤️‍🔥 تم شلّ قدرة الخيميائي هذه الليلة!");
+      }
+      resolveLgNight();
+    }
+
+    function resolveLgNight() {
+      const na = lgState.nightActions;
+      const paralyzed = na.paralyzeTarget;
+      const wolfTarget = na.wolfTarget || computeLgWolfTarget();
+
+      // Check paralyzed role
+      if (paralyzed && lgState.alive[paralyzed]) {
+        const pr = lgState.roles[paralyzed];
+        if (pr === "guard") na.guardTarget = null;
+        if (pr === "corbeau") na.corbeauTarget = null;
+        if (pr === "pretre") na.pretreTarget = null;
+        if (pr === "dragon") na.dragonTarget = null;
+        if (pr === "triple_face") { na.tfActionTarget = null; na.tfActionType = null; }
+        if (pr === "alien") { na.alienTarget = null; na.alienGuessRole = null; }
+        if (pr === "alchemist") { na.witchHeal = false; na.witchPoisonTarget = null; }
+      }
+
+      // Loup Vert steal
+      if (na.stealTarget && lgState.alive[na.stealTarget] && lgState.loupVertStealLeft) {
+        const vertId = getLgAliveIds().find(id => lgState.roles[id] === "loup_vert");
+        if (vertId && paralyzed !== vertId) {
+          const oldR = lgState.roles[na.stealTarget];
+          if (!isLgWolf(oldR)) {
+            lgState.stolenRole[vertId] = oldR;
+            lgState.roles[na.stealTarget] = "villager";
+            lgState.loupVertStealLeft = false;
+            lgState.logs.unshift(`💚 سرق الذئب الأخضر بطاقة ${players[na.stealTarget]?.name || "لاعب"} وتحوّل المسروق إلى قروي بسيط!`);
+          }
+        }
+      }
+
+      lgState.lastGuardTarget = na.guardTarget || null;
+      lgState.silencedId = (na.silenceTarget && lgState.alive[na.silenceTarget]) ? na.silenceTarget : null;
+      lgState.corbeauTarget = (na.corbeauTarget && lgState.alive[na.corbeauTarget]) ? na.corbeauTarget : null;
+
+      const deaths = [];
+      const addDeath = (pid) => { if (pid && lgState.alive[pid] && !deaths.includes(pid)) deaths.push(pid); };
+
+      // 1. Wolf kill
+      if (wolfTarget && lgState.alive[wolfTarget]) {
+        if (wolfTarget !== na.guardTarget && !na.witchHeal) {
+          addDeath(wolfTarget);
+        }
+      }
+      // 2. Alchemist poison
+      if (na.witchPoisonTarget) addDeath(na.witchPoisonTarget);
+
+      // 3. Pretre (التير)
+      if (na.pretreTarget && lgState.alive[na.pretreTarget] && !lgState.pretreUsed) {
+        const pretreId = getLgAliveIds().find(id => getEffectiveNightRole(id) === "pretre");
+        lgState.pretreUsed = true;
+        if (isLgWolf(lgState.roles[na.pretreTarget])) {
+          addDeath(na.pretreTarget);
+          lgState.logs.unshift(`⛪ أصاب الكاهن ذئباً بتيره (${players[na.pretreTarget]?.name || ""})!`);
+        } else if (pretreId) {
+          addDeath(pretreId);
+          lgState.logs.unshift(`⛪ استهدف الكاهن بريئاً فسقط الكاهن وبقي القروي حياً!`);
+        }
+      }
+
+      // 4. Dragon (التنين)
+      if (na.dragonTarget && lgState.alive[na.dragonTarget] && lgState.dragonCanFire) {
+        const dragonId = getLgAliveIds().find(id => getEffectiveNightRole(id) === "dragon");
+        if (isLgWolf(lgState.roles[na.dragonTarget])) {
+          addDeath(na.dragonTarget);
+          lgState.logs.unshift(`🐉 أحرق التنين ذئباً بناره (${players[na.dragonTarget]?.name || ""}) وسيطلق مجدداً!`);
+        } else if (dragonId) {
+          addDeath(dragonId);
+          lgState.dragonCanFire = false;
+          lgState.logs.unshift(`🐉 أصاب التنين قروياً فمات التنين وبقي القروي حياً!`);
+        }
+      }
+
+      // 5. Triple Face (Night 2 kill or revive)
+      if (na.tfActionTarget && lgState.round === 2) {
+        if (na.tfActionType === "kill" && lgState.alive[na.tfActionTarget]) {
+          addDeath(na.tfActionTarget);
+          lgState.logs.unshift(`🎭 نفّذ ثلاثي الوجوه حكم القتل في الليلة الثانية!`);
+        } else if (na.tfActionType === "revive" && !lgState.alive[na.tfActionTarget]) {
+          lgState.alive[na.tfActionTarget] = true;
+          lgState.logs.unshift(`🎭 أحيا ثلاثي الوجوه ${players[na.tfActionTarget]?.name || "لاعباً"} من الموت!`);
+        }
+      }
+
+      // 6. Alien guess
+      if (na.alienTarget && na.alienGuessRole && lgState.alive[na.alienTarget] && lgState.alienGuessesLeft > 0) {
+        if (lgState.roles[na.alienTarget] === na.alienGuessRole) {
+          addDeath(na.alienTarget);
+          lgState.logs.unshift(`👽 نجح الفضائي في تخمين بطاقة ${players[na.alienTarget]?.name || "لاعب"} وقتله!`);
+        } else {
+          lgState.alienGuessesLeft = Math.max(0, lgState.alienGuessesLeft - 1);
+          lgState.logs.unshift(`👽 أخطأ الفضائي في التخمين — تبقّت له ${lgState.alienGuessesLeft} فرص.`);
+        }
+      }
+
+      let hunterDied = null;
+      deaths.forEach(pid => {
+        lgState.alive[pid] = false;
+        if (lgState.roles[pid] === "hunter") hunterDied = pid;
+        if (lgState.roles[pid] === "triple_face" && lgState.round === 3) hunterDied = pid;
+      });
+
+      if (deaths.length === 0) {
+        const msg = `☀️ أشرقت الشمس (اليوم ${lgState.round}): نجا الجميع هذه الليلة!`;
+        lgState.announcement = msg;
+        lgState.logs.unshift(msg);
+      } else {
+        const names = deaths.map(pid => `${players[pid]?.name || "لاعب"} (${LG_ROLES[lgState.roles[pid]]?.name || ""})`).join(" و ");
+        const msg = `☀️ أشرقت الشمس (اليوم ${lgState.round}): مات في الليل ${names}!`;
+        lgState.announcement = msg;
+        lgState.logs.unshift(msg);
+      }
+      if (lgState.silencedId) {
+        lgState.logs.unshift(`🔇 أسكت الذئب الأسود ${players[lgState.silencedId]?.name || "لاعباً"} طوال اليوم!`);
+      }
+      if (lgState.corbeauTarget) {
+        lgState.logs.unshift(`🐦‍⬛ وضع الغراب +2 صوت إضافي على ${players[lgState.corbeauTarget]?.name || "لاعب"}!`);
+      }
+
+      if (hunterDied) {
+        lgState.phase = "hunter_shot";
+        lgState.hunterId = hunterDied;
+        lgState.hunterNextPhase = "day";
+        lgState.announcement = `🏹 سقط ${players[hunterDied]?.name || ""}! يطلق الآن رصاصته الأخيرة.`;
+        startLgPhaseTimer("hunter_shot");
+        broadcastLgState();
+        return;
+      }
+
+      if (checkLgWinner()) return;
+      startLgDayPhase();
+    }
+
+    function startLgDayPhase() {
+      lgState.phase = "day";
+      lgState.dayVotes = {};
+      startLgPhaseTimer("day");
+      broadcastLgState();
+    }
+
+    function resolveLgDay() {
+      const counts = {};
+      if (lgState.corbeauTarget && lgState.alive[lgState.corbeauTarget]) {
+        counts[lgState.corbeauTarget] = 2;
+      }
+      Object.values(lgState.dayVotes).forEach(tid => {
+        if (lgState.alive[tid]) counts[tid] = (counts[tid] || 0) + 1;
+      });
+
+      let topId = null, topCount = 0, tie = false;
+      Object.entries(counts).forEach(([tid, c]) => {
+        if (c > topCount) { topCount = c; topId = tid; tie = false; }
+        else if (c === topCount && c > 0) { tie = true; }
+      });
+
+      if (!topId || tie) {
+        const msg = `⚖️ انتهى تصويت اليوم ${lgState.round} بالتعادل — لم يُطرد أحد!`;
+        lgState.announcement = msg;
+        lgState.logs.unshift(msg);
+      } else {
+        lgState.alive[topId] = false;
+        const rName = LG_ROLES[lgState.roles[topId]]?.name || "";
+        const msg = `🔥 تم طرد ${players[topId]?.name || "لاعب"} بتصويت القرية — بطاقته: ${rName}!`;
+        lgState.announcement = msg;
+        lgState.logs.unshift(msg);
+
+        if (lgState.roles[topId] === "hunter") {
+          lgState.phase = "hunter_shot";
+          lgState.hunterId = topId;
+          lgState.hunterNextPhase = "night";
+          lgState.announcement = `🏹 طُرد الصياد ${players[topId]?.name || ""}! يطلق الآن رصاصته الأخيرة.`;
+          startLgPhaseTimer("hunter_shot");
+          broadcastLgState();
+          return;
+        }
+      }
+
+      if (checkLgWinner()) return;
+      startNextLgNight();
+    }
+
+    function startNextLgNight() {
+      lgState.round += 1;
+      lgState.phase = "night_1";
+      lgState.silencedId = null;
+      lgState.corbeauTarget = null;
+      lgState.nightActions = emptyLgNightActions();
+      lgState.dayVotes = {};
+      lgState.announcement = `🌙 حلّت الليلة ${lgState.round}! أغلقوا الأبواب...`;
+      startLgPhaseTimer("night_1");
+      broadcastLgState();
+    }
+
+    function checkLgWinner() {
+      const alive = getLgAliveIds();
+      const aliveWolves = alive.filter(id => isLgWolf(lgState.roles[id])).length;
+      const aliveAlien = alive.filter(id => lgState.roles[id] === "alien").length;
+      const aliveVillage = alive.length - aliveWolves - aliveAlien;
+
+      let winner = null;
+      if (aliveAlien > 0 && alive.length <= 2 && aliveWolves === 0) {
+        winner = "neutral";
+      } else if (aliveWolves === 0 && aliveAlien === 0) {
+        winner = "village";
+      } else if (aliveWolves === 0 && aliveAlien > 0 && aliveVillage === 0) {
+        winner = "neutral";
+      } else if (aliveWolves >= (aliveVillage + aliveAlien) && aliveWolves > 0) {
+        winner = "wolves";
+      } else if (aliveWolves === 0 && aliveAlien > 0 && aliveVillage > 1) {
+        // Wolves eliminated; village still must catch the Alien (or if no Alien left, village wins)
+        return false;
+      }
+      if (!winner) return false;
+
+      stopLgTimers();
+      lgState.phase = "end";
+      lgState.winner = winner;
+      lgState.endsAt = 0;
+      const winText = winner === "village"
+        ? "🏆 انتصرت القرية! تم القضاء على التهديد."
+        : (winner === "neutral"
+          ? "👽 انتصر الفضائي! بقي وحيداً وسيطر على القرية."
+          : "🐺 انتصر المستذئبون! سيطروا على القرية.");
+      lgState.announcement = winText;
+      lgState.logs.unshift(winText);
+
+      Object.keys(lgState.roles).forEach(pid => {
+        const team = LG_ROLES[lgState.roles[pid]]?.team;
+        if (team === winner) addScore(pid, lgState.alive[pid] ? 3 : 2);
+      });
+      broadcast({ type: "PLAYERS_UPDATE", players, playerOrder });
+      checkPodiumWinner();
+      broadcastLgState();
+      return true;
+    }
+
+    function hostSkipLgPhase() {
+      if (!isHost || !lgState.active) return;
+      if (lgState.phase === "night_1") advanceFromNight1();
+      else if (lgState.phase === "night_2") resolveLgNight();
+      else if (lgState.phase === "hunter_shot") {
+        lgState.hunterId = null;
+        if (!checkLgWinner()) {
+          if (lgState.hunterNextPhase === "day") startLgDayPhase();
+          else startNextLgNight();
+        }
+      } else if (lgState.phase === "day") resolveLgDay();
+    }
+
+    function handleLgHost(senderId, data) {
+      if (!isHost || !lgState.active) return;
+      const na = lgState.nightActions;
+
+      if (data.type === "LG_NIGHT_ACTION") {
+        if (!lgState.alive[senderId]) return;
+        const role = lgState.roles[senderId];
+        const effRole = getEffectiveNightRole(senderId);
+
+        if (lgState.phase === "night_1") {
+          if (data.action === "skip_night") {
+            na.skippedIds[senderId] = true;
+            if (getLgPendingActors().length === 0) { advanceFromNight1(); return; }
+            broadcastLgState();
+            return;
+          }
+
+          const targetId = data.targetId;
+          if (data.action === "tf_revive") {
+            if (role === "triple_face" && lgState.round === 2 && lgState.alive[targetId] === false) {
+              na.tfActionType = "revive";
+              na.tfActionTarget = targetId;
+            }
+          } else {
+            if (!lgState.alive[targetId]) return;
+            if (data.action === "wolf_kill" && isLgWolf(role)) {
+              if (isLgWolf(lgState.roles[targetId])) return;
+              na.wolfVotes[senderId] = targetId;
+            } else if (data.action === "noir_silence" && role === "loup_noir") {
+              na.silenceTarget = targetId;
+            } else if (data.action === "rouge_paralyze" && role === "loup_rouge") {
+              if (!isLgWolf(lgState.roles[targetId])) na.paralyzeTarget = targetId;
+            } else if (data.action === "vert_steal" && role === "loup_vert" && lgState.loupVertStealLeft) {
+              if (!isLgWolf(lgState.roles[targetId])) na.stealTarget = targetId;
+            } else if (data.action === "detective_check" && effRole === "detective" && !na.detectiveTarget) {
+              if (targetId === senderId) return;
+              na.detectiveTarget = targetId;
+              na.detectiveResult = {
+                targetName: players[targetId]?.name || "لاعب",
+                isWolf: isLgWolf(lgState.roles[targetId])
+              };
+            } else if (data.action === "guard_protect" && effRole === "guard") {
+              if (targetId !== lgState.lastGuardTarget) na.guardTarget = targetId;
+            } else if (data.action === "corbeau_curse" && effRole === "corbeau") {
+              na.corbeauTarget = targetId;
+            } else if (data.action === "pretre_tir" && effRole === "pretre" && !lgState.pretreUsed) {
+              if (targetId !== senderId) na.pretreTarget = targetId;
+            } else if (data.action === "dragon_fire" && effRole === "dragon" && lgState.dragonCanFire) {
+              if (targetId !== senderId) na.dragonTarget = targetId;
+            } else if (data.action === "tf_peek" && role === "triple_face" && lgState.round === 1 && !na.tfPeekTarget) {
+              na.tfPeekTarget = targetId;
+              na.tfPeekResult = {
+                targetName: players[targetId]?.name || "لاعب",
+                roleName: LG_ROLES[lgState.roles[targetId]]?.name || "---"
+              };
+            } else if (data.action === "tf_kill" && role === "triple_face" && lgState.round === 2) {
+              if (targetId !== senderId) {
+                na.tfActionType = "kill";
+                na.tfActionTarget = targetId;
+              }
+            } else if (data.action === "alien_guess" && role === "alien" && lgState.alienGuessesLeft > 0) {
+              if (targetId !== senderId && LG_ROLES[data.guessRole]) {
+                na.alienTarget = targetId;
+                na.alienGuessRole = data.guessRole;
+              }
+            }
+          }
+
+          if (getLgPendingActors().length === 0) {
+            advanceFromNight1();
+            return;
+          }
+          broadcastLgState();
+          return;
+        }
+
+        if (lgState.phase === "night_2" && effRole === "alchemist" && !na.witchDone) {
+          if (data.action === "witch_heal" && lgState.alchemistState.healLeft && na.wolfTarget) {
+            na.witchHeal = true;
+            lgState.alchemistState.healLeft = false;
+          } else if (data.action === "witch_poison" && lgState.alchemistState.poisonLeft && lgState.alive[data.targetId]) {
+            na.witchPoisonTarget = data.targetId;
+            lgState.alchemistState.poisonLeft = false;
+          } else if (data.action === "witch_done") {
+            na.witchDone = true;
+          }
+          if (na.witchDone || (!lgState.alchemistState.healLeft && !lgState.alchemistState.poisonLeft)) {
+            resolveLgNight();
+            return;
+          }
+          broadcastLgState();
+          return;
+        }
+      }
+
+      if (data.type === "LG_DICTATOR_COUP" && lgState.phase === "day") {
+        if (lgState.roles[senderId] !== "dictateur" || !lgState.alive[senderId] || lgState.dictateurUsed) return;
+        const targetId = data.targetId;
+        if (!lgState.alive[targetId] || targetId === senderId) return;
+        lgState.dictateurUsed = true;
+        if (isLgWolf(lgState.roles[targetId])) {
+          lgState.alive[targetId] = false;
+          const msg = `👑 استخدم الحاكم (${players[senderId]?.name || ""}) انقلابه على ${players[targetId]?.name || ""} وكان ذئباً! تم طرد الذئب.`;
+          lgState.announcement = msg;
+          lgState.logs.unshift(msg);
+        } else {
+          lgState.alive[targetId] = false;
+          lgState.alive[senderId] = false;
+          const msg = `👑 انقلب الحاكم (${players[senderId]?.name || ""}) على قروي (${players[targetId]?.name || ""})! خرج الاثنان من اللعبة!`;
+          lgState.announcement = msg;
+          lgState.logs.unshift(msg);
+        }
+        if (checkLgWinner()) return;
+        startNextLgNight();
+        return;
+      }
+
+      if (data.type === "LG_HUNTER_SHOT" && lgState.phase === "hunter_shot" && senderId === lgState.hunterId) {
+        const targetId = data.targetId;
+        if (!lgState.alive[targetId]) return;
+        lgState.alive[targetId] = false;
+        const rName = LG_ROLES[lgState.roles[targetId]]?.name || "";
+        const msg = `💥 أطلق رصاصته الأخيرة على ${players[targetId]?.name || "لاعب"} (${rName})!`;
+        lgState.announcement = msg;
+        lgState.logs.unshift(msg);
+        lgState.hunterId = null;
+        if (checkLgWinner()) return;
+        if (lgState.hunterNextPhase === "day") startLgDayPhase();
+        else startNextLgNight();
+        return;
+      }
+
+      if (data.type === "LG_DAY_VOTE" && lgState.phase === "day") {
+        if (!lgState.alive[senderId] || !lgState.alive[data.targetId] || data.targetId === senderId) return;
+        lgState.dayVotes[senderId] = data.targetId;
+        if (getLgPendingActors().length === 0) {
+          resolveLgDay();
+          return;
+        }
+        broadcastLgState();
+      }
+    }
+
+    function buildLgView(pid) {
+      const myRole = lgState.roles[pid] || null;
+      const effRole = getEffectiveNightRole(pid);
+      const isEnd = lgState.phase === "end";
+      const isAlive = !!lgState.alive[pid];
+      const na = lgState.nightActions;
+
+      const playerList = Object.keys(lgState.roles).map(id => {
+        const pAlive = !!lgState.alive[id];
+        const revealRole = isEnd || !pAlive || id === pid || (isLgWolf(myRole) && isLgWolf(lgState.roles[id]));
+        const corbeauExtra = (lgState.phase === "day" && lgState.corbeauTarget === id) ? 2 : 0;
+        return {
+          id,
+          name: players[id]?.name || "لاعب",
+          alive: pAlive,
+          role: revealRole ? lgState.roles[id] : null,
+          silenced: lgState.phase === "day" && lgState.silencedId === id,
+          cursed: lgState.phase === "day" && lgState.corbeauTarget === id,
+          dayVotesCount: lgState.phase === "day" ? (Object.values(lgState.dayVotes).filter(t => t === id).length + corbeauExtra) : 0,
+          wolfVoteCount: (lgState.phase === "night_1" && isLgWolf(myRole))
+            ? Object.values(na.wolfVotes).filter(t => t === id).length : 0
+        };
+      });
+
+      let privateHint = "";
+      if (lgState.phase === "night_1" && isAlive) {
+        if (isLgWolf(myRole)) {
+          const pack = Object.keys(lgState.roles)
+            .filter(id => isLgWolf(lgState.roles[id]) && lgState.alive[id])
+            .map(id => {
+              const t = na.wolfVotes[id];
+              return `${players[id]?.name || "ذئب"}${t ? ` ← ${players[t]?.name || ""}` : ""}`;
+            });
+          privateHint = `🐺 قطيع الذئاب: ${pack.join(" | ")}`;
+          if (myRole === "loup_noir" && na.silenceTarget) privateHint += `<br>🖤 إسكات: <b>${escapeHtml(players[na.silenceTarget]?.name || "")}</b>`;
+          if (myRole === "loup_rouge" && na.paralyzeTarget) privateHint += `<br>❤️‍🔥 شلّ قدرة: <b>${escapeHtml(players[na.paralyzeTarget]?.name || "")}</b>`;
+          if (myRole === "loup_vert" && na.stealTarget) privateHint += `<br>💚 سرقة بطاقة: <b>${escapeHtml(players[na.stealTarget]?.name || "")}</b>`;
+        } else if (effRole === "detective") {
+          privateHint = na.detectiveResult
+            ? `🔍 نتيجة التحقيق: <b>${escapeHtml(na.detectiveResult.targetName)}</b> ${na.detectiveResult.isWolf ? "<span style='color:#f87171'>ذئب! 🐺</span>" : "<span style='color:#34d399'>ليس ذئباً ✅</span>"}`
+            : "🔍 اختر لاعباً واحداً للتحقيق معه هذه الليلة.";
+        } else if (effRole === "guard") {
+          const lastN = lgState.lastGuardTarget ? (players[lgState.lastGuardTarget]?.name || "") : "";
+          privateHint = na.guardTarget
+            ? `🛡️ تحمي الليلة: <b>${escapeHtml(players[na.guardTarget]?.name || "")}</b>`
+            : `🛡️ اختر لاعباً لحمايته الليلة.${lastN ? ` (ممنوع ${escapeHtml(lastN)} مرتين متتاليتين)` : ""}`;
+        } else if (effRole === "corbeau") {
+          privateHint = na.corbeauTarget
+            ? `🐦‍⬛ تم اختيار <b>${escapeHtml(players[na.corbeauTarget]?.name || "")}</b> (+2 صوت غداً).`
+            : "🐦‍⬛ اختر لاعباً ليحصل تلقائياً على صوتين إضافيين ضده غداً.";
+        } else if (effRole === "pretre") {
+          privateHint = lgState.pretreUsed ? "⛪ تم استهلاك التير سابقاً." : "⛪ يمكنك استخدام التير على لاعب (أو التخطي).";
+        } else if (effRole === "dragon") {
+          privateHint = lgState.dragonCanFire ? "🐉 يمكنك إطلاق النار على لاعب (أو التخطي)." : "🐉 فقدت قدرتك على إطلاق النار.";
+        } else if (myRole === "triple_face") {
+          if (lgState.round === 1) {
+            privateHint = na.tfPeekResult
+              ? `🎭 كشفت دور <b>${escapeHtml(na.tfPeekResult.targetName)}</b>: <b>${escapeHtml(na.tfPeekResult.roleName)}</b>`
+              : "🎭 الليلة 1: اختر لاعباً لكشف بطاقته.";
+          } else if (lgState.round === 2) {
+            privateHint = na.tfActionTarget
+              ? `🎭 تم اختيار <b>${escapeHtml(players[na.tfActionTarget]?.name || "")}</b> (${na.tfActionType === "kill" ? "قتل" : "إحياء"}).`
+              : "🎭 الليلة 2: اختر وضع القتل أو الإحياء من الأزرار ثم اضغط على اللاعب.";
+          } else {
+            privateHint = "🎭 في الليلة 3 إذا قُتلت ستطلق رصاصة كالصياد.";
+          }
+        } else if (myRole === "alien") {
+          privateHint = `👽 فرص التخمين المتبقية: <b>${lgState.alienGuessesLeft}</b>. اختر الدور من القائمة ثم اضغط على اللاعب للتخمين.`;
+        } else {
+          privateHint = "😴 القرية نائمة... انتظر طلوع الفجر.";
+        }
+      } else if (lgState.phase === "night_2") {
+        if (effRole === "alchemist" && isAlive) {
+          const wt = na.wolfTarget;
+          const wtName = wt ? (players[wt]?.name || "لاعب") : "لا أحد";
+          privateHint = `🧪 ضحية الذئاب الليلة: <b>${escapeHtml(wtName)}</b>` +
+            (na.witchHeal ? " — ✅ تم العلاج!" : "") +
+            (na.witchPoisonTarget ? ` — ☠️ تم تسميم ${escapeHtml(players[na.witchPoisonTarget]?.name || "")}` : "");
+        } else {
+          privateHint = "🧪 الخيميائي يتخذ قراره في الظلام...";
+        }
+      } else if (lgState.phase === "hunter_shot") {
+        privateHint = (pid === lgState.hunterId)
+          ? "🏹 دورك! اختر لاعباً حياً لإطلاق رصاصتك الأخيرة عليه."
+          : `🏹 ${escapeHtml(players[lgState.hunterId]?.name || "الصياد")} يختار هدفاً أخيراً...`;
+      } else if (lgState.phase === "day") {
+        if (lgState.silencedId === pid) {
+          privateHint = "🔇 تم إسكاتك طوال هذا النهار بواسطة الذئب الأسود! يمكنك التصويت فقط.";
+        } else if (isAlive) {
+          const myVote = lgState.dayVotes[pid];
+          privateHint = myVote
+            ? `🗳️ صوّتَّ ضد: <b>${escapeHtml(players[myVote]?.name || "")}</b>`
+            : "🗣️ ناقشوا ثم صوّتوا على المشتبه به!";
+        } else {
+          privateHint = "👻 أنت متفرج الآن — يمكنك متابعة النقاش.";
+        }
+      }
+
+      return {
+        active: lgState.active,
+        phase: lgState.phase,
+        round: lgState.round,
+        myRole,
+        effRole,
+        myAlive: isAlive,
+        playerList,
+        privateHint,
+        announcement: lgState.announcement,
+        logs: lgState.logs.slice(0, 10),
+        winner: lgState.winner,
+        endsAt: lgState.endsAt,
+        lastGuardTarget: effRole === "guard" ? lgState.lastGuardTarget : null,
+        myWolfVote: isLgWolf(myRole) ? (na.wolfVotes[pid] || null) : null,
+        detectiveDone: effRole === "detective" ? !!na.detectiveTarget : false,
+        guardTarget: effRole === "guard" ? na.guardTarget : null,
+        corbeauTarget: effRole === "corbeau" ? na.corbeauTarget : null,
+        pretreCanUse: effRole === "pretre" && !lgState.pretreUsed && !na.pretreTarget,
+        dragonCanUse: effRole === "dragon" && lgState.dragonCanFire && !na.dragonTarget,
+        loupVertCanSteal: myRole === "loup_vert" && lgState.loupVertStealLeft && !na.stealTarget,
+        tfPeekDone: myRole === "triple_face" && !!na.tfPeekTarget,
+        alienCanGuess: myRole === "alien" && lgState.alienGuessesLeft > 0 && !na.alienTarget,
+        dictateurCanCoup: myRole === "dictateur" && isAlive && !lgState.dictateurUsed,
+        myDayVote: lgState.dayVotes[pid] || null,
+        isHunterTurn: lgState.phase === "hunter_shot" && pid === lgState.hunterId,
+        witchCanHeal: effRole === "alchemist" && isAlive && lgState.alchemistState.healLeft && !!na.wolfTarget,
+        witchCanPoison: effRole === "alchemist" && isAlive && lgState.alchemistState.poisonLeft,
+        wolfVictimName: (effRole === "alchemist" && na.wolfTarget) ? (players[na.wolfTarget]?.name || "") : "",
+        activeRoleKeys: Object.values(lgState.roles)
+      };
+    }
+
+    function broadcastLgState() {
+      if (!isHost) return;
+      Object.keys(players).forEach(pid => {
+        if (pid === myId) {
+          applyLgState(buildLgView(myId));
+        } else {
+          const conn = guestConns[pid];
+          if (conn && conn.open) {
+            try { conn.send({ type: "LG_UPDATE", state: buildLgView(pid) }); } catch (e) {}
+          }
+        }
+      });
+    }
+
+    function applyLgState(st) {
+      const prevPhase = lgView.phase;
+      lgView = st;
+      lgWitchPoisonMode = false;
+      lgSubMode = "";
+      if (st.phase === "night_1" && prevPhase !== "night_1") SFX.start();
+      if (st.phase === "end" && prevPhase !== "end") {
+        SFX.win();
+        const myTeam = LG_ROLES[st.myRole]?.team;
+        if (myTeam && myTeam === st.winner) launchConfetti(60);
+        recordGameStat(null, myTeam === st.winner);
+      }
+      startClientLgTimer();
+      renderLgGame();
+      showScreen("screenGameLg");
+    }
+
+    function startClientLgTimer() {
+      clearInterval(lgTickInterval);
+      const badge = $("lgTimerBadge");
+      if (!badge) return;
+      const update = () => {
+        if (!lgView.endsAt || lgView.phase === "setup" || lgView.phase === "end") {
+          badge.textContent = "--:--";
+          return;
+        }
+        const rem = Math.max(0, Math.ceil((lgView.endsAt - Date.now()) / 1000));
+        const m = String(Math.floor(rem / 60)).padStart(2, "0");
+        const s = String(rem % 60).padStart(2, "0");
+        badge.textContent = `${m}:${s}`;
+      };
+      update();
+      lgTickInterval = setInterval(update, 500);
+    }
+
+    function toggleLgRoleMask() {
+      SFX.click();
+      lgSecretMasked = !lgSecretMasked;
+      renderLgRoleBox();
+    }
+
+    function renderLgRoleBox() {
+      const box = $("lgRoleBox");
+      if (!box) return;
+      const rInfo = LG_ROLES[lgView.myRole];
+      if (!rInfo) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      if (lgSecretMasked) {
+        $("lgMyRoleTitle").textContent = "🙈 مخفي (اضغط للإظهار)";
+        $("lgMyRoleDesc").textContent = "تم إخفاء بطاقتك لحمايتها من المتطفلين";
+        $("lgRoleEye").textContent = "🙈";
+      } else {
+        const stolen = (lgView.myRole === "loup_vert" && lgView.effRole !== "loup_vert")
+          ? ` + (${LG_ROLES[lgView.effRole]?.name || ""})` : "";
+        $("lgMyRoleTitle").textContent = rInfo.name + stolen + (lgView.myAlive ? "" : " (💀 متوفى)");
+        $("lgMyRoleDesc").textContent = rInfo.desc;
+        $("lgRoleEye").textContent = "👁️";
+      }
+    }
+
+    function setLgSubMode(mode) {
+      SFX.click();
+      lgSubMode = (lgSubMode === mode) ? "" : mode;
+      renderLgGame();
+    }
+
+    function lgSkipMyNight() {
+      SFX.click();
+      sendToHost({ type: "LG_NIGHT_ACTION", action: "skip_night" });
+    }
+
+    function toggleLgWitchPoisonMode() {
+      SFX.click();
+      lgWitchPoisonMode = !lgWitchPoisonMode;
+      renderLgGame();
+    }
+
+    function lgWitchHealAction() {
+      SFX.click();
+      sendToHost({ type: "LG_NIGHT_ACTION", action: "witch_heal" });
+    }
+
+    function lgWitchFinish() {
+      SFX.click();
+      sendToHost({ type: "LG_NIGHT_ACTION", action: "witch_done" });
+    }
+
+    function onLgPlayerTap(targetId) {
+      if (!lgView.active) return;
+      if (lgView.phase === "hunter_shot" && lgView.isHunterTurn) {
+        SFX.click();
+        sendToHost({ type: "LG_HUNTER_SHOT", targetId });
+        return;
+      }
+      if (!lgView.myAlive) return;
+
+      if (lgView.phase === "night_1") {
+        if (lgSubMode === "noir_silence") {
+          SFX.click(); lgSubMode = "";
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "noir_silence", targetId });
+        } else if (lgSubMode === "rouge_paralyze") {
+          SFX.click(); lgSubMode = "";
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "rouge_paralyze", targetId });
+        } else if (lgSubMode === "vert_steal") {
+          SFX.click(); lgSubMode = "";
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "vert_steal", targetId });
+        } else if (lgSubMode === "tf_kill") {
+          SFX.click(); lgSubMode = "";
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "tf_kill", targetId });
+        } else if (lgSubMode === "tf_revive") {
+          SFX.click(); lgSubMode = "";
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "tf_revive", targetId });
+        } else if (isLgWolf(lgView.myRole)) {
+          SFX.click();
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "wolf_kill", targetId });
+        } else if (lgView.effRole === "detective" && !lgView.detectiveDone) {
+          SFX.click();
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "detective_check", targetId });
+        } else if (lgView.effRole === "guard") {
+          SFX.click();
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "guard_protect", targetId });
+        } else if (lgView.effRole === "corbeau") {
+          SFX.click();
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "corbeau_curse", targetId });
+        } else if (lgView.effRole === "pretre" && lgView.pretreCanUse) {
+          SFX.click();
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "pretre_tir", targetId });
+        } else if (lgView.effRole === "dragon" && lgView.dragonCanUse) {
+          SFX.click();
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "dragon_fire", targetId });
+        } else if (lgView.myRole === "triple_face" && lgView.round === 1 && !lgView.tfPeekDone) {
+          SFX.click();
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "tf_peek", targetId });
+        } else if (lgView.myRole === "alien" && lgView.alienCanGuess) {
+          const guessRole = $("lgAlienRoleSelect")?.value;
+          if (!guessRole) return;
+          SFX.click();
+          sendToHost({ type: "LG_NIGHT_ACTION", action: "alien_guess", targetId, guessRole });
+        }
+      } else if (lgView.phase === "night_2" && lgView.effRole === "alchemist" && lgWitchPoisonMode) {
+        SFX.click();
+        lgWitchPoisonMode = false;
+        sendToHost({ type: "LG_NIGHT_ACTION", action: "witch_poison", targetId });
+      } else if (lgView.phase === "day") {
+        if (lgSubMode === "dictateur_coup") {
+          SFX.click(); lgSubMode = "";
+          sendToHost({ type: "LG_DICTATOR_COUP", targetId });
+        } else {
+          SFX.click();
+          sendToHost({ type: "LG_DAY_VOTE", targetId });
+        }
+      }
+    }
+
+    function renderLgGame() {
+      const isSetup = lgView.phase === "setup";
+      $("lgSetupBox")?.classList.toggle("hidden", !isSetup);
+      $("lgPlayArea")?.classList.toggle("hidden", isSetup);
+
+      if (isSetup) {
+        const hint = $("lgSetupHint");
+        if (hint) {
+          hint.textContent = isHost
+            ? `اللاعبون الجاهزون: ${activeIds().length} — اختر الأدوار ثم ابدأ`
+            : "⏳ بانتظار المضيف لبدء اللعبة وتوزيع البطاقات...";
+        }
+      } else {
+        const banner = $("lgPhaseBanner");
+        if (banner) {
+          banner.className = "lg-banner " + (
+            lgView.phase === "day" ? "day" :
+            lgView.phase === "hunter_shot" ? "hunter" :
+            lgView.phase === "end" ? "end" : "night"
+          );
+        }
+        const titles = {
+          night_1: `🌙 الليلة ${lgView.round}`,
+          night_2: `🧪 الليلة ${lgView.round} — الخيميائي`,
+          hunter_shot: "🏹 رصاصة أخيرة!",
+          day: `☀️ النهار ${lgView.round} — النقاش والتصويت`,
+          end: lgView.winner === "village" ? "🏆 انتصار القرية!" : (lgView.winner === "neutral" ? "👽 انتصار الفضائي!" : "🐺 انتصار المستذئبين!")
+        };
+        $("lgPhaseTitle").textContent = titles[lgView.phase] || "---";
+        $("lgPhaseSub").textContent = lgView.announcement || "";
+
+        renderLgRoleBox();
+
+        const privEl = $("lgPrivateHint");
+        if (privEl) {
+          if (lgView.privateHint) {
+            privEl.innerHTML = lgView.privateHint;
+            privEl.classList.remove("hidden");
+          } else {
+            privEl.classList.add("hidden");
+          }
+        }
+
+        // Alien role select box
+        const alienBox = $("lgAlienGuessBox");
+        const showAlien = lgView.phase === "night_1" && lgView.myRole === "alien" && lgView.myAlive && lgView.alienCanGuess;
+        if (alienBox) {
+          alienBox.classList.toggle("hidden", !showAlien);
+          if (showAlien) {
+            const sel = $("lgAlienRoleSelect");
+            if (sel && !sel.options.length) {
+              Object.entries(LG_ROLES).forEach(([k, v]) => {
+                if (k !== "alien") {
+                  const opt = document.createElement("option");
+                  opt.value = k;
+                  opt.textContent = v.name;
+                  sel.appendChild(opt);
+                }
+              });
+            }
+          }
+        }
+
+        // Role action sub-mode buttons
+        const actBar = $("lgRoleActionBar");
+        if (actBar) {
+          const btns = [];
+          if (lgView.phase === "night_1" && lgView.myAlive) {
+            if (lgView.myRole === "loup_noir") {
+              btns.push(`<button type="button" class="btn-secondary" style="flex:1;font-size:0.8rem;" onclick="setLgSubMode('noir_silence')">${lgSubMode === "noir_silence" ? "❌ إلغاء الإسكات" : "🖤 اختر لاعباً لإسكاته"}</button>`);
+            }
+            if (lgView.myRole === "loup_rouge") {
+              btns.push(`<button type="button" class="btn-secondary" style="flex:1;font-size:0.8rem;" onclick="setLgSubMode('rouge_paralyze')">${lgSubMode === "rouge_paralyze" ? "❌ إلغاء الشلل" : "❤️‍🔥 شلّ قدرة لاعب"}</button>`);
+            }
+            if (lgView.myRole === "loup_vert" && lgView.loupVertCanSteal) {
+              btns.push(`<button type="button" class="btn-secondary" style="flex:1;font-size:0.8rem;" onclick="setLgSubMode('vert_steal')">${lgSubMode === "vert_steal" ? "❌ إلغاء السرقة" : "💚 سرقة بطاقة لاعب"}</button>`);
+            }
+            if (lgView.myRole === "triple_face" && lgView.round === 2) {
+              btns.push(`<button type="button" class="btn-secondary" style="flex:1;font-size:0.8rem;" onclick="setLgSubMode('tf_kill')">${lgSubMode === "tf_kill" ? "❌ إلغاء القتل" : "🗡️ قتل لاعب"}</button>`);
+              btns.push(`<button type="button" class="btn-secondary" style="flex:1;font-size:0.8rem;" onclick="setLgSubMode('tf_revive')">${lgSubMode === "tf_revive" ? "❌ إلغاء الإحياء" : "✨ إحياء ميت"}</button>`);
+            }
+            if (["pretre", "dragon", "alien"].includes(lgView.effRole) || lgView.myRole === "alien") {
+              btns.push(`<button type="button" class="btn-secondary" style="font-size:0.8rem;" onclick="lgSkipMyNight()">⏭️ تخطي هذه الليلة</button>`);
+            }
+          } else if (lgView.phase === "day" && lgView.dictateurCanCoup) {
+            btns.push(`<button type="button" class="btn-primary" style="flex:1;font-size:0.82rem;" onclick="setLgSubMode('dictateur_coup')">${lgSubMode === "dictateur_coup" ? "❌ إلغاء الانقلاب" : "👑 انقلاب الحاكم (طرد مباشر)"}</button>`);
+          }
+          actBar.innerHTML = btns.join("");
+          actBar.classList.toggle("hidden", btns.length === 0);
+        }
+
+        // Alchemist Night 2 bar
+        const wBox = $("lgWitchActions");
+        const showWitch = lgView.phase === "night_2" && lgView.effRole === "alchemist" && lgView.myAlive;
+        if (wBox) {
+          wBox.classList.toggle("hidden", !showWitch);
+          if (showWitch) {
+            const hb = $("btnLgWitchHeal");
+            if (hb) {
+              hb.disabled = !lgView.witchCanHeal;
+              hb.textContent = lgView.wolfVictimName ? `💚 علاج ${lgView.wolfVictimName}` : "💚 جرعة العلاج";
+            }
+            const pb = $("btnLgWitchPoisonMode");
+            if (pb) {
+              pb.disabled = !lgView.witchCanPoison;
+              pb.textContent = lgWitchPoisonMode ? "❌ إلغاء السم" : "☠️ جرعة السم";
+            }
+          }
+        }
+
+        const grid = $("lgPlayersGrid");
+        if (grid) {
+          grid.innerHTML = (lgView.playerList || []).map(p => {
+            let canTap = false;
+            let btnLabel = "";
+            let isSel = false;
+
+            if (lgView.phase === "hunter_shot" && lgView.isHunterTurn && p.alive) {
+              canTap = true; btnLabel = "🏹 إطلاق";
+            } else if (lgView.myAlive) {
+              if (lgView.phase === "night_1") {
+                if (lgSubMode === "tf_revive" && !p.alive) {
+                  canTap = true; btnLabel = "✨ إحياء";
+                } else if (p.alive) {
+                  if (lgSubMode === "noir_silence") {
+                    canTap = true; btnLabel = "🖤 إسكات";
+                  } else if (lgSubMode === "rouge_paralyze" && !isLgWolf(p.role)) {
+                    canTap = true; btnLabel = "❤️‍🔥 شلّ";
+                  } else if (lgSubMode === "vert_steal" && !isLgWolf(p.role)) {
+                    canTap = true; btnLabel = "💚 سرقة";
+                  } else if (lgSubMode === "tf_kill" && p.id !== myId) {
+                    canTap = true; btnLabel = "🗡️ قتل";
+                  } else if (isLgWolf(lgView.myRole) && !isLgWolf(p.role)) {
+                    canTap = true;
+                    isSel = lgView.myWolfVote === p.id;
+                    btnLabel = isSel ? "🐺 هدفك" : "🐺 افتراس";
+                  } else if (lgView.effRole === "detective" && !lgView.detectiveDone && p.id !== myId) {
+                    canTap = true; btnLabel = "🔍 تحقيق";
+                  } else if (lgView.effRole === "guard" && p.id !== lgView.lastGuardTarget) {
+                    canTap = true;
+                    isSel = lgView.guardTarget === p.id;
+                    btnLabel = isSel ? "🛡️ محمي" : "🛡️ حماية";
+                  } else if (lgView.effRole === "corbeau") {
+                    canTap = true;
+                    isSel = lgView.corbeauTarget === p.id;
+                    btnLabel = isSel ? "🐦‍⬛ ملعون" : "🐦‍⬛ +2 صوت";
+                  } else if (lgView.effRole === "pretre" && lgView.pretreCanUse && p.id !== myId) {
+                    canTap = true; btnLabel = "⛪ تير";
+                  } else if (lgView.effRole === "dragon" && lgView.dragonCanUse && p.id !== myId) {
+                    canTap = true; btnLabel = "🐉 نار";
+                  } else if (lgView.myRole === "triple_face" && lgView.round === 1 && !lgView.tfPeekDone && p.id !== myId) {
+                    canTap = true; btnLabel = "🎭 كشف";
+                  } else if (lgView.myRole === "alien" && lgView.alienCanGuess && p.id !== myId) {
+                    canTap = true; btnLabel = "👽 تخمين";
+                  }
+                }
+              } else if (lgView.phase === "night_2" && lgView.effRole === "alchemist" && lgWitchPoisonMode && p.alive) {
+                canTap = true; btnLabel = "☠️ تسميم";
+              } else if (lgView.phase === "day" && p.alive && p.id !== myId) {
+                canTap = true;
+                if (lgSubMode === "dictateur_coup") {
+                  btnLabel = "👑 انقلاب عليه";
+                } else {
+                  isSel = lgView.myDayVote === p.id;
+                  btnLabel = isSel ? "✔ صوتك" : "🗳️ تصويت";
+                }
+              }
+            }
+
+            const roleLine = p.role
+              ? `<div style="font-size:0.75rem; color:var(--accent-2);">${escapeHtml(LG_ROLES[p.role]?.name || "")}</div>`
+              : `<div style="font-size:0.74rem; color:var(--text-muted);">${p.alive ? "🟢 حي" : "💀 ميت"}</div>`;
+            const statusTags = (p.silenced ? " 🔇" : "") + (p.cursed ? " 🐦‍⬛+2" : "");
+            const countBadge = (lgView.phase === "day" && p.dayVotesCount > 0)
+              ? `<span class="badge" style="font-size:0.7rem;">🗳️ ${p.dayVotesCount}</span>`
+              : ((lgView.phase === "night_1" && isLgWolf(lgView.myRole) && p.wolfVoteCount > 0)
+                ? `<span class="badge" style="font-size:0.7rem;">🐺 ${p.wolfVoteCount}</span>`
+                : "");
+
+            return `
+              <div class="lg-pcard ${p.alive ? '' : 'dead'} ${isSel ? 'selected' : ''}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                  <strong style="font-size:0.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.alive ? "" : "💀 "}${escapeHtml(p.name)}${statusTags}</strong>
+                  ${countBadge}
+                </div>
+                ${roleLine}
+                ${canTap ? `<button type="button" class="btn-secondary" style="padding:5px 8px; font-size:0.76rem; margin-top:2px;" onclick="onLgPlayerTap('${escapeHtml(p.id)}')">${btnLabel}</button>` : ""}
+              </div>
+            `;
+          }).join("");
+        }
+
+        const logBox = $("lgLogBox");
+        if (logBox) {
+          const logs = lgView.logs || [];
+          logBox.classList.toggle("hidden", logs.length === 0);
+          logBox.innerHTML = logs.map(l => `<div>• ${escapeHtml(l)}</div>`).join("");
+        }
+
+        $("btnLgSkipPhase")?.classList.toggle("hidden", lgView.phase === "end");
+        $("btnLgNudge")?.classList.toggle("hidden", lgView.phase === "end");
+        $("btnLgNewMatch")?.classList.toggle("hidden", lgView.phase !== "end");
+      }
+
+      const sorted = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
+      $("lgScores").innerHTML = sorted.map(p => `<span class="compact-score-pill">${escapeHtml(p.name)}: <strong style="color:var(--warning);">${p.score || 0}</strong></span>`).join("");
     }
 
   </script>
